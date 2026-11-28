@@ -17,7 +17,11 @@ export async function loadInvitation(){
     data.templateId=template.id;data.decoration=template.decoration;
     data.couple[0].name='Nadine';data.couple[0].fullName='Nadine Putri';
     data.couple[1].name='Arga';data.couple[1].fullName='Arga Pratama';
-    if(template.id==='monochrome-vows'){
+    if(template.id==='champagne-vows'){
+      data.sections={gifts:true};data.giftIntro='Contoh tampilan rekening. Nomor di bawah adalah data simulasi, bukan untuk pembayaran.';
+      data.accounts=[{bank:'BCA',number:'0000000000',holder:'CONTOH REKENING',qr:''},{bank:'Mandiri',number:'0000000000',holder:'CONTOH REKENING',qr:''}];
+    }
+    if(template.layout==='portrait'){
       data.couple[0].name='Alya';data.couple[0].fullName='Alya Putri';data.couple[1].name='Raka';data.couple[1].fullName='Raka Pratama';
       data.couple[0].portrait={src:portraitDemoAssets[0],x:8,y:42,zoom:1.05};
       data.couple[1].portrait={src:portraitDemoAssets[1],x:92,y:42,zoom:1.05};

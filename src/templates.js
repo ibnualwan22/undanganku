@@ -22,10 +22,16 @@ export const templates = [
     preview: '/demo/sunset-bloom',
   },
   {
-    id: 'monochrome-vows', name: 'Monochrome Vows', status: 'ready', category: 'Portrait',
+    id: 'monochrome-vows', name: 'Monochrome Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
     description: 'Potret separuh wajah, hitam-putih, dan tipografi editorial. Intim, tegas, dan sinematik.',
     palette: ['#111111', '#ffffff', '#999999'], decoration: '',
     preview: '/demo/monochrome-vows',
+  },
+  {
+    id: 'champagne-vows', name: 'Champagne Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
+    description: 'Potret separuh wajah, ivory, charcoal, dan aksen champagne gold. Hangat, anggun, dan personal.',
+    palette: ['#f5f0e5', '#282725', '#c5a86b'], decoration: '',
+    preview: '/demo/champagne-vows',
   },
   {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',

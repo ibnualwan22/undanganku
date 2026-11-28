@@ -1,3 +1,4 @@
+import { bankLogo } from './banks.js';
 import { prepareMonochrome, animateMonochrome } from './monochrome.js';
 import { getTemplate } from './templates.js';
 import { loadInvitation, isLive, isPreview } from './load-invitation.js';
@@ -11,6 +12,7 @@ function renderInvitation(data) {
 const sections = data.sections;
 const template = getTemplate(data.templateId);
 document.body.dataset.template = template.id;
+if(template.layout==='portrait')document.body.setAttribute('data-portrait-theme','');
 document.querySelector('meta[name="theme-color"]').content = template.palette[0];
 const paths = {
   copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
@@ -105,7 +107,7 @@ document.querySelector('#app').innerHTML = `
         </form></div>
       </section>
       <section class="wishes-section section" aria-labelledby="wishes-title"><div class="section-heading reveal"><p class="eyebrow">WORDS FROM THE HEART</p><h2 id="wishes-title">Titip <em>doa & cinta</em></h2><p>Setiap kata baik adalah hadiah yang berarti.</p></div><div id="wishes-list" class="wishes-list"></div><p class="subtle-note">Ucapan simulasi hanya terlihat di browser ini.</p><button class="text-button clear-demo" id="clear-demo" hidden>Hapus data simulasi di browser ini</button></section>
-      ${sections.gifts && data.accounts.length ? `<section class="gift-section section" id="hadiah" aria-labelledby="gift-title"><div class="section-heading reveal"><p class="eyebrow">A LITTLE TOKEN OF LOVE</p><h2 id="gift-title">Tanda <em>kasih</em></h2><p>${esc(data.giftIntro)}</p></div><div class="gift-grid">${data.accounts.map(account=>`<article class="gift-card"><p class="gift-bank">${esc(account.bank)}</p><p class="gift-number">${esc(account.number)}</p><p class="gift-holder">a.n. ${esc(account.holder)}</p>${account.qr ? `<img class="gift-qr" src="${esc(account.qr)}" alt="QR rekening ${esc(account.holder)}" loading="lazy"/>`:''}<button class="button button-outline" data-copy-account="${esc(account.number)}">${icon('copy')}Salin nomor rekening</button></article>`).join('')}</div></section>`:''}
+      ${sections.gifts && data.accounts.length ? `<section class="gift-section section" id="hadiah" aria-labelledby="gift-title"><div class="section-heading reveal"><p class="eyebrow">A LITTLE TOKEN OF LOVE</p><h2 id="gift-title">Tanda <em>kasih</em></h2><p>${esc(data.giftIntro)}</p></div><div class="gift-grid">${data.accounts.map(account=>`<article class="gift-card">${bankLogo(account.bank)}<p class="gift-bank">${esc(account.bank)}</p><p class="gift-number">${esc(account.number)}</p><p class="gift-holder">a.n. ${esc(account.holder)}</p>${account.qr ? `<img class="gift-qr" src="${esc(account.qr)}" alt="QR rekening ${esc(account.holder)}" loading="lazy"/>`:''}<button class="button button-outline" data-copy-account="${esc(account.number)}">${icon('copy')}Salin nomor rekening</button></article>`).join('')}</div></section>`:''}
       <footer class="closing section">${floral('closing-flower-left')}${floral('closing-flower-right')}<div class="closing-inner"><div class="botanical-mark">${icon('leaf')}</div><p class="eyebrow">UNTIL OUR HAPPY DAY</p><h2>Sampai bertemu di<br><em>hari bahagia kami.</em></h2><p>${esc(data.closingText || 'Terima kasih telah menjadi bagian dari perjalanan kami. Doa dan kehadiranmu adalah kebahagiaan bagi kami.')}</p><p class="closing-names">${esc(names)}</p><span class="closing-date">${esc(dateLabel)}</span></div><div class="footer-note"><span>Made with love</span><span>${esc(template.name.toUpperCase())} <i>by</i> Aksara Invitation</span><a href="#cover">Kembali ke atas ↑</a></div></footer>
     </div>
   </main>
@@ -115,7 +117,7 @@ document.querySelector('#app').innerHTML = `
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 `;
 
-if(template.id==='monochrome-vows')prepareMonochrome(data);
+if(template.layout==='portrait')prepareMonochrome(data);
 
 const hiddenSections = {quote:'.quote-section',couplePhoto:'.couple-photo-wrap',countdown:'.countdown, #countdown-ended',calendar:'#save-calendar',story:'.story-section',gallery:'.gallery-section',music:'#music-button',wishes:'.wishes-section',closing:'.closing'};
 // Fit each name to the cover instead of clipping long names on narrow screens.
@@ -159,11 +161,11 @@ let opened = false;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const content = document.querySelector('#invitation-content');
 const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (template.id==='monochrome-vows') { entry.target.classList.toggle('is-visible',entry.isIntersecting); }
+  if (template.layout==='portrait') { entry.target.classList.toggle('is-visible',entry.isIntersecting); }
   else if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
 }), { threshold: 0.08 });
 document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
-if(template.id==='monochrome-vows')animateMonochrome(reducedMotion);
+if(template.layout==='portrait')animateMonochrome(reducedMotion);
 
 function openInvitation(target = '#mempelai') {
   if (!opened) {

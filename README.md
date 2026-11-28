@@ -1,6 +1,6 @@
 # Aksara Invitation
 
-Admin untuk mengelola banyak undangan dengan pilihan desain **Floral Reverie**, **Sunset Bloom**, dan **Monochrome Vows**. Gambar, dekorasi, QR rekening, dan musik diunggah dari halaman admin. Data undangan disimpan pada server, bukan hanya browser.
+Admin untuk mengelola banyak undangan dengan pilihan desain **Floral Reverie**, **Sunset Bloom**, **Monochrome Vows**, dan **Champagne Vows**. Gambar, dekorasi, QR rekening, dan musik diunggah dari halaman admin. Data undangan disimpan pada server, bukan hanya browser.
 
 ## Mulai menggunakan
 
@@ -33,9 +33,10 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Floral Reverie:** ivory dan sage dengan bunga cat air.
 - **Sunset Bloom:** terracotta, jingga, dan kuning lembut; bunga taman, sampul lengkung, serta galeri berbingkai.
 - **Monochrome Vows:** potret separuh wajah, foto otomatis hitam putih, dan animasi pergantian bagian.
+- **Champagne Vows:** potret separuh wajah hitam putih di atas ivory, teks charcoal, dan aksen champagne gold. Peta tetap berwarna; animasi mengikuti preferensi reduced motion perangkat.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -46,7 +47,9 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`. Semua template menggunaka
 - **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
-- **Rekening:** beberapa bank, nomor rekening sebagai teks (nol awal dipertahankan), nama pemilik, dan upload QR opsional. Tamu dapat menyalin nomornya.
+- **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.
+
+Nama bank tetap disimpan sebagai string dalam JSON undangan; pembaruan rekening ini tidak memerlukan migrasi database. Logo disimpan lokal di `public/assets/banks/`; sumber masing-masing aset tercatat dalam `SOURCES.md` di folder tersebut. Foto pasangan tetap dapat menjadi hitam putih tanpa menerapkan filter pada logo bank atau QR rekening.
 - **Komponen:** aktif/nonaktif bagian undangan tanpa menghapus isinya. Data bagian yang dinonaktifkan tidak disertakan dalam respons API publik.
 - **RSVP & ucapan:** respons tersimpan di server. Ucapan baru tampil publik setelah admin menyetujuinya; jumlah tamu dan status kehadiran tidak ditampilkan bersama ucapan publik.
 
@@ -165,9 +168,10 @@ DATABASE_URL= APP_ORIGIN= VERCEL= MEDIA_STORAGE=local CLOUDINARY_CLOUD_NAME= CLO
 node tests/browser.mjs
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
+node tests/champagne-browser.mjs
 ```
 
-Jangan menjalankan tes browser pada data utama. Kosongkan koneksi PostgreSQL/Cloudinary seperti perintah di atas agar `.env` produksi tidak dipakai. Tes template mencakup pemilihan desain, kegagalan pembuatan, pergantian desain tanpa kehilangan isi, preview, publikasi, tautan tamu, RSVP, rekening, serta tampilan HP. Screenshot pemeriksaan berada di `test-results/` dan diabaikan Git.
+Jangan menjalankan tes browser pada data utama. Kosongkan koneksi PostgreSQL/Cloudinary seperti perintah di atas agar `.env` produksi tidak dipakai. Tes template mencakup pemilihan desain, kegagalan pembuatan, pergantian desain tanpa kehilangan isi, preview, publikasi, tautan tamu, RSVP, rekening, serta tampilan HP. Tes Champagne juga memeriksa lebar 320–1280 px, warna logo, pilihan bank/custom, penyimpanan dan publikasi rekening, serta teks yang dikirim ke API clipboard tiruan (clipboard sistem headless tidak tersedia). Pemeriksaan warna peta menggunakan iframe lokal agar tidak tergantung layanan Google; tes ini tidak memverifikasi ketersediaan peta Google. Screenshot pemeriksaan berada di `test-results/` dan diabaikan Git.
 
 Pengujian PostgreSQL nyata menggunakan `TEST_DATABASE_URL` terpisah:
 

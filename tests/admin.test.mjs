@@ -87,6 +87,15 @@ test('admin integration: authenticated editing, uploads, publication, persistenc
       const restarted=await createStore(directory);
       assert.equal(restarted.read().invitations.find(record=>record.id===sunset.id).draft.templateId,'floral-reverie');
     });
+    await t.test('Champagne Vows persists and publishes selected banks and custom legacy names',async()=>{
+      let draft=(await request('/api/admin/invitations',{method:'POST',body:{templateId:'champagne-vows'}})).data;
+      draft.draft.sections.gifts=true;draft.draft.accounts=[{bank:'BCA',number:'001234567890',holder:'Pasangan',qr:''},{bank:'Bank Lokal',number:'0011122233',holder:'Pasangan',qr:''}];
+      draft=(await request(`/api/admin/invitations/${draft.id}`,{method:'PUT',body:draft})).data;
+      assert.equal((await request(`/api/admin/invitations/${draft.id}/publish`,{method:'POST',body:{revision:draft.revision}})).status,200);
+      const live=(await request(`/api/invitations/${draft.slug}`,{auth:false})).data;
+      assert.equal(live.templateId,'champagne-vows');assert.deepEqual(live.accounts,draft.draft.accounts);
+      const reopened=await createStore(directory);assert.equal(reopened.read().invitations.find(item=>item.id===draft.id).draft.templateId,'champagne-vows');
+    });
     let record=(await request('/api/admin/invitations')).data.invitations[0];
     record=(await request(`/api/admin/invitations/${record.id}`)).data;
     await t.test('drafts remain private and media can be uploaded from multipart forms',async()=>{

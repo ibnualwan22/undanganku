@@ -33,14 +33,14 @@ const request=async(path,method='GET',body)=>evaluate(`(async()=>{const session=
 try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.clearBrowserCookies');
  await viewport(1440,1000);await navigate();
- await until("document.querySelectorAll('.design-card').length===3");
+ await until("document.querySelectorAll('.design-card').length===4");
  assert.equal(await evaluate('document.title'),'Aksara Invitation — Cerita bahagia, sampai ke siapa saja.');
  assert.ok(await evaluate("[...document.querySelectorAll('[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));
  await noOverflow(1440);await screenshot('aksara-home-desktop');
  await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await screenshot('aksara-catalog-desktop');
  for(const width of [390,320]){await viewport(width,844,true);await navigate();await noOverflow(width);if(width===390)await screenshot('aksara-home-mobile');await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await noOverflow(width);if(width===390)await screenshot('aksara-catalog-mobile');}
  await viewport(1280,900);
- for(const template of ['floral-reverie','sunset-bloom','monochrome-vows']){await navigate('demo/'+template);await until("document.querySelector('#app').textContent.includes('Nadine') || document.querySelector('#app').textContent.includes('Alya')");assert.ok(!await evaluate("document.querySelector('.invitation-error')!==null"));await noOverflow(1280);}
+ for(const template of ['floral-reverie','sunset-bloom','monochrome-vows','champagne-vows']){await navigate('demo/'+template);await until("document.querySelector('#app').textContent.includes('Nadine') || document.querySelector('#app').textContent.includes('Alya')");assert.ok(!await evaluate("document.querySelector('.invitation-error')!==null"));await noOverflow(1280);}
  console.log('Catalogue and previews passed');
  await navigate('admin');await until("document.querySelector('#auth-form')!==null");
  await fill('#auth-user','admin');await fill('#auth-password','local-browser-test-password');await click('#auth-form button');await until("document.querySelector('[data-action=\"new\"]')!==null");
@@ -68,5 +68,5 @@ try{
  await click('[data-tab="couple"]');await click('[data-action="publish"]');await until("document.querySelector('.published-link')!==null");
  await viewport(390,844,true);await noOverflow(390);await screenshot('aksara-customer-mobile');
  await navigate('preview/'+ownId);await until("document.querySelector('#app').textContent.includes('Alya')");assert.equal(await evaluate("document.querySelector('.invitation-error')!==null"),false);await noOverflow(390);
- assert.deepEqual(errors,[]);console.log('PASS: marketing/catalogue 320–1440px, 3 previews, admin credentials, customer login/locks/edit/upload/publication and private preview.');
+ assert.deepEqual(errors,[]);console.log('PASS: marketing/catalogue 320–1440px, 4 previews, admin credentials, customer login/locks/edit/upload/publication and private preview.');
 }finally{ws.close();}

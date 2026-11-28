@@ -42,7 +42,7 @@ try{
  const before=(await request('/api/admin/invitations')).data.invitations.length;
  await click('[data-action="new"]');await until("!!document.querySelector('.template-options')");
  assert.equal((await request('/api/admin/invitations')).data.invitations.length,before,'Choosing must not create drafts');
- assert.equal(await evaluate("document.querySelectorAll('[data-action=choose-template]').length"),3);
+ assert.equal(await evaluate("document.querySelectorAll('[data-action=choose-template]').length"),4);
  assert.equal(await evaluate("document.querySelectorAll('.template-plans article').length"),2);
  await screenshot('template-picker-desktop-final');
  // A failed create leaves both choices usable and does not create a draft.

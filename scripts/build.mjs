@@ -6,5 +6,6 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output);
 for (const path of ['index.html', 'invitation.html', 'admin.html', 'src']) await cp(resolve(root, path), resolve(output, path), { recursive: true });
 await cp(resolve(root, 'public/assets'), resolve(output, 'assets'), { recursive: true });
-for (const path of ['index.html', 'invitation.html', 'src/home.js', 'src/home.css', 'src/main.js', 'src/style.css', 'src/sunset-bloom.css', 'src/monochrome.css', 'src/monochrome.js', 'assets/monochrome-bride.webp', 'assets/monochrome-groom.webp', 'src/templates.js', 'assets/floral-watercolor.png', 'assets/sunset-bloom.webp']) await stat(resolve(output, path));
+for (const path of ['index.html', 'invitation.html', 'src/home.js', 'src/home.css', 'src/banks.js', 'src/main.js', 'src/style.css', 'src/sunset-bloom.css', 'src/monochrome.css', 'src/champagne.css', 'src/monochrome.js', 'assets/monochrome-bride.webp', 'assets/monochrome-groom.webp', 'src/templates.js', 'assets/floral-watercolor.png', 'assets/sunset-bloom.webp']) await stat(resolve(output, path));
+for (const bank of ['bca','bri','bni','mandiri','bsi','btn','cimb','permata']) await stat(resolve(output,'assets/banks/'+bank+'.svg'));
 console.log('Build frontend selesai: dist/. Jalankan npm run preview dengan backend Node.js untuk admin dan undangan terbit.');
