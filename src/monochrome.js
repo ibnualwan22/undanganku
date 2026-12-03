@@ -1,14 +1,14 @@
 import { escapeHTML as e } from './utils.js';
 import { normalizePortrait, portraitStyle } from './portraits.js';
 
-function portrait(person,side) {
-  const p=normalizePortrait(person.portrait);
+function portrait(person,side,index) {
+  const p=normalizePortrait(person.portrait,index);
   return `<figure class="mono-portrait mono-${side} ${p.src?'':'mono-empty'}" style="${portraitStyle(p)}"><span class="mono-portrait-fallback" aria-hidden="true">${e(person.name.slice(0,1))}</span>${p.src?`<img src="${e(p.src)}" alt="Potret ${e(person.name)}" fetchpriority="high"/>`:''}<figcaption>${e(person.name)}</figcaption></figure>`;
 }
 export function prepareMonochrome(data) {
   const cover=document.querySelector('.cover'), [bride,groom]=data.couple;
   cover.querySelectorAll('.floral,.cover-line,.cover-side-note,.cover-arch,.botanical-mark').forEach(el=>el.remove());
-  cover.insertAdjacentHTML('afterbegin',`<div class="mono-cover-frame" aria-hidden="true"></div>${portrait(groom,'left')}${portrait(bride,'right')}`);
+  cover.insertAdjacentHTML('afterbegin',`<div class="mono-cover-frame" aria-hidden="true"></div>${portrait(groom,'left',1)}${portrait(bride,'right',0)}`);
   const monogram=`<div class="mono-monogram" aria-hidden="true"><span>${e(groom.name.slice(0,1))}</span><i>&</i><span>${e(bride.name.slice(0,1))}</span></div>`;
   cover.querySelector('.cover-content').insertAdjacentHTML('afterbegin',monogram);
   cover.querySelector('.eyebrow').textContent='TOGETHER, FOR A LIFETIME';
@@ -16,8 +16,8 @@ export function prepareMonochrome(data) {
   document.querySelectorAll('.botanical-mark,.little-branch').forEach(el=>{el.innerHTML='<span class="mono-cross" aria-hidden="true">✳</span>';});
   document.querySelectorAll('.floral,.story-flower-wrap').forEach(el=>el.remove());
   document.querySelectorAll('.person').forEach((el,index)=>{
-    const person=data.couple[index],p=normalizePortrait(person.portrait);
-    if(p.src)el.insertAdjacentHTML('afterbegin',`<div class="mono-profile-photo" style="${portraitStyle(p)}"><img src="${e(p.src)}" alt="${e(person.name)}" loading="lazy"/></div>`);
+    const person=data.couple[index],p=normalizePortrait(person.portrait,index);
+    if(p.src && data.templateId!=='champagne-vows')el.insertAdjacentHTML('afterbegin',`<div class="mono-profile-photo" style="${portraitStyle(p)}"><img src="${e(p.src)}" alt="${e(person.name)}" loading="lazy"/></div>`);
     el.classList.add('reveal');
   });
   document.querySelector('.couple-layout').classList.add('mono-couple-layout');
