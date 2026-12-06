@@ -1,14 +1,18 @@
 import { escapeHTML as e } from './utils.js';
 import { normalizePortrait, portraitStyle } from './portraits.js';
 
-function portrait(person,side,index) {
+function portrait(person,side,index,templateId) {
   const p=normalizePortrait(person.portrait,index);
-  return `<figure class="mono-portrait mono-${side} ${p.src?'':'mono-empty'}" style="${portraitStyle(p)}"><span class="mono-portrait-fallback" aria-hidden="true">${e(person.name.slice(0,1))}</span>${p.src?`<img src="${e(p.src)}" alt="Potret ${e(person.name)}" fetchpriority="high"/>`:''}<figcaption>${e(person.name)}</figcaption></figure>`;
+  const champagne=templateId==='champagne-vows';
+  if(champagne&&!p.src)return '';
+  const fallback=champagne?'':`<span class="mono-portrait-fallback" aria-hidden="true">${e(person.name.slice(0,1))}</span>`;
+  const caption=champagne?'':`<figcaption>${e(person.name)}</figcaption>`;
+  return `<figure class="mono-portrait mono-${side} ${p.src?'':'mono-empty'}" style="${portraitStyle(p)}">${fallback}${p.src?`<img src="${e(p.src)}" alt="Potret ${e(person.name)}" fetchpriority="high"/>`:''}${caption}</figure>`;
 }
 export function prepareMonochrome(data) {
   const cover=document.querySelector('.cover'), [bride,groom]=data.couple;
   cover.querySelectorAll('.floral,.cover-line,.cover-side-note,.cover-arch,.botanical-mark').forEach(el=>el.remove());
-  cover.insertAdjacentHTML('afterbegin',`<div class="mono-cover-frame" aria-hidden="true"></div>${portrait(groom,'left',1)}${portrait(bride,'right',0)}`);
+  cover.insertAdjacentHTML('afterbegin',`<div class="mono-cover-frame" aria-hidden="true"></div>${portrait(groom,'left',1,data.templateId)}${portrait(bride,'right',0,data.templateId)}`);
   const monogram=`<div class="mono-monogram" aria-hidden="true"><span>${e(groom.name.slice(0,1))}</span><i>&</i><span>${e(bride.name.slice(0,1))}</span></div>`;
   cover.querySelector('.cover-content').insertAdjacentHTML('afterbegin',monogram);
   cover.querySelector('.eyebrow').textContent='TOGETHER, FOR A LIFETIME';

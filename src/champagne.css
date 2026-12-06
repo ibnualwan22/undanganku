@@ -25,9 +25,7 @@ body[data-template="champagne-vows"]{--paper:#f5f0e5;--paper-dark:#ebe3d4;--ink:
 [data-template="champagne-vows"] .mono-portrait::after{inset:0;z-index:1;background:linear-gradient(0deg,var(--paper) 0%,transparent 30%,transparent 90%,var(--paper) 100%)}
 [data-template="champagne-vows"] .mono-left::before,[data-template="champagne-vows"] .mono-right::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent 75%,var(--paper))}
 [data-template="champagne-vows"] .mono-right::before{transform:rotate(180deg)}
-[data-template="champagne-vows"] .mono-portrait figcaption{z-index:2;color:#4b4437;font-size:38px;bottom:65px;writing-mode:vertical-rl;left:auto;right:12px;max-height:180px;overflow:hidden}
-[data-template="champagne-vows"] .mono-right figcaption{left:12px;right:auto}
-[data-template="champagne-vows"] .mono-portrait-fallback{background:#e9e2d6;color:#c1ad85}
+[data-template="champagne-vows"] .mono-portrait.mono-empty,[data-template="champagne-vows"] .mono-portrait figcaption,[data-template="champagne-vows"] .mono-portrait-fallback{display:none}
 [data-template="champagne-vows"] .section::after{background:var(--gold);opacity:.5}
 [data-template="champagne-vows"] :is(.section-heading,.story-heading,.rsvp-copy)>.eyebrow,[data-template="champagne-vows"] .person-label{color:var(--gold-dark)}
 [data-template="champagne-vows"] :is(.small-rule,.story-item::after){background:var(--gold)}
@@ -91,8 +89,6 @@ body[data-template="champagne-vows"]{--paper:#f5f0e5;--paper-dark:#ebe3d4;--ink:
  [data-template="champagne-vows"] .name-second em::before,[data-template="champagne-vows"] .name-second em::after{width:23px}
  [data-template="champagne-vows"] .mono-portrait{top:195px;bottom:auto;width:min(24%,124px);height:auto;max-height:none;aspect-ratio:9/25;transform:translateY(var(--cover-shift))}
  [data-template="champagne-vows"] .mono-right{transform:translateY(calc(var(--cover-shift) * -1))}
- [data-template="champagne-vows"] .mono-portrait figcaption{font-size:24px;left:auto;right:4px;bottom:25px;transform:none;max-height:130px}
- [data-template="champagne-vows"] .mono-right figcaption{left:4px;right:auto}
  [data-template="champagne-vows"] .cover-date{margin-top:26px}
  [data-template="champagne-vows"] .guest-card{margin-top:30px}
  [data-template="champagne-vows"] .guest-card p{font-size:12px}
@@ -105,5 +101,3 @@ body[data-template="champagne-vows"]{--paper:#f5f0e5;--paper-dark:#ebe3d4;--ink:
 @media(max-width:600px) and (prefers-reduced-motion:reduce){
  [data-template="champagne-vows"] .mono-portrait{transform:none}
 }
-
-[data-template="champagne-vows"] .mono-portrait:not(.mono-empty) .mono-portrait-fallback{display:none}

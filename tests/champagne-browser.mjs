@@ -32,7 +32,8 @@ try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.clearBrowserCookies');
  await viewport(1280,940);await navigate('demo/champagne-vows');await until("document.body.dataset.template==='champagne-vows'");
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.cover')).backgroundColor"),'rgb(245, 240, 229)');
- assert.equal(await evaluate("document.querySelectorAll('.mono-portrait img').length"),2);await noOverflow(1280);await screenshot('champagne-desktop');
+ assert.equal(await evaluate("document.querySelectorAll('.mono-portrait img').length"),2);
+ assert.equal(await evaluate("document.querySelectorAll('.mono-portrait figcaption,.mono-portrait-fallback').length"),0);await noOverflow(1280);await screenshot('champagne-desktop');
  for(const width of [390,320]){await viewport(width,844,true);await navigate('demo/champagne-vows?to=Bapak%20Budi%20%26%20Keluarga');await noOverflow(width);assert.ok(await evaluate("document.querySelector('.guest-card').textContent.includes('Bapak Budi & Keluarga')"));if(width===390)await screenshot('champagne-mobile');}
  await viewport(1280,940);await navigate('demo/champagne-vows');await click('#open-invitation');await until("document.body.classList.contains('mono-opened')");await wait(1100);
  await evaluate("document.querySelector('#hadiah').scrollIntoView({behavior:'instant'})");await wait(1000);await until("[...document.querySelectorAll('.bank-logo')].every(img=>img.complete&&img.naturalWidth>0)");
@@ -49,6 +50,10 @@ try{
  await click('[data-add="accounts"]');await fill('#bank-1','other');await fill('#bank-custom-1','Bank Lokal Keluarga');await fill('#f-accounts-1-number','000112233445');await fill('#f-accounts-1-holder','Pasangan Contoh');
  await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");await screenshot('champagne-admin-banks');
  const ownId=await evaluate("document.querySelector('#invitation-preview').getAttribute('src').split('/').at(-1)");
+ await viewport(390,844,true);await navigate('preview/'+ownId);await until("document.body.dataset.template==='champagne-vows'");
+ assert.equal(await evaluate("document.querySelectorAll('.mono-portrait,.mono-portrait-fallback,.mono-portrait figcaption').length"),0);await noOverflow(390);await screenshot('champagne-no-photo-mobile');
+ await viewport(1280,940);await navigate('preview/'+ownId);await until("document.body.dataset.template==='champagne-vows'");
+ assert.equal(await evaluate("document.querySelectorAll('.mono-portrait,.mono-portrait-fallback,.mono-portrait figcaption').length"),0);await noOverflow(1280);await screenshot('champagne-no-photo-desktop');
  let record=(await request('/api/admin/invitations/'+ownId)).data;
  assert.deepEqual(record.draft.accounts.map(item=>item.bank),['BSI','Bank Lokal Keluarga']);assert.equal(record.draft.accounts[0].number,'001234567890');
  record.draft.couple[0].name='Alya';record.draft.couple[0].fullName='Alya Putri';record.draft.couple[1].name='Raka';record.draft.couple[1].fullName='Raka Pratama';
@@ -68,7 +73,7 @@ try{
  console.log('PASS: live colours and copy account');
  // Ensure the existing monochrome style remains distinct while bank logos retain colour.
  record.draft.templateId='monochrome-vows';record=(await request('/api/admin/invitations/'+ownId,'PUT',{...record,revision:record.revision+1})).data;
- assert.ok(record.draft);await navigate('preview/'+ownId);assert.equal(await evaluate("getComputedStyle(document.querySelector('.cover')).backgroundColor"),'rgb(16, 16, 16)');assert.equal(await evaluate("getComputedStyle(document.querySelector('.bank-logo')).filter"),'none');
+ assert.ok(record.draft);await navigate('preview/'+ownId);assert.equal(await evaluate("getComputedStyle(document.querySelector('.cover')).backgroundColor"),'rgb(16, 16, 16)');assert.equal(await evaluate("document.querySelectorAll('.mono-portrait figcaption').length"),2);assert.equal(await evaluate("getComputedStyle(document.querySelector('.bank-logo')).filter"),'none');
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});await navigate('demo/champagne-vows');assert.equal(await evaluate("getComputedStyle(document.querySelector('.reveal')).opacity"),'1');
  await send('Emulation.setEmulatedMedia',{features:[]});assert.deepEqual(errors,[]);console.log('PASS: bank dropdown/switch/custom legacy values, leading zeros, save/publish, map colours, original monochrome and reduced motion');
 }finally{ws.close();}
