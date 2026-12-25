@@ -6,6 +6,9 @@ import { escapeHTML as esc, getGuest, countdownTo, formatDate, formatTime, creat
 import { createMusic } from './music.js';
 
 const data = await loadInvitation();
+// Designs with a 3D scene bring their own page structure, style and camera.
+const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
+if (immersive) await immersive.loadStyle();
 if (data) renderInvitation(data);
 
 function renderInvitation(data) {
@@ -43,10 +46,7 @@ const initials = data.couple.map(person => person.name[0]);
 const storageKey = `undangan:${data.id}:demo-rsvp`;
 document.title = `${names} — ${template.name}`;
 
-document.querySelector('#app').innerHTML = `
-  ${isPreview ? '<div class="preview-banner">PRATINJAU DRAFT · HANYA UNTUK PENGELOLA</div>' : ''}
-  ${data.demo ? `<div class="preview-banner"><span class="preview-dot"></span><span><strong>${esc(template.name)}</strong><span class="preview-divider">/</span>Pratinjau template · data & foto contoh</span></div>` : ''}
-  <main>
+const classicPage = () => `<main>
     <section class="cover" id="cover" aria-labelledby="cover-title">
       <div class="cover-line cover-line-left" aria-hidden="true"></div><div class="cover-line cover-line-right" aria-hidden="true"></div>
       <span class="cover-side-note" aria-hidden="true">A CELEBRATION OF LOVE</span>
@@ -110,7 +110,12 @@ document.querySelector('#app').innerHTML = `
       ${sections.gifts && data.accounts.length ? `<section class="gift-section section" id="hadiah" aria-labelledby="gift-title"><div class="section-heading reveal"><p class="eyebrow">A LITTLE TOKEN OF LOVE</p><h2 id="gift-title">Tanda <em>kasih</em></h2><p>${esc(data.giftIntro)}</p></div><div class="gift-grid">${data.accounts.map(account=>`<article class="gift-card">${bankLogo(account.bank)}<p class="gift-bank">${esc(account.bank)}</p><p class="gift-number">${esc(account.number)}</p><p class="gift-holder">a.n. ${esc(account.holder)}</p>${account.qr ? `<img class="gift-qr" src="${esc(account.qr)}" alt="QR rekening ${esc(account.holder)}" loading="lazy"/>`:''}<button class="button button-outline" data-copy-account="${esc(account.number)}">${icon('copy')}Salin nomor rekening</button></article>`).join('')}</div></section>`:''}
       <footer class="closing section">${floral('closing-flower-left')}${floral('closing-flower-right')}<div class="closing-inner"><div class="botanical-mark">${icon('leaf')}</div><p class="eyebrow">UNTIL OUR HAPPY DAY</p><h2>Sampai bertemu di<br><em>hari bahagia kami.</em></h2><p>${esc(data.closingText || 'Terima kasih telah menjadi bagian dari perjalanan kami. Doa dan kehadiranmu adalah kebahagiaan bagi kami.')}</p><p class="closing-names">${esc(names)}</p><span class="closing-date">${esc(dateLabel)}</span></div><div class="footer-note"><span>Made with love</span><span>${esc(template.name.toUpperCase())} <i>by</i> Aksara Invitation</span><a href="#cover">Kembali ke atas ↑</a></div></footer>
     </div>
-  </main>
+  </main>`;
+
+document.querySelector('#app').innerHTML = `
+  ${isPreview ? '<div class="preview-banner">PRATINJAU DRAFT · HANYA UNTUK PENGELOLA</div>' : ''}
+  ${data.demo ? `<div class="preview-banner"><span class="preview-dot"></span><span><strong>${esc(template.name)}</strong><span class="preview-divider">/</span>Pratinjau template · data & foto contoh</span></div>` : ''}
+  ${immersive ? immersive.markup({ data, template, icon, guest, demo: data.demo }) : classicPage()}
   <button type="button" class="music-button" id="music-button" aria-label="Putar musik" title="Putar musik" aria-pressed="false">${icon('music')}<span class="music-status" aria-hidden="true">OFF</span></button>
   <nav class="mobile-nav" aria-label="Navigasi cepat" hidden>${[['mempelai','heart','Mempelai'],['acara','calendar','Acara'],['galeri','camera','Galeri'],['rsvp','mail','RSVP']].map(([id,ico,label]) => `<a href="#${id}">${icon(ico)}<span>${label}</span></a>`).join('')}</nav>
   <dialog id="gallery-dialog" class="gallery-dialog" aria-label="Galeri foto pernikahan"><button class="dialog-close" aria-label="Tutup galeri">${icon('close')}</button><button class="gallery-prev gallery-control" aria-label="Foto sebelumnya">${icon('chevron')}</button><figure><img id="dialog-image" alt=""/><figcaption id="dialog-caption"></figcaption></figure><button class="gallery-next gallery-control" aria-label="Foto berikutnya">${icon('chevron')}</button><p class="gallery-counter" id="gallery-counter"></p></dialog>
@@ -134,7 +139,7 @@ let coverWidth=0;
 new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width!==coverWidth){coverWidth=width;fitCoverNames();}}).observe(document.querySelector('.cover-content'));
 for (const [key,selector] of Object.entries(hiddenSections)) if (!sections[key]) document.querySelectorAll(selector).forEach(el=>el.remove());
 if (!data.couplePhoto) document.querySelector('.couple-photo-wrap')?.remove();
-if (!document.querySelector('.couple-photo-wrap')) document.querySelector('.couple-layout').classList.add('no-couple-photo');
+if (!document.querySelector('.couple-photo-wrap')) document.querySelector('.couple-layout')?.classList.add('no-couple-photo');
 if (!data.gallery.length) document.querySelector('.gallery-section')?.remove();
 if (!data.story.length) document.querySelector('.story-section')?.remove();
 if (!sections.rsvp && !sections.wishes) document.querySelector('.rsvp-section')?.remove();
@@ -167,13 +172,16 @@ const revealObserver = new IntersectionObserver(entries => entries.forEach(entry
 document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
 if(template.layout==='portrait')animateMonochrome(reducedMotion);
 
+const walk = immersive?.start({ data, template, reduced: reducedMotion });
 function openInvitation(target = '#mempelai') {
   if (!opened) {
-    content.hidden = false; opened = true;
+    if (!walk) content.hidden = false;
+    opened = true;
     document.body.classList.add('invitation-open');
     document.querySelector('.mobile-nav').hidden = false;
-    document.querySelector('#open-invitation span').textContent = 'Lihat Undangan';
+    if (!walk) document.querySelector('#open-invitation span').textContent = 'Lihat Undangan';
   }
+  if (walk) { void walk.open(target); return; }
   requestAnimationFrame(() => {
     const section = document.querySelector(target);
     section?.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
@@ -184,7 +192,7 @@ function openInvitation(target = '#mempelai') {
 document.querySelector('#open-invitation').addEventListener('click', () => openInvitation('#invitation-content'));
 document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', event => {
   const target = link.getAttribute('href');
-  if (target !== '#cover') { event.preventDefault(); openInvitation(target); }
+  if (target !== '#cover' || walk) { event.preventDefault(); openInvitation(target); }
 }));
 if (['#mempelai', '#acara', '#galeri', '#rsvp'].includes(location.hash)) openInvitation(location.hash);
 
@@ -195,7 +203,7 @@ const activeObserver = new IntersectionObserver(entries => entries.forEach(entry
     if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
   });
 }), { rootMargin: '-15% 0px -55% 0px' });
-document.querySelectorAll('#mempelai, #acara, #galeri, #rsvp').forEach(element => activeObserver.observe(element));
+if (!walk) document.querySelectorAll('#mempelai, #acara, #galeri, #rsvp').forEach(element => activeObserver.observe(element));
 
 function updateCountdown() {
   if (!document.querySelector('.countdown')) return;
@@ -315,6 +323,7 @@ function renderWishes() {
   const visible=wishes.filter(item=>item.message.trim());
   list.innerHTML=visible.length?visible.map(item=>`<article class="wish"><span class="wish-avatar" aria-hidden="true">${esc(item.name[0]?.toUpperCase()||'♡')}</span><div><div class="wish-heading"><h3>${esc(item.name)}</h3></div><p>${esc(item.message)}</p></div>${icon('heart')}</article>`).join(''):`<div class="empty-wishes">${icon('mail')}<p>Sepatah doa darimu, berarti bagi kami.</p><span>Ucapan yang sudah disetujui akan tampil di sini.</span></div>`;
   const clear=document.querySelector('#clear-demo');if(clear)clear.hidden=!wishes.length;
+  walk?.wishes(visible.length);
 }
 renderWishes();
 if (isLive && sections.wishes) fetch(`/api/invitations/${data.slug}/wishes`).then(async response=>{if(!response.ok)throw new Error();wishes=(await response.json()).wishes;renderWishes();}).catch(()=>{const note=document.querySelector('.wishes-section .subtle-note');if(note)note.textContent='Ucapan belum dapat dimuat. Silakan coba lagi nanti.';});

@@ -52,3 +52,10 @@ Prompt final pria:
 Prompt final wanita:
 
 > Use case: photorealistic-natural. Asset type: fictional sample portrait for an Indonesian black and white wedding invitation website, not an actual client. Fine art fashion editorial portrait, vertical 2:3 composition, chest-up, face centered and facing camera with a gentle composed expression, entire head visible with 10 percent headroom, realistic natural skin texture, soft directional studio lighting, rich true black and white photography, seamless light gray background. No text, no letters, no watermark, no frame, no props, no flowers. Subject: a fictional Indonesian woman around 27, wearing a neat white hijab and a simple white long sleeve wedding blouse.
+
+## Adegan Karpet Sadu dan Tirai Maroon
+
+Bangunan, karpet, tirai, lampu, dan ornamen dibuat dari kode di `src/scene-*.js`; tidak ada model 3D atau tekstur pihak ketiga. Motif karpet disusun sendiri dari bentuk geometris tenun Sadu. Gambar di `public/assets/scenes/` dihasilkan dari adegan yang sama lewat `tools/scene/`. Potret contoh memakai model fiktif Monochrome Vows.
+
+- Three.js 0.188.0, lisensi MIT (`public/assets/vendor/THREE-LICENSE.txt`): https://github.com/mrdoob/three.js
+- Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan dan disimpan sebagai WOFF2: Kufam, IBM Plex Sans Arabic, Alegreya Sans, Aref Ruqaa, Lalezar, Rakkas, dan Amiri. Salinan lisensi ada di `public/assets/fonts/`.

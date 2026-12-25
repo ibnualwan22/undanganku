@@ -1,0 +1,11 @@
+{
+  "name": "undangan-scene-tools",
+  "private": true,
+  "type": "module",
+  "description": "Alat pengembang untuk desain 3D. Tidak dipakai saat undangan dibuka.",
+  "scripts": {
+    "three": "esbuild three-entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=../../public/assets/vendor/three.min.js",
+    "bake": "node bake.mjs"
+  },
+  "dependencies": { "esbuild": "^0.28.0", "three": "0.188.0", "three-mesh-bvh": "0.10.1" }
+}

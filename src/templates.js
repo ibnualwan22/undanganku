@@ -34,6 +34,18 @@ export const templates = [
     preview: '/demo/champagne-vows',
   },
   {
+    id: 'karpet-sadu', name: 'Karpet Sadu', layout: 'immersive', status: 'ready', category: 'Arab 3D',
+    description: 'Karpet tenun digelar menyusuri kota merah, dari pagi sampai malam. Kamera berjalan di setiap slide.',
+    palette: ['#ea6147', '#b4161c', '#1f8f86'], decoration: '', poster: '/assets/scenes/karpet-art.webp',
+    preview: '/demo/karpet-sadu',
+  },
+  {
+    id: 'tirai-maroon', name: 'Tirai Maroon', layout: 'immersive', status: 'ready', category: 'Arab 3D',
+    description: 'Tirai beludru terbuka satu per satu: pelaminan, ruang akad, jamuan, dan ratusan lilin.',
+    palette: ['#4d0817', '#f0d3bb', '#c9a274'], decoration: '', poster: '/assets/scenes/tirai-art.webp',
+    preview: '/demo/tirai-maroon',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

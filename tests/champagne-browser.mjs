@@ -39,9 +39,9 @@ try{
  await evaluate("document.querySelector('#hadiah').scrollIntoView({behavior:'instant'})");await wait(1000);await until("[...document.querySelectorAll('.bank-logo')].every(img=>img.complete&&img.naturalWidth>0)");
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.bank-logo')).filter"),'none');await screenshot('champagne-gifts');
  console.log('PASS: new theme, portraits, guest names, colour logos, scroll and mobile dimensions');
- await navigate();await until("document.querySelectorAll('.design-card').length===4");assert.equal(await evaluate("document.querySelector('a[href=\"/demo/champagne-vows\"]')!==null"),true);
+ await navigate();await until("document.querySelectorAll('.design-card').length===6");assert.equal(await evaluate("document.querySelector('a[href=\"/demo/champagne-vows\"]')!==null"),true);
  await navigate('admin');await until("document.querySelector('#auth-form')!==null");await fill('#auth-user','admin');await fill('#auth-password','local-browser-test-password');await click('#auth-form button');await until("document.querySelector('[data-action=\"new\"]')!==null");
- await click('[data-action="new"]');assert.equal(await evaluate("document.querySelectorAll('.template-option').length"),4);await click('[data-template="champagne-vows"]');await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
+ await click('[data-action="new"]');assert.equal(await evaluate("document.querySelectorAll('.template-option').length"),6);await click('[data-template="champagne-vows"]');await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
  assert.equal(await evaluate("document.querySelector('#invitation-template').value"),'champagne-vows');
  await click('[data-tab="photos"]');assert.equal(await evaluate("document.querySelectorAll('.portrait-editor-card').length"),2);
  await click('[data-tab="gifts"]');await click('[data-add="accounts"]');await fill('#bank-0','bca');await fill('#f-accounts-0-number','001234567890');await fill('#f-accounts-0-holder','Pasangan Contoh');

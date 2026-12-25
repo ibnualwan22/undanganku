@@ -1,6 +1,6 @@
 # Aksara Invitation
 
-Admin untuk mengelola banyak undangan dengan pilihan desain **Floral Reverie**, **Sunset Bloom**, **Monochrome Vows**, dan **Champagne Vows**. Gambar, dekorasi, QR rekening, dan musik diunggah dari halaman admin. Data undangan disimpan pada server, bukan hanya browser.
+Admin untuk mengelola banyak undangan dengan pilihan desain **Floral Reverie**, **Sunset Bloom**, **Monochrome Vows**, **Champagne Vows**, **Karpet Sadu**, dan **Tirai Maroon**. Gambar, dekorasi, QR rekening, dan musik diunggah dari halaman admin. Data undangan disimpan pada server, bukan hanya browser.
 
 ## Mulai menggunakan
 
@@ -34,9 +34,11 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Sunset Bloom:** terracotta, jingga, dan kuning lembut; bunga taman, sampul lengkung, serta galeri berbingkai.
 - **Monochrome Vows:** potret separuh wajah, foto otomatis hitam putih, dan animasi pergantian bagian.
 - **Champagne Vows:** potret separuh wajah hitam putih di atas ivory, teks charcoal, dan aksen champagne gold. Peta tetap berwarna; animasi mengikuti preferensi reduced motion perangkat.
+- **Karpet Sadu:** adegan 3D; karpet tenun digelar menyusuri kota merah, dari pagi sampai malam. Kamera berjalan di setiap slide.
+- **Tirai Maroon:** adegan 3D; tirai beludru terbuka satu per satu menuju ruang akad, jamuan, dan lilin ucapan.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -169,6 +171,7 @@ node tests/browser.mjs
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
 node tests/champagne-browser.mjs
+node tests/immersive-browser.mjs   # kedua desain 3D; bisa diuji satu: tambahkan karpet-sadu
 ```
 
 Jangan menjalankan tes browser pada data utama. Kosongkan koneksi PostgreSQL/Cloudinary seperti perintah di atas agar `.env` produksi tidak dipakai. Tes template mencakup pemilihan desain, kegagalan pembuatan, pergantian desain tanpa kehilangan isi, preview, publikasi, tautan tamu, RSVP, rekening, serta tampilan HP. Tes Champagne juga memeriksa lebar 320–1280 px, warna logo, pilihan bank/custom, penyimpanan dan publikasi rekening, serta teks yang dikirim ke API clipboard tiruan (clipboard sistem headless tidak tersedia). Pemeriksaan warna peta menggunakan iframe lokal agar tidak tergantung layanan Google; tes ini tidak memverifikasi ketersediaan peta Google. Screenshot pemeriksaan berada di `test-results/` dan diabaikan Git.
@@ -188,6 +191,8 @@ admin.html, src/admin.js, src/admin.css   Antarmuka admin
 src/main.js, src/style.css               Tampilan dan interaksi undangan bersama
 src/sunset-bloom.css                     Desain khusus Sunset Bloom
 src/monochrome.js, src/monochrome.css     Desain dan animasi Monochrome Vows
+src/immersive.js, src/immersive.css       Halaman Karpet Sadu dan Tirai Maroon
+src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
 src/load-invitation.js                   Pemilihan demo, preview, atau undangan terbit
 src/invitation.js                        Data contoh
@@ -197,6 +202,8 @@ scripts/                                Server, build frontend, pemeriksaan sint
 tests/                                  Tes unit, integrasi, dan browser
 public/assets/                          Dekorasi, foto contoh, font lokal
 docs/admin-design.md                    Keputusan implementasi admin
+docs/immersive-design.md                Keputusan desain 3D
+tools/scene/                            Alat pengembang adegan 3D
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 

@@ -1,4 +1,5 @@
 import { normalizePortrait, portraitDemoAssets } from '../src/portraits.js';
+import { ARABIC_NAME } from '../src/arabic.js';
 import { invitation } from '../src/invitation.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate } from '../src/templates.js';
 
@@ -6,6 +7,7 @@ export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true
 export class AppError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const text = (value, max = 2000) => String(value ?? '').trim().slice(0, max);
 const required = (value, label, max) => { const result = text(value, max); if (!result) throw new AppError(`${label} wajib diisi.`); return result; };
+const arabicName = value => { const result = text(value, 40); if (result && !ARABIC_NAME.test(result)) throw new AppError('Nama Arab hanya boleh berisi huruf Arab. Kosongkan jika tidak dipakai.'); return result; };
 const array = (value, max) => Array.isArray(value) ? value.slice(0, max) : [];
 
 function validateTemplate(id = DEFAULT_TEMPLATE_ID) {
@@ -46,7 +48,7 @@ export function validateInvitation(input, id, assets = []) {
     return result;
   };
   const timeZone = ['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].includes(input.timeZone) ? input.timeZone : 'Asia/Jakarta';
-  const couple = array(input.couple, 2).map((person,index) => ({ name: required(person?.name, 'Nama panggilan mempelai', 40), fullName: required(person?.fullName, 'Nama lengkap mempelai', 150), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index), src: media(person?.portrait?.src) } }));
+  const couple = array(input.couple, 2).map((person,index) => ({ name: required(person?.name, 'Nama panggilan mempelai', 40), fullName: required(person?.fullName, 'Nama lengkap mempelai', 150), nameArabic: arabicName(person?.nameArabic), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index,template.layout==='immersive'), src: media(person?.portrait?.src) } }));
   if (couple.length !== 2) throw new AppError('Lengkapi kedua mempelai.');
   const events = array(input.events, 8).map(event => {
     const start = date(event?.start, 'Waktu mulai acara'), end = date(event?.end, 'Waktu selesai acara');
