@@ -1,4 +1,4 @@
-import { T, clamp, mix, smooth, color, litMaterial, kitMeshes, lightTexture, glowPoints, canvas, canvasTexture, glsl } from './scene-engine.js';
+import { T, clamp, mix, smooth, color, litMaterial, kitMeshes, lightTexture, glowPoints, canvas, canvasTexture, glsl, aimSun } from './scene-engine.js';
 import { buildHall, wishCandles, TONE, LEVEL, HEIGHT, SIDE, DOOR, GATES, END, FRAMES, WALLPHOTOS, RINGS, LAYERS } from './scene-tirai-hall.js';
 import { Soup, lathe, instances, archShape, offsetOutline, photoMaterial, loadPhoto, lettering } from './scene-parts.js';
 import { random, ogeeOutline } from './scene-kit.js';
@@ -155,7 +155,7 @@ export async function build({ scene, data, keys }) {
       flown += ((z < -6.2 ? 1 : 0) - flown) * Math.min(1, dt * (reduced ? 60 : 1.5)); sign.position.y = F + 3.95 + flown * 5.2; sign.visible = flown < .97 && z > -17 && (first.open > .01 || z < 0); if (flown > .01 && flown < .97) refresh = true;
       for (const p of pictures) { if (p.userData.load && Math.abs(p.parent.position.z - z) < 28) p.userData.load(); if (p.userData.fade && p.material.uniforms.ready.value < 1) { p.material.uniforms.ready.value = Math.min(1, p.material.uniforms.ready.value + dt * 2); if (p.userData.initial) p.userData.initial.material.opacity = 1 - p.material.uniforms.ready.value; } p.material.uniforms.bright.value = .92; }
       if (wish < wanted) { wish++; lightWish(); const c = waiting[wish - 1]; spark.geometry.attributes.at.setXYZ(0, c.p[0], c.p[1] + c.h + .1, c.p[2]); spark.geometry.attributes.at.needsUpdate = true; pulse = 1; } pulse = Math.max(0, pulse - dt * .6); spark.material.uniforms.strength.value = pulse * .8; spark.visible = pulse > 0;
-      camera.getWorldDirection(focus); focus.y = 0; focus.normalize().multiplyScalar(6.5).add(camera.position); focus.y = 3.4; if (focus.distanceTo(shadowAt) > 1.6) { shadowAt.copy(focus); refresh = true; sun.target.position.copy(shadowAt); sun.position.copy(shadowAt).addScaledVector(direction, 26); sun.target.updateMatrixWorld(); }
+      camera.getWorldDirection(focus); focus.y = 0; focus.normalize().multiplyScalar(6.5).add(camera.position); focus.y = 3.4; if (focus.distanceTo(shadowAt) > 1.6) { shadowAt.copy(focus); refresh = true; aimSun(sun, shadowAt, direction, 26); }
       return refresh;
     },
   };

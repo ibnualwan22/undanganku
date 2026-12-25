@@ -1,4 +1,4 @@
-import { T, clamp, mix, smooth, color, litMaterial, kitMeshes, zoneGeometry, lightTexture, glowPoints, canvas, canvasTexture, glsl } from './scene-engine.js';
+import { T, clamp, mix, smooth, color, litMaterial, kitMeshes, zoneGeometry, lightTexture, glowPoints, canvas, canvasTexture, glsl, aimSun } from './scene-engine.js';
 import { buildCity, PAINT, STAIR, UPPER, RUG, PALMS, POOLS, PORTRAITS, GALLERY, STRINGS } from './scene-karpet-city.js';
 import { Soup, lathe, instances, palms, arch, archShape, offsetOutline, photoMaterial, loadPhoto, lettering } from './scene-parts.js';
 import { weave, rollProfile, WIDE, FIELD, KNOTS, YARN } from './scene-rug.js';
@@ -169,7 +169,7 @@ export async function build({ scene, renderer, data, keys }) {
       birds.visible = !reduced && state.night < .3 && z > -46; if (birds.visible) { flock.forEach(([a, r, lift, k], n) => { const t = time * .32 * k + a; body.position.set(Math.cos(t) * r * 1.3, 11.5 + lift + Math.sin(t * 2) * .5, -38 + Math.sin(t) * r); body.rotation.set(0, -t, .25); body.updateMatrix(); birds.setMatrixAt(n, body.matrix); }); birds.instanceMatrix.needsUpdate = true; }
       // The shadow follows the guest in coarse steps so it does not have to be redrawn every frame.
       camera.getWorldDirection(focus); focus.y = 0; focus.normalize().multiplyScalar(11).add(camera.position); focus.y = z < -92 ? UPPER : 0;
-      const refresh = focus.distanceTo(shadowAt) > 3.2 || direction.distanceTo(shadowSun) > .012 || turned; if (refresh) { if (focus.distanceTo(shadowAt) > 3.2 || direction.distanceTo(shadowSun) > .012) { shadowAt.copy(focus); shadowSun.copy(direction); } sun.target.position.copy(shadowAt); sun.position.copy(shadowAt).addScaledVector(shadowSun, 42); sun.target.updateMatrixWorld(); }
+      const refresh = focus.distanceTo(shadowAt) > 3.2 || direction.distanceTo(shadowSun) > .004 || turned; if (refresh) { if (focus.distanceTo(shadowAt) > 3.2) shadowAt.copy(focus); shadowSun.copy(direction); aimSun(sun, shadowAt, shadowSun, 42); }
       return refresh && sun.intensity > .02;
     },
   };

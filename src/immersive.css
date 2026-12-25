@@ -22,7 +22,11 @@ html:has(body[data-immersive])::-webkit-scrollbar{display:none}
 .im-stage canvas{opacity:0;transition:opacity .25s}
 /* The bar below is kept very slightly see-through: some compositors cut the canvas where it is fully covered. */
 .im[data-ready] canvas{opacity:1}
-.im-stage[data-lost] canvas{opacity:0}
+.im[data-ready] .im-stage img{opacity:0;transition:opacity 0s .3s}
+.im-stage[data-lost] canvas,.im-stage[data-cut] canvas{opacity:0}
+.im .im-stage[data-lost] img{opacity:1;transition:none}
+/* A far jump from the menu is a film cut: down to dark, then walk in. */
+.im-stage[data-cut]~*{opacity:0;transition:opacity .25s}
 .im{position:relative}
 .im-slide{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;pointer-events:none;margin-bottom:45vh;opacity:var(--shown,1)}
 .im-slide::before{content:'';flex:1 0 40vh;flex-basis:40svh}

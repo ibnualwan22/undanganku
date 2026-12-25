@@ -64,7 +64,7 @@ export function start({ data, template, reduced }) {
 
   const mark = i => { current = i; next.hidden = !opened || i >= slides.length - 1; const key = slides[i].key.replace(/-\d+$/, ''), id = { mempelai: 'mempelai', acara: 'acara', hitung: 'acara', galeri: 'galeri', hadir: 'rsvp', ucapan: 'rsvp' }[key]; links.forEach(a => { const on = a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }); document.body.toggleAttribute('data-night', slides[i].el.hasAttribute('data-night')); };
   // Text steps aside while the camera walks and returns on arrival.
-  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .03) / .15)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.setProperty('--shown', o); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
+  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.setProperty('--shown', o); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
 
   const ready = (async () => {
     const [{ createStage }, { build }] = await Promise.all([import('./scene-engine.js'), WORLDS[template.id].scene()]);

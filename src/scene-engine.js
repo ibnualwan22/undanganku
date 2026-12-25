@@ -61,25 +61,58 @@ export class Walk {
   constructor(points, active) {
     const used = points.filter(p => !p.stop ? !p.only || active.includes(p.only) : active.includes(p.stop));
     this.curve = new T.CatmullRomCurve3(used.map(p => new T.Vector3(...p.p)), false, 'centripetal');
-    this.stops = []; const n = used.length - 1, fine = 26, lengths = [0]; let last = this.curve.getPoint(0);
+    this.stops = []; const n = used.length - 1, fine = 60, lengths = [0]; let last = this.curve.getPoint(0);
     for (let i = 1; i <= n * fine; i++) { const p = this.curve.getPoint(i / (n * fine)); lengths.push(lengths.at(-1) + p.distanceTo(last)); last = p; }
     this.lengths = lengths;
     used.forEach((p, i) => { if (p.stop) this.stops.push({ key: p.stop, at: lengths[i * fine], p: new T.Vector3(...p.p), look: new T.Vector3(...p.look).sub(new T.Vector3(...p.p)).normalize(), drift: p.drift ?? .7, shift: p.shift ?? null }); });
-    this.stops.sort((a, b) => a.at - b.at); this.out = { p: new T.Vector3(), dir: new T.Vector3() }; this.ahead = new T.Vector3();
+    this.stops.sort((a, b) => a.at - b.at); this.out = { p: new T.Vector3(), turn: 0, tilt: 0, shift: 1 }; this.ahead = new T.Vector3(); this.pace();
   }
+  // How long every bit of the route takes: long corridors are walked briskly and turns are taken slowly.
+  pace() {
+    const steps = 90, spread = 11; this.steps = steps; this.clock = [0]; const from = new T.Vector3();
+    for (let i = 0; i < this.stops.length - 1; i++) {
+      const brisk = clamp(this.distance(i) / 2.9, 1.3, 9), cost = []; let o = this.pose(i), turn = o.turn, tilt = o.tilt; from.copy(o.p);
+      for (let k = 1; k <= steps; k++) { o = this.pose(i + Math.min(k / steps, 1 - 1e-9)); cost.push(Math.hypot(o.p.distanceTo(from) / brisk, Math.hypot(o.turn - turn, o.tilt - tilt) / 1.12)); from.copy(o.p); turn = o.turn; tilt = o.tilt; }
+      const total = Math.max(1.6, cost.reduce((a, b) => a + b, 0)), even = cost.map((_, k) => { let sum = 0, n = 0; for (let j = Math.max(0, k - spread); j <= Math.min(steps - 1, k + spread); j++) { sum += cost[j]; n++; } return sum / n + total / steps * .12; }), scale = total / even.reduce((a, b) => a + b, 0);
+      for (const c of even) this.clock.push(this.clock.at(-1) + c * scale);
+    }
+  }
+  timeOf(value) { const x = clamp(value, 0, this.stops.length - 1) * this.steps, i = Math.min(this.clock.length - 1, Math.floor(x)); return mix(this.clock[i], this.clock[Math.min(this.clock.length - 1, i + 1)], x - i); }
+  valueAt(time) { const c = this.clock; let a = 0, b = c.length - 1; if (time >= c[b]) return b / this.steps; while (b - a > 1) { const m = a + b >> 1; c[m] <= time ? a = m : b = m; } return (a + clamp((time - c[a]) / (c[b] - c[a] || 1))) / this.steps; }
   point(l, target) { let a = 0, b = this.lengths.length - 1; while (b - a > 1) { const m = a + b >> 1; this.lengths[m] <= l ? a = m : b = m; } const f = (l - this.lengths[a]) / (this.lengths[b] - this.lengths[a] || 1); return this.curve.getPoint((a + clamp(f)) / (this.lengths.length - 1), target); }
   distance(i) { return this.stops[Math.min(i + 1, this.stops.length - 1)].at - this.stops[i].at; }
-  pose(value, drift = 0) {
-    const n = this.stops.length - 1, i = Math.min(n, Math.floor(clamp(value, 0, n))), f = i === n ? 0 : clamp(value - i), a = this.stops[i], b = this.stops[Math.min(n, i + 1)], l = mix(a.at, b.at, f), { p, dir } = this.out;
+  // `read[i]` is how far the guest has read slide i; the camera leans in with it.
+  pose(value, read) {
+    const n = this.stops.length - 1, i = Math.min(n, Math.floor(clamp(value, 0, n))), f = i === n ? 0 : clamp(value - i), a = this.stops[i], b = this.stops[Math.min(n, i + 1)], l = mix(a.at, b.at, f), { p } = this.out;
     this.point(l, p); this.point(Math.min(this.lengths.at(-1), l + 2.4), this.ahead); this.ahead.sub(p);
     // Aim like a camera operator: turn by angle at an even pace, keep facing down the route, and
     // glide sideways past neighbouring pictures instead of looking away and back again.
     const leave = smooth(0, .52, f), arrive = smooth(.42, 1, f), far = Math.hypot(this.ahead.x, this.ahead.z), beside = a.look.dot(b.look) > .8 && b.at - a.at < 6 ? .16 : 1;
     const trust = smooth(.8, 2, far) * (1 - smooth(.3, .7, Math.abs(this.ahead.y) / (far + .01))) * beside, yaw = v => Math.atan2(v.x, -v.z), pitch = v => Math.asin(clamp(v.y, -1, 1));
     const middle = [mix(mix(yaw(a.look), yaw(b.look), f), Math.atan2(this.ahead.x * .4, Math.max(.6, -this.ahead.z)), trust), mix(mix(pitch(a.look), pitch(b.look), f), clamp(this.ahead.y / (far + .01) * .5 - .05, -.3, .3), trust)];
-    const [turn, tilt] = [yaw, pitch].map((angle, k) => mix(mix(angle(a.look), middle[k], leave), angle(b.look), arrive)); dir.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), -Math.cos(turn) * Math.cos(tilt));
-    p.addScaledVector(a.look, a.drift * drift * (1 - leave)); this.out.shift = (a.shift ?? 1) * (1 - leave) + (b.shift ?? 1) * arrive; return this.out;
+    const [turn, tilt] = [yaw, pitch].map((angle, k) => mix(mix(angle(a.look), middle[k], leave), angle(b.look), arrive));
+    if (read) { p.addScaledVector(a.look, a.drift * (read[i] || 0) * (1 - leave)); if (b !== a) p.addScaledVector(b.look, b.drift * (read[i + 1] || 0) * arrive); } this.out.turn = turn; this.out.tilt = tilt; this.out.shift = (a.shift ?? 1) * (1 - leave) + (b.shift ?? 1) * arrive; return this.out;
   }
+}
+
+// A camera stabiliser: every value follows its target through a critically damped spring, solved
+// exactly for the time that passed, so uneven frame times never reach the picture.
+class Steady {
+  constructor(size, firmness) { this.w = firmness; this.now = new Float64Array(size); this.goal = new Float64Array(size); this.speed = new Float64Array(size); }
+  set(goal) { this.now.set(goal); this.goal.set(goal); this.speed.fill(0); return this.now; }
+  follow(goal, dt) {
+    const { w, now, speed } = this, e = Math.exp(-w * dt);
+    for (let i = 0; i < now.length; i++) { const v = (goal[i] - this.goal[i]) / dt, lag = 2 * v / w, d = now[i] - this.goal[i] + lag, s = speed[i] - v, t = (s + w * d) * dt; now[i] = goal[i] - lag + (d + t) * e; speed[i] = v + (s - w * t) * e; this.goal[i] = goal[i]; }
+    return now;
+  }
+}
+
+// Shadows move with the guest in whole pixels of the shadow picture, so their edges do not shimmer.
+const across = new T.Vector3(), above = new T.Vector3();
+export function aimSun(sun, centre, direction, away) {
+  const { camera, mapSize } = sun.shadow, texel = (camera.right - camera.left) / mapSize.x; across.set(0, 1, 0).cross(direction).normalize(); above.crossVectors(direction, across);
+  sun.target.position.copy(centre); for (const axis of [across, above]) { const at = centre.dot(axis); sun.target.position.addScaledVector(axis, Math.round(at / texel) * texel - at); }
+  sun.position.copy(sun.target.position).addScaledVector(direction, away); sun.target.updateMatrixWorld();
 }
 
 export async function createStage({ host, build, data, slides, reduced, onStop, onFrame }) {
@@ -89,8 +122,8 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
   const camera = new T.PerspectiveCamera(50, 1, .12, 420), scene = new T.Scene(), keys = slides.map(slide => slide.key);
   let world; try { world = await build({ scene, renderer, camera, data, keys }); } catch (error) { renderer.dispose(); renderer.domElement.remove(); throw error; }
   const walk = new Walk(world.rail, keys), stage = { walk, world, camera, renderer, value: 0, opened: false, rise: .3, aside: .34 };
-  const pose = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 }, last = new T.Vector3(), euler = new T.Vector3(), forced = new URLSearchParams(location.search).get('scene');
-  let marks = [], target = 0, drift = 0, speed = 0, phase = 0, before = 0, stop = -1, width = 0, height = 0, ratio = Math.min(devicePixelRatio || 1, forced === 'low' ? 1 : 2), slow = 0, counted = 0, quiet = 0, tween = null, lost = false, opening = 0, dirty = true;
+  const pose = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 }, steady = new Steady(6, 10), read = keys.map(() => 0), forced = new URLSearchParams(location.search).get('scene');
+  let marks = [], here = 0, speed = 0, snap = true, cut = null, before = 0, stop = -1, width = 0, height = 0, ratio = Math.min(devicePixelRatio || 1, forced === 'low' ? 1 : 2), slow = 0, counted = 0, quiet = 0, calm = 0, tween = null, lost = false, opening = 0, dirty = true;
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
@@ -98,22 +131,24 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
     measure();
   }
   // Each slide rests while it is read; the page between two slides is the walk.
-  function measure() { const y = scrollY, view = innerHeight; marks = slides.map(({ el }) => { const r = el.getBoundingClientRect(), top = r.top + y; return { from: top, to: Math.max(top + 1, top + r.height - view) }; }); }
+  function measure() { const y = scrollY, view = innerHeight; marks = slides.map(({ el }) => { const r = el.getBoundingClientRect(), top = r.top + y; const to = Math.max(top + 1, top + r.height - view); return { from: top, to, long: clamp((to - top) / (view * .4)) }; }); }
+  // Where the page is: slide, how far it has been read, and how far along the walk to the next one.
   function locate() {
-    if (!stage.opened) return [0, 0]; const y = scrollY; let i = 0; while (i < marks.length - 1 && y >= marks[i + 1].from - 1) i++;
-    const m = marks[i], next = marks[i + 1]; if (y <= m.to || !next) return [i, clamp((y - m.from) / (m.to - m.from))];
-    const f = clamp((y - m.to) / Math.max(1, next.from - m.to)); return [i + f * f * (3 - 2 * f), 1];
+    if (!stage.opened) return [0, 0, 0]; const y = scrollY; let i = 0; while (i < marks.length - 1 && y >= marks[i + 1].from - 1) i++;
+    const m = marks[i], next = marks[i + 1]; return y <= m.to || !next ? [i, clamp((y - m.from) / (m.to - m.from)), 0] : [i, 1, clamp((y - m.to) / Math.max(1, next.from - m.to))];
   }
+  const brisk = gap => 1 + Math.max(0, gap - 5) * .35, lasts = gap => gap < 5 ? gap : 5 + Math.log(brisk(gap)) / .35;
   stage.goTo = (index, seconds) => {
-    measure(); index = clamp(index, 0, slides.length - 1); const from = scrollY, to = marks[index].from; if (reduced.matches) { scrollTo({ top: to, behavior: 'instant' }); return; } clearTimeout(settle);
-    const steps = Math.abs(index - stage.value); let metres = 0; for (let i = Math.floor(Math.min(index, stage.value)); i < Math.max(index, stage.value); i++) metres += walk.distance(Math.min(i, walk.stops.length - 1));
-    tween = { from, to, t: 0, d: seconds || clamp(metres / 5.6, 2.2, 4.8) + Math.max(0, steps - 1) * .25 };
+    measure(); index = clamp(index, 0, slides.length - 1); const from = scrollY, to = marks[index].from; clearTimeout(settle); if (reduced.matches) { tween = null; scrollTo({ top: to, behavior: 'instant' }); return; }
+    // Far away in the menu: cut like a film and walk in, instead of racing past everything.
+    if (Math.abs(index - stage.value) > 2.3 && !seconds) { tween = null; cut = { index, t: 0 }; host.dataset.cut = ''; return; }
+    const gap = Math.abs(walk.timeOf(index) - here); tween = { index, from, to, t: 0, d: seconds || Math.max(.9, lasts(gap) + .5), rate: seconds ? Math.max(.2, gap / Math.max(.05, seconds - 1)) : 0 };
   };
   const cancel = () => { tween = null; };
   // A flick that stops half-way is finished as a walk to the slide it was heading for.
   let settle = 0, touching = false, scrolled = scrollY, heading = 1;
-  const finish = () => { if (tween || touching || !stage.opened || reduced.matches || forced === 'manual') return; const [at] = locate(), f = at % 1; if (f > 1e-5 && f < 1 - 1e-5) stage.goTo(f < .002 || f > .998 ? Math.round(at) : heading > 0 ? Math.ceil(at) : Math.floor(at)); };
-  addEventListener('scroll', () => { if (scrollY !== scrolled) heading = scrollY - scrolled; scrolled = scrollY; if (tween) return; clearTimeout(settle); settle = setTimeout(finish, 130); }, { passive: true });
+  const finish = () => { if (tween || cut || touching || !stage.opened || reduced.matches || forced === 'manual') return; const [i, , f] = locate(); if (f > 0) stage.goTo(f < .02 || f < .98 && heading < 0 ? i : i + 1); };
+  addEventListener('scroll', () => { if (scrollY !== scrolled) heading = scrollY - scrolled; scrolled = scrollY; if (tween || cut) return; clearTimeout(settle); settle = setTimeout(finish, 130); }, { passive: true });
   addEventListener('wheel', cancel, { passive: true }); addEventListener('touchstart', () => { touching = true; cancel(); clearTimeout(settle); }, { passive: true });
   for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { touching = false; clearTimeout(settle); settle = setTimeout(finish, 160); }, { passive: true }); addEventListener('keydown', cancel);
   stage.open = () => { stage.opened = true; measure(); };
@@ -126,31 +161,34 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
     let dt = before ? (now - before) / 1000 : 1; if (forced !== 'manual' && dt < quiet) return; before = now; const real = dt; dt = Math.min(dt, .05); stage.step(dt, now / 1000, real);
   }
   stage.step = (dt, time, real = dt) => {
-    if (tween) { tween.t += Math.min(real, 1) / tween.d; const t = clamp(tween.t), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; scrollTo({ top: mix(tween.from, tween.to, e), behavior: 'instant' }); if (t >= 1) tween = null; }
-    [target, stage.drift] = locate(); drift += (stage.drift - drift) * Math.min(1, dt * 3);
-    if (reduced.matches) { stage.value = Math.round(target); speed = 0; }
+    real = clamp(real, .001, 1); if (cut && (cut.t += real) > .3) { const end = walk.timeOf(cut.index), way = Math.sign(cut.index - stage.value); measure(); scrollTo({ top: marks[cut.index].from, behavior: 'instant' }); here = clamp(end - way * 1.9, walk.timeOf(cut.index - 1), walk.timeOf(cut.index + 1)); speed = way * .8; snap = true; cut = null; delete host.dataset.cut; }
+    if (tween) { tween.t += real / tween.d; const t = clamp(tween.t); scrollTo({ top: mix(tween.from, tween.to, t * t * (3 - 2 * t)), behavior: 'instant' }); }
+    const [slide, seen, part] = locate(), start = walk.timeOf(slide), end = walk.timeOf(slide + 1); read.forEach((r, i) => { const want = (marks[i]?.long || 0) * (i < slide ? 1 : i === slide ? seen : 0); read[i] = snap || reduced.matches ? want : r + (want - r) * (1 - Math.exp(-dt * 3)); });
+    // A finger leads the camera directly. Once it lets go, the camera already walks to the slide ahead.
+    const free = part > .02 && part < .98 && !touching && forced !== 'manual', goal = tween ? walk.timeOf(tween.index) : cut ? here : free ? heading < 0 ? start : end : mix(start, end, part * part * (3 - 2 * part));
+    if (tween?.t >= 1) tween = null;
+    if (reduced.matches) { here = walk.timeOf(slide + Math.round(part)); speed = 0; snap = true; }
     // Small fixed steps, so a phone that draws few frames still arrives on time.
-    else for (let left = clamp(real, .001, 1); left > 1e-4;) { const h = Math.min(left, .05), gap = target - stage.value, limit = Math.max(.5, Math.abs(gap) / 1.7); left -= h; speed += (clamp(gap * 5.5, -limit, limit) - speed) * Math.min(1, h * 6); stage.value = Math.abs(gap) < .0004 && Math.abs(speed) < .002 ? target : clamp(stage.value + speed * h, 0, slides.length - 1); }
+    else for (let n = Math.ceil(real * 240), h = real / n; n > 0; n--) { const gap = goal - here, limit = tween?.rate || brisk(Math.abs(gap)), want = clamp(gap * 2.2, -limit, limit); let push = (want - speed) * (1 - Math.exp(-h * 8.8)); if (want * speed >= 0 && Math.abs(want) > Math.abs(speed)) push = clamp(push, -2.4 * limit * h, 2.4 * limit * h); speed += push; here += speed * h; if (Math.abs(goal - here) < 2e-4 && Math.abs(speed) < 1e-3) { here = goal; speed = 0; } }
+    here = clamp(here, 0, walk.clock.at(-1)); stage.value = walk.valueAt(here); if (Math.abs(stage.value - Math.round(stage.value)) < 1e-6) stage.value = Math.round(stage.value);
     const nearest = Math.round(stage.value); if (nearest !== stop) { stop = nearest; onStop?.(stop, walk.stops[stop]?.key); }
     if (stage.opened) opening = Math.min(1, opening + Math.min(real, .5) / (reduced.matches ? .01 : world.openSeconds || 3));
-    const { p, dir } = walk.pose(stage.value, reduced.matches ? 0 : drift), moved = p.distanceTo(last), pace = Math.min(7, moved / Math.max(dt, .001)); last.copy(p);
-    phase += Math.min(moved, .5) * 3.4; const bob = reduced.matches ? 0 : Math.min(1, pace / 3.5) * .042; stage.bob = (stage.bob || 0) + (bob - (stage.bob || 0)) * Math.min(1, dt * 4);
-    pose.yaw += (pose.wantYaw - pose.yaw) * Math.min(1, dt * 4); pose.pitch += (pose.wantPitch - pose.pitch) * Math.min(1, dt * 4);
-    camera.position.copy(p); camera.position.y += Math.sin(phase * 2) * stage.bob; camera.position.x += Math.sin(phase) * stage.bob * .7;
-    const yaw = Math.atan2(-dir.x, -dir.z) + pose.yaw, pitch = Math.asin(clamp(dir.y, -1, 1)) + pose.pitch; camera.rotation.set(pitch, yaw, Math.sin(phase) * stage.bob * .09, 'YXZ'); camera.updateMatrixWorld();
+    const o = walk.pose(stage.value, reduced.matches ? null : read), aim = [o.p.x, o.p.y, o.p.z, o.turn, o.tilt, o.shift], held = snap ? steady.set(aim) : steady.follow(aim, real), pace = Math.hypot(...steady.speed); snap = false;
+    const look = 1 - Math.exp(-dt * 3); pose.yaw += (pose.wantYaw - pose.yaw) * look; pose.pitch += (pose.wantPitch - pose.pitch) * look;
+    camera.position.set(held[0], held[1], held[2]); camera.rotation.set(held[4] + pose.pitch, pose.yaw - held[3], 0, 'YXZ'); camera.updateMatrixWorld();
     // Lens shift, like an architecture photographer: the subject clears the text while walls stay upright.
-    const wide = camera.aspect >= 1, shift = walk.out.shift; camera.updateProjectionMatrix(); camera.projectionMatrix.elements[9] = -(wide ? 0 : stage.rise) * shift; camera.projectionMatrix.elements[8] = wide ? -stage.aside : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    const moving = moved > .0004 || Math.abs(pose.wantYaw - pose.yaw) > .002; stage.moving = moving;
+    const wide = camera.aspect >= 1, shift = held[5]; camera.updateProjectionMatrix(); camera.projectionMatrix.elements[9] = -(wide ? 0 : stage.rise) * shift; camera.projectionMatrix.elements[8] = wide ? -stage.aside : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    const moving = pace > .002 || Math.abs(pose.wantYaw - pose.yaw) > .001 || Math.abs(pose.wantPitch - pose.pitch) > .001; stage.moving = moving;
     onFrame?.(stage.value, opening);
     const refresh = world.update({ dt, time, value: stage.value, stop: walk.stops[Math.min(walk.stops.length - 1, Math.floor(stage.value + .5))]?.key, opening, opened: stage.opened, camera, moving, reduced: reduced.matches });
     if (refresh || dirty) renderer.shadowMap.needsUpdate = true; dirty = false; renderer.render(scene, camera);
-    quiet = moving || opening > 0 && opening < 1 ? 0 : 1 / 34;
-    // Give up resolution before giving up smoothness.
-    if (moving && real < .25 && !forced) { slow += real; if (++counted >= 40) { const average = slow / counted; slow = counted = 0; if (average > .027 && ratio > .9) { ratio = Math.max(.9, ratio * .8); renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); if (ratio < 1.3) world.simplify?.(); } } }
+    quiet = moving || opening > 0 && opening < 1 ? calm : 1 / 34;
+    // Give up resolution before giving up smoothness; a phone that still cannot keep up gets an even 30 pictures a second.
+    if (moving && real < .25 && !forced && !calm) { slow += real; if (++counted >= 40) { const average = slow / counted; slow = counted = 0; const floor = average > .027 ? .9 : 1.25; if (average > .0215 && ratio <= floor) calm = 1 / 36; else if (average > .0215) { ratio = Math.max(floor, ratio * (average > .03 ? .7 : .84)); renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); if (ratio < 1.3) world.simplify?.(); } } }
   };
   renderer.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); lost = true; host.dataset.lost = ''; }); renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; delete host.dataset.lost; dirty = true; });
   addEventListener('resize', resize); const watcher = new ResizeObserver(measure); slides.forEach(({ el }) => watcher.observe(el)); resize();
-  last.copy(walk.pose(0).p); stage.measure = measure; stage.hours = world.hours; stage.jump = (value, open = 1) => { stage.value = value; speed = 0; opening = open; last.copy(walk.pose(value).p); };
+  stage.measure = measure; stage.hours = world.hours; stage.jump = (value, open = 1) => { here = walk.timeOf(value); stage.value = value; speed = 0; tween = cut = null; snap = true; opening = open; };
   if (forced === 'manual') window.invitationStage = stage; else requestAnimationFrame(frame);
   stage.step(.016, 0); return stage;
 }

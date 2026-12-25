@@ -51,6 +51,15 @@ try{
   await wait(900);await evaluate("(()=>{const el=document.querySelector('[data-stop=\"mempelai-0\"]');scrollBy({top:el.offsetHeight-innerHeight+60,behavior:'instant'});})()");await at('mempelai-1');
   await click('.mobile-nav a[href="#acara"]');await at('acara-0');assert.equal(await evaluate("document.querySelector('.mobile-nav a.active').getAttribute('href')"),'#acara');
   console.log('PASS: camera walk, flick and menu · '+design);
+  // The camera is held steady: no hops between two pictures and no whip pans, even with uneven frame times.
+  await navigate('demo/'+design+'?scene=manual');await until("window.invitationStage");await click('#open-invitation');
+  const shaky=await evaluate(`(()=>{const s=window.invitationStage;s.renderer.render=()=>{};const found=[];let t=1,k=0;
+   for(let stop=1;stop<s.walk.stops.length;stop++){s.goTo(stop);let p=null,q=null,v=null,hop=0,turn=0;
+    for(let i=0;i<420;i++){const dt=[.0167,.02,.014,.024,.012,.0175][k++%6];s.step(dt,t+=dt);const now=s.camera.position.toArray(),aim=s.camera.quaternion.clone();
+     if(p){const speed=now.map((x,a)=>(x-p[a])/dt);turn=Math.max(turn,aim.angleTo(q)/dt*57.3);if(v)hop=Math.max(hop,Math.hypot(...speed.map((x,a)=>x-v[a]))*dt);v=speed;}p=now;q=aim;}
+    if(hop>.02||turn>80||Math.abs(s.value-stop)>.001)found.push([s.walk.stops[stop].key,hop.toFixed(3),turn.toFixed(0),s.value]);}
+   return found;})()`);
+  assert.deepEqual(shaky,[]);console.log('PASS: steady camera · '+design);
  }
  // 2. Every slide at phone, tablet and desktop sizes; no motion requested.
  await motion('reduce');

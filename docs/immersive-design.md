@@ -29,10 +29,10 @@ Di Karpet Sadu, jam di setiap tempat mengikuti jadwal acara (`src/day-hours.js`)
 ## Cara kerja
 
 - `src/immersive.js` menulis teks sebagai HTML biasa: satu `<section>` untuk satu tempat. Adegan 3D hanya latar, sehingga pembaca layar, formulir, dan salin nomor rekening tetap normal.
-- `src/scene-engine.js` menggerakkan kamera. Slide diam selama dibaca, dan jarak antar-slide adalah perjalanannya. Guliran yang berhenti di tengah jalan diselesaikan oleh kamera.
+- `src/scene-engine.js` menggerakkan kamera. Slide diam selama dibaca, dan jarak antar-slide adalah perjalanannya. Setelah jari dilepas, kamera langsung berjalan ke slide yang dituju dalam satu gerakan. Kecepatan jalan dan putaran dibatasi (`Walk.pace`), lalu diredam seperti gimbal (`Steady`), tanpa ayunan langkah. Lompatan jauh dari menu memakai potongan gelap singkat, lalu kamera berjalan masuk.
 - Seluruh bangunan, karpet, tirai, dan lampu dibuat dari kode; tidak ada model 3D yang diunduh. Bayangan halus dan cahaya lampu dihitung lebih dulu dan disimpan di `public/assets/scenes/*-light.webp`.
 - Three.js disimpan lokal di `public/assets/vendor/`, hanya dimuat oleh dua desain ini.
-- Saat gerakan tersendat, resolusi adegan turun lebih dulu. Preferensi *reduced motion* memindahkan kamera tanpa berjalan. Perangkat tanpa WebGL menampilkan gambar diam dengan isi lengkap.
+- Saat gerakan tersendat, resolusi adegan turun lebih dulu; kalau masih berat, gambar dikunci di 30 per detik supaya tetap rata. Preferensi *reduced motion* memindahkan kamera tanpa berjalan. Perangkat tanpa WebGL menampilkan gambar diam dengan isi lengkap.
 
 `nameArabic` disimpan di JSON undangan yang sudah ada, tanpa migrasi database. Mengganti desain memindahkan potongan foto ke tengah hanya jika potongan itu belum pernah diatur.
 
