@@ -6,10 +6,10 @@
 @font-face{font-family:'Aref Ruqaa';src:url('/assets/fonts/aref-ruqaa-bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Alegreya Sans';src:url('/assets/fonts/alegreya-sans-regular.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Alegreya Sans';src:url('/assets/fonts/alegreya-sans-bold.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Plex Sans';src:url('/assets/fonts/plex-sans-regular.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Plex Sans';src:url('/assets/fonts/plex-sans-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Aksara Sans';src:url('/assets/fonts/aksara-sans-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aksara Sans';src:url('/assets/fonts/aksara-sans-semibold.woff2') format('woff2');font-weight:600;font-display:swap}
 
-body[data-template=karpet-sadu]{--back:#ea6147;--panel:#fbe6d6;--text:#4a0b0c;--strong:#b4161c;--on-strong:#fff1e4;--line:#4a0b0c40;--head:Kufam,sans-serif;--copy:'Plex Sans',sans-serif;--head-weight:800}
+body[data-template=karpet-sadu]{--back:#ea6147;--panel:#fbe6d6;--text:#4a0b0c;--strong:#b4161c;--on-strong:#fff1e4;--line:#4a0b0c40;--head:Kufam,sans-serif;--copy:'Aksara Sans',sans-serif;--head-weight:800}
 body[data-template=karpet-sadu] [data-night],body[data-template=karpet-sadu][data-night]{--panel:#3a0a10;--text:#fbe0cc;--strong:#f3b27a;--on-strong:#3a0a10;--line:#fbe0cc3d}
 body[data-template=tirai-maroon]{--back:#1a040a;--panel:#1c050b;--text:#f6dcc8;--strong:#f0d3bb;--on-strong:#3a0410;--line:#f6dcc842;--head:'Aref Ruqaa',serif;--copy:'Alegreya Sans',sans-serif;--head-weight:700}
 body[data-immersive]{background:var(--back);color:var(--text);font:400 17px/1.5 var(--copy);overflow-x:hidden}

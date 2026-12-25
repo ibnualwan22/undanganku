@@ -143,7 +143,7 @@ export async function build({ scene, renderer, data, keys }) {
     { stop: 'hitung', p: [0, 1.75, -49.4], look: [0, 1.9, -62], drift: 1, shift: .7 }, { p: [0, 1.75, -57] },
     ...Array.from({ length: Math.max(1, more - 1) }, (_, i) => ({ stop: `acara-${i + 1}`, p: [0, 1.85, -63.6 - i * 2.2], look: [0, 2.9, -84], drift: 1.6 })),
     { stop: 'cerita', p: [0, 1.85, -78.6], look: [0, 3.4, -94], drift: 1.8 }, { p: [0, 1.95, -83.4] }, { p: [0, Y * .5 + 1.85, -88.8] }, { p: [-.1, Y + 1.75, -94] },
-    ...GALLERY.z.slice(0, Math.max(1, photos.length)).map((z, i) => ({ stop: `galeri-${i}`, p: [-1.9, Y + 1.7, z], look: [3.4, Y + 1.7, z], drift: .2, shift: .8 })), { p: [-.2, Y + 1.75, -110.6] },
+    ...GALLERY.z.slice(0, Math.max(1, photos.length)).map((z, i) => ({ stop: `galeri-${i}`, p: [-1.9, Y + 1.7, z], look: [3.4, Y + 1.7, z], drift: .2, shift: .8 })), { p: [-.2, Y + 1.75, -111.3] },
     { stop: 'hadir', p: [0, Y + 1.75, -114.2], look: [0, Y + 1.8, -127], drift: 3 }, { p: [0, Y + 1.75, -124] },
     { stop: 'ucapan', p: [0, Y + 1.8, -129.4], look: [0, Y + 1.7, -150], drift: 2.4 }, { stop: 'hadiah', p: [0, Y + 1.85, -135.6], look: [-.8, Y + 1.9, -150], drift: 1 }, { p: [0, Y + 2.8, -139] },
     { stop: 'penutup', p: [0, Y + 5.6, -142.6], look: [0, Y + 5.6, -170], drift: .6, shift: .3 },

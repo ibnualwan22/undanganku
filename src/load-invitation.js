@@ -24,7 +24,7 @@ export async function loadInvitation(){
     if(template.layout==='immersive'){
       Object.assign(data.couple[0],{name:'Salma',nameArabic:'سلمى',fullName:'Salma Azzahra',family:'Putri pertama\nBapak Yusuf Hidayat & Ibu Halimah',portrait:{src:portraitDemoAssets[0],x:50,y:36,zoom:1}});
       Object.assign(data.couple[1],{name:'Faris',nameArabic:'فارس',fullName:'Faris Ramadhan',family:'Putra kedua\nBapak Hasan Basri & Ibu Aminah',portrait:{src:portraitDemoAssets[1],x:50,y:36,zoom:1}});
-      data.gallery.forEach((photo,index)=>{photo.caption=['Buket yang ia rangkai sendiri.','Sore itu, semua orang ikut merayakan.','Berdua, sebelum tamu datang.'][index]||photo.caption;});
+      data.gallery.forEach((photo,index)=>{photo.caption=['Buket yang ia rangkai sendiri.','Taman, sebelum tamu datang.','Sore itu, semua orang ikut merayakan.'][index]||photo.caption;});
       Object.assign(data.events[1],{start:'2027-06-20T18:30:00+07:00',end:'2027-06-20T21:00:00+07:00'});
       data.quote='Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. (QS. Ar-Rum: 21)';
       data.introduction='Dengan memohon rahmat Allah, kami mengundangmu hadir di hari pernikahan kami.';

@@ -58,4 +58,4 @@ Prompt final wanita:
 Bangunan, karpet, tirai, lampu, dan ornamen dibuat dari kode di `src/scene-*.js`; tidak ada model 3D atau tekstur pihak ketiga. Motif karpet disusun sendiri dari bentuk geometris tenun Sadu. Gambar di `public/assets/scenes/` dihasilkan dari adegan yang sama lewat `tools/scene/`. Potret contoh memakai model fiktif Monochrome Vows.
 
 - Three.js 0.188.0, lisensi MIT (`public/assets/vendor/THREE-LICENSE.txt`): https://github.com/mrdoob/three.js
-- Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan dan disimpan sebagai WOFF2: Kufam, IBM Plex Sans Arabic, Alegreya Sans, Aref Ruqaa, Lalezar, Rakkas, dan Amiri. Salinan lisensi ada di `public/assets/fonts/`.
+- Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan dan disimpan sebagai WOFF2: Kufam, Alegreya Sans, Aref Ruqaa, Lalezar, Rakkas, dan Amiri. `aksara-sans-*.woff2` adalah potongan IBM Plex Sans Arabic yang dinamai ulang, karena lisensinya melindungi nama "Plex" untuk versi yang diubah. Salinan lisensi ada di `public/assets/fonts/`.

@@ -65,3 +65,11 @@ test('switching design recentres only an untouched crop', () => {
   recropPortraits(couple, 'portrait', 'immersive'); assert.deepEqual(couple.map(p => p.portrait.x), [50, 70]);
   recropPortraits(couple, 'immersive', 'portrait'); assert.deepEqual(couple.map(p => p.portrait.x), [8, 70]);
 });
+
+test('the 3D files are only requested by the 3D designs, and every asset they name exists', async () => {
+  const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+  assert.ok(!(await read('invitation.html')).includes('immersive'));
+  assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+});

@@ -71,8 +71,13 @@ export class Walk {
   distance(i) { return this.stops[Math.min(i + 1, this.stops.length - 1)].at - this.stops[i].at; }
   pose(value, drift = 0) {
     const n = this.stops.length - 1, i = Math.min(n, Math.floor(clamp(value, 0, n))), f = i === n ? 0 : clamp(value - i), a = this.stops[i], b = this.stops[Math.min(n, i + 1)], l = mix(a.at, b.at, f), { p, dir } = this.out;
-    this.point(l, p); this.point(Math.min(this.lengths.at(-1), l + 2.4), this.ahead); this.ahead.sub(p); this.ahead.y = this.ahead.y * .5 - .12; if (this.ahead.lengthSq() < .5) this.ahead.copy(b.look); this.ahead.normalize();
-    const leave = smooth(0, .4, f), arrive = smooth(.52, 1, f); dir.copy(a.look).multiplyScalar(1 - leave).addScaledVector(this.ahead, leave * (1 - arrive)).addScaledVector(b.look, arrive).normalize();
+    this.point(l, p); this.point(Math.min(this.lengths.at(-1), l + 2.4), this.ahead); this.ahead.sub(p);
+    // Aim like a camera operator: turn by angle at an even pace, keep facing down the route, and
+    // glide sideways past neighbouring pictures instead of looking away and back again.
+    const leave = smooth(0, .52, f), arrive = smooth(.42, 1, f), far = Math.hypot(this.ahead.x, this.ahead.z), beside = a.look.dot(b.look) > .8 && b.at - a.at < 6 ? .16 : 1;
+    const trust = smooth(.8, 2, far) * (1 - smooth(.3, .7, Math.abs(this.ahead.y) / (far + .01))) * beside, yaw = v => Math.atan2(v.x, -v.z), pitch = v => Math.asin(clamp(v.y, -1, 1));
+    const middle = [mix(mix(yaw(a.look), yaw(b.look), f), Math.atan2(this.ahead.x * .4, Math.max(.6, -this.ahead.z)), trust), mix(mix(pitch(a.look), pitch(b.look), f), clamp(this.ahead.y / (far + .01) * .5 - .05, -.3, .3), trust)];
+    const [turn, tilt] = [yaw, pitch].map((angle, k) => mix(mix(angle(a.look), middle[k], leave), angle(b.look), arrive)); dir.set(Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), -Math.cos(turn) * Math.cos(tilt));
     p.addScaledVector(a.look, a.drift * drift * (1 - leave)); this.out.shift = (a.shift ?? 1) * (1 - leave) + (b.shift ?? 1) * arrive; return this.out;
   }
 }
@@ -102,7 +107,7 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
   stage.goTo = (index, seconds) => {
     measure(); index = clamp(index, 0, slides.length - 1); const from = scrollY, to = marks[index].from; if (reduced.matches) { scrollTo({ top: to, behavior: 'instant' }); return; } clearTimeout(settle);
     const steps = Math.abs(index - stage.value); let metres = 0; for (let i = Math.floor(Math.min(index, stage.value)); i < Math.max(index, stage.value); i++) metres += walk.distance(Math.min(i, walk.stops.length - 1));
-    tween = { from, to, t: 0, d: seconds || clamp(metres / 6.4, 2, 4.4) + Math.max(0, steps - 1) * .25 };
+    tween = { from, to, t: 0, d: seconds || clamp(metres / 5.6, 2.2, 4.8) + Math.max(0, steps - 1) * .25 };
   };
   const cancel = () => { tween = null; };
   // A flick that stops half-way is finished as a walk to the slide it was heading for.
@@ -125,7 +130,7 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
     [target, stage.drift] = locate(); drift += (stage.drift - drift) * Math.min(1, dt * 3);
     if (reduced.matches) { stage.value = Math.round(target); speed = 0; }
     // Small fixed steps, so a phone that draws few frames still arrives on time.
-    else for (let left = clamp(real, .001, 1); left > 1e-4;) { const h = Math.min(left, .05), gap = target - stage.value, limit = Math.max(.62, Math.abs(gap) / 1.7); left -= h; speed += (clamp(gap * 5.5, -limit, limit) - speed) * Math.min(1, h * 6); stage.value = Math.abs(gap) < .0004 && Math.abs(speed) < .002 ? target : stage.value + speed * h; }
+    else for (let left = clamp(real, .001, 1); left > 1e-4;) { const h = Math.min(left, .05), gap = target - stage.value, limit = Math.max(.5, Math.abs(gap) / 1.7); left -= h; speed += (clamp(gap * 5.5, -limit, limit) - speed) * Math.min(1, h * 6); stage.value = Math.abs(gap) < .0004 && Math.abs(speed) < .002 ? target : clamp(stage.value + speed * h, 0, slides.length - 1); }
     const nearest = Math.round(stage.value); if (nearest !== stop) { stop = nearest; onStop?.(stop, walk.stops[stop]?.key); }
     if (stage.opened) opening = Math.min(1, opening + Math.min(real, .5) / (reduced.matches ? .01 : world.openSeconds || 3));
     const { p, dir } = walk.pose(stage.value, reduced.matches ? 0 : drift), moved = p.distanceTo(last), pace = Math.min(7, moved / Math.max(dt, .001)); last.copy(p);
@@ -145,7 +150,7 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
   };
   renderer.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); lost = true; host.dataset.lost = ''; }); renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; delete host.dataset.lost; dirty = true; });
   addEventListener('resize', resize); const watcher = new ResizeObserver(measure); slides.forEach(({ el }) => watcher.observe(el)); resize();
-  last.copy(walk.pose(0).p); stage.measure = measure; stage.hours = world.hours; stage.jump = (value, open = 1) => { stage.value = value; opening = open; last.copy(walk.pose(value).p); };
+  last.copy(walk.pose(0).p); stage.measure = measure; stage.hours = world.hours; stage.jump = (value, open = 1) => { stage.value = value; speed = 0; opening = open; last.copy(walk.pose(value).p); };
   if (forced === 'manual') window.invitationStage = stage; else requestAnimationFrame(frame);
   stage.step(.016, 0); return stage;
 }

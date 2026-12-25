@@ -9,7 +9,7 @@ export function groundAt(z) { return z > STAIR.z ? 0 : Math.min(STAIR.steps, Mat
 export const PALMS = [[-5.4, 9.5, 5.6, 1.1], [5.7, 5.2, 6.4, 1.15], [5.9, -5.6, 4.6, .9], [-5.8, -12.4, 5, 1], [6, -21.2, 5.4, 1], [-6.4, -29, 5.6, 1.05], [6.6, -33.5, 4.8, .95], [6.1, -66, 5.4, 1], [-6, -72.2, 4.9, .95], [5.9, -80.4, 5.2, 1], [-6, -65, 5.8, 1.05], [-5.6, -147, 4.2, .9]];
 export const POOLS = [[3.9, -9.8, 2.6, 4.8], [-3.9, -17.6, 2.6, 4.8], [4, -73.2, 2.8, 8], [-4, -73.2, 2.8, 8]];
 export const PORTRAITS = [{ p: [6.02, 3.35, -12], side: 1 }, { p: [-6.02, 3.35, -18], side: -1 }];
-export const GALLERY = { x: 3.36, y: UPPER + 2.25, z: [-97.2, -99.5, -101.8, -104.1, -106.4, -108.7] };
+export const GALLERY = { x: 3.36, y: UPPER + 2.25, z: [-96.4, -98.7, -102.1, -104.4, -107.8, -110.1] };
 export const STRINGS = [[-66.5, 6.1, 7.2, 0], [-71, 6.4, 7.2, 0], [-75.5, 6.2, 7.2, 0], [-80, 6.4, 7.2, 0], [-131, UPPER + 4.6, 6.6, UPPER], [-136, UPPER + 4.9, 6.6, UPPER], [-141, UPPER + 4.7, 6.6, UPPER]];
 
 export function buildCity() {
@@ -106,9 +106,10 @@ export function buildCity() {
   ground(-3.9, 3.9, g0, g1, y, C.pink);
   k.wall({ ...right(g0, g1, 3.5, y), h: 5.8, th: .5, color: C.plaster, back: null, top: null, ends: false });
   k.wall({ ...left(g0, g1, 3.5, y), h: 5.8, th: .5, color: C.coral, soffit: C.pink, back: C.coral, top: null, ends: false, holes: Array.from({ length: 5 }, (_, i) => ({ c: (g0 - g1) * (i + .5) / 5, w: 2.2, h: 4.1 })) });
-  for (let i = 0; i <= 4; i++) { const z = g0 - (g0 - g1) * i / 4 - (i ? 0 : .02) + (i === 4 ? .5 : 0); if (i && i < 4) k.wall({ ...front(-3.5, 3.5, z, y), h: 5.8, th: .5, color: C.red, soffit: C.pink, top: null, ends: false, holes: [{ c: 3.5, w: 5.2, h: 5.2, ring: striped(.5, 21) }] }); }
+  // An arch after every second photo, never in front of one.
+  for (const z of [-100.15, -105.85]) k.wall({ ...front(-3.5, 3.5, z, y), h: 5.8, th: .5, color: C.red, soffit: C.pink, top: null, ends: false, holes: [{ c: 3.5, w: 5.2, h: 5.2, ring: striped(.5, 21) }] });
   k.quad([-3.5, y + 5.8, g1], [7, 0, 0], [0, 0, g0 - g1], C.deep, { normal: [0, -1, 0], density: 4 }); k.box(-4.2, y + 5.8, g1, 8.4, .36, g0 - g1, C.pale);
-  for (const z of [-96.6, -99.5, -102, -104.8, -107.6, -110.4]) lantern([.9, y + 4.3, z], 1.25);
+  for (const z of [-95.8, -98.2, -101.9, -104.2, -107.6, -110]) lantern([.9, y + 4.3, z], 1.25);
 
   // 6 · majlis
   k.zone = 6; const m0 = g1, m1 = -127;
