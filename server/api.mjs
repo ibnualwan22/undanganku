@@ -1,6 +1,6 @@
 import { issueAccess, editorRecord, checkCustomer, checkLocked, customerAssets } from './customer-access.mjs';
 import { randomUUID } from 'node:crypto';
-import { AppError, newInvitation, validateInvitation, publicInvitation, validateResponse } from './schema.mjs';
+import { AppError, newInvitation, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { findRecord, checkRevision } from './store.mjs';
 import { hashPassword, verifyPassword, createAuth } from './auth.mjs';
 import { storageStatus, uploadMedia } from './uploads.mjs';
@@ -176,13 +176,14 @@ export async function createAPI({store,env,directory}) {
       }
       throw new AppError('Halaman admin tidak ditemukan.',404);
     }
-    const publicMatch=path.match(/^\/api\/invitations\/([a-z0-9-]+)(?:\/(rsvp|wishes))?$/);
+    const publicMatch=path.match(/^\/api\/invitations\/([a-z0-9-]+)(?:\/(rsvp|wishes|guests))?$/);
     if(publicMatch) {
       const [,slug,action]=publicMatch;
       const record=(await store.read()).invitations.find(item=>item.slug===slug&&item.published);
       if(!record)throw new AppError('Undangan belum diterbitkan atau tidak ditemukan.',404);
       if(method==='GET'&&!action){json(res,200,{...publicInvitation(record.published),slug});return;}
       if(method==='GET'&&action==='wishes') {json(res,200,{wishes:record.published.sections.wishes?record.responses.filter(item=>item.visible&&item.message).slice(-100).reverse().map(({name,message})=>({name,message})):[]});return;}
+      if(method==='GET'&&action==='guests') {json(res,200,mapGuests(record));return;}
       if(method==='POST'&&action==='rsvp') {
         throttle(`rsvp:${record.id}:${req.socket.remoteAddress}`,30);
         const input=await readJSON(req);

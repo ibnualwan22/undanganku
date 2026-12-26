@@ -21,7 +21,7 @@ export async function loadInvitation(){
       data.sections={gifts:true};data.giftIntro='Contoh tampilan rekening. Nomor di bawah adalah data simulasi, bukan untuk pembayaran.';
       data.accounts=[{bank:'BCA',number:'0000000000',holder:'CONTOH REKENING',qr:''},{bank:'Mandiri',number:'0000000000',holder:'CONTOH REKENING',qr:''}];
     }
-    if(template.layout==='immersive'){
+    if(['immersive','peta'].includes(template.layout)){
       Object.assign(data.couple[0],{name:'Salma',nameArabic:'سلمى',fullName:'Salma Azzahra',family:'Putri pertama\nBapak Yusuf Hidayat & Ibu Halimah',portrait:{src:portraitDemoAssets[0],x:50,y:36,zoom:1}});
       Object.assign(data.couple[1],{name:'Faris',nameArabic:'فارس',fullName:'Faris Ramadhan',family:'Putra kedua\nBapak Hasan Basri & Ibu Aminah',portrait:{src:portraitDemoAssets[1],x:50,y:36,zoom:1}});
       data.gallery.forEach((photo,index)=>{photo.caption=['Buket yang ia rangkai sendiri.','Taman, sebelum tamu datang.','Sore itu, semua orang ikut merayakan.'][index]||photo.caption;});
