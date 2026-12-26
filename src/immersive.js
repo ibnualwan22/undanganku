@@ -1,9 +1,10 @@
 import { bankLogo } from './banks.js';
 import { coupleArabic } from './arabic.js';
 import { hoursFor, isNight } from './day-hours.js';
+import { normalizePortrait, portraitStyle } from './portraits.js';
 import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 
-// The 3D invitations share one page structure. Each slide has a matching stop in the
+// The walk-through invitations share one page structure. Each slide has a matching stop in the
 // scene, so the text stays ordinary, readable HTML while the camera walks behind it.
 const WORLDS = {
   'karpet-sadu': {
@@ -16,30 +17,37 @@ const WORLDS = {
     open: 'Buka tirai', cover: ({ guest, names }) => `<div class="im-cover-foot"><p>Kepada<strong id="guest-name">${guest}</strong></p><h1 id="cover-title" class="im-quiet"><span>Undangan pernikahan ${names}</span></h1>`,
     welcome: '', count: 'Menuju hari itu', story: 'Babak demi babak', gallery: 'Potret', rsvp: ['Buku tamu', 'Tulis namamu, lalu beri tahu kami apakah kamu bisa datang.'], wishes: ['Satu doa, satu lilin', 'Setiap ucapan menyalakan satu lilin di ruangan ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
   },
+  'taman-melati': {
+    garden: true, style: '/src/taman.css', poster: '/assets/taman/taman.webp',
+    open: 'Buka pintu', cover: ({ guest, couple }) => `<div class="tm-title"><p>Undangan pernikahan</p><h1 id="cover-title">${couple[0]} <br><i>&amp;</i> ${couple[1]}</h1><p class="tm-guest">Untuk <strong id="guest-name">${guest}</strong></p></div>`,
+    welcome: 'Selamat datang di taman kami', count: 'Kuncup mulai mekar', story: 'Yang tumbuh di antara kami', gallery: 'Dari album kami', rsvp: ['Bertemu di taman?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu melati', 'Setiap ucapan menambah satu bunga pada roncean ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
+  },
 };
 const WALL = 6; // photos that fit on the gallery wall
 
-export function slideKeys(data) {
+export function slideKeys(data, templateId) {
   const s = data.sections;
-  return ['sampul', 'salam', 'mempelai-0', 'mempelai-1', 'acara-0', ...(s.countdown || s.calendar ? ['hitung'] : []), ...data.events.slice(1).map((_, i) => `acara-${i + 1}`), ...(s.story && data.story.length ? ['cerita'] : []), ...(s.gallery ? data.gallery.slice(0, WALL).map((_, i) => `galeri-${i}`) : []), ...(s.rsvp || s.wishes ? ['hadir'] : []), ...(s.wishes ? ['ucapan'] : []), ...(s.gifts && data.accounts.length ? ['hadiah'] : []), ...(s.closing ? ['penutup'] : [])];
+  return ['sampul', 'salam', ...(WORLDS[templateId]?.garden && data.quote ? ['ayat'] : []), 'mempelai-0', 'mempelai-1', 'acara-0', ...(s.countdown || s.calendar ? ['hitung'] : []), ...data.events.slice(1).map((_, i) => `acara-${i + 1}`), ...(s.story && data.story.length ? ['cerita'] : []), ...(s.gallery ? data.gallery.slice(0, WALL).map((_, i) => `galeri-${i}`) : []), ...(s.rsvp || s.wishes ? ['hadir'] : []), ...(s.wishes ? ['ucapan'] : []), ...(s.gifts && data.accounts.length ? ['hadiah'] : []), ...(s.closing ? ['penutup'] : [])];
 }
 
-export async function loadStyle() {
-  const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '/src/immersive.css';
-  await new Promise(done => { link.onload = link.onerror = done; document.head.append(link); });
+export async function loadStyle(templateId) {
+  await Promise.all(['/src/immersive.css', WORLDS[templateId]?.style].filter(Boolean).map(href => new Promise(done => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = href; link.onload = link.onerror = done; document.head.append(link); })));
 }
 
 export function markup({ data, template, icon, guest, demo }) {
-  const w = WORLDS[template.id], names = data.couple.map(p => esc(p.name)).join(' &amp; '), keys = slideKeys(data), hours = hoursFor(keys, data.events, data.timeZone), zone = data.timeZone;
-  const slide = (key, body, { id = '', label = '', tall = false } = {}) => `<section class="im-slide${tall ? ' im-tall' : ''}" data-stop="${key}"${template.id === 'karpet-sadu' && isNight(hours[keys.indexOf(key)]) ? ' data-night' : ''}${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}><div class="im-panel">${body}</div></section>`;
+  const w = WORLDS[template.id], names = data.couple.map(p => esc(p.name)).join(' &amp; '), keys = slideKeys(data, template.id), { garden } = w, hours = hoursFor(keys, data.events, data.timeZone), zone = data.timeZone;
+  const slide = (key, body, { id = '', label = '', tall = false, before = '' } = {}) => `<section class="im-slide${tall ? ' im-tall' : ''}" data-stop="${key}"${template.id === 'karpet-sadu' && isNight(hours[keys.indexOf(key)]) ? ' data-night' : ''}${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}>${before}<div class="im-panel${garden && key !== 'penutup' ? ' tm-paper' : ''}">${body}</div></section>`;
+  // The garden shows photos inside the outline of its gate.
+  const framed = (src, { alt, style = '', index }) => { const pane = `<span class="tm-pane"${style ? ` style="${style}"` : ''}><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"/></span>`; return index === undefined ? `<div class="tm-photo">${pane}</div>` : `<button type="button" class="tm-photo" data-gallery="${index}" aria-label="Perbesar foto ${index + 1}: ${esc(alt)}">${pane}</button>`; };
   const paragraph = value => esc(value).replace(/\n/g, '<br>');
   const parts = {
-    salam: () => slide('salam', `<h2 id="im-welcome">${w.welcome ? esc(w.welcome) : `${esc(data.couple[0].name)} <i>dan</i> ${esc(data.couple[1].name)}`}</h2><p class="im-date">${esc(formatDate(data.date, zone))}${data.location ? `<br>${esc(data.location)}` : ''}</p>${data.introduction ? `<p>${paragraph(data.introduction)}</p>` : ''}${data.quote ? `<blockquote>${paragraph(data.quote)}</blockquote>` : ''}`, { label: 'im-welcome' }),
-    mempelai: i => { const p = data.couple[i]; return slide(`mempelai-${i}`, `<h2 id="im-person-${i}">${esc(p.fullName)}</h2><p>${paragraph(p.family)}</p>`, { id: i ? '' : 'mempelai', label: `im-person-${i}` }); },
+    salam: () => slide('salam', `<h2 id="im-welcome">${w.welcome ? esc(w.welcome) : `${esc(data.couple[0].name)} <i>dan</i> ${esc(data.couple[1].name)}`}</h2><p class="im-date">${esc(formatDate(data.date, zone))}${data.location ? `<br>${esc(data.location)}` : ''}</p>${data.introduction ? `<p>${paragraph(data.introduction)}</p>` : ''}${data.quote && !garden ? `<blockquote>${paragraph(data.quote)}</blockquote>` : ''}`, { label: 'im-welcome' }),
+    ayat: () => { const [, words, source] = data.quote.match(/^([^]*\S)\s*\(([^()]*)\)\s*$/) || [0, data.quote, '']; return slide('ayat', `<blockquote>${paragraph(words)}</blockquote>${source ? `<cite>${esc(source)}</cite>` : ''}`); },
+    mempelai: i => { const p = data.couple[i]; return slide(`mempelai-${i}`, `<h2 id="im-person-${i}">${esc(p.fullName)}</h2><p>${paragraph(p.family)}</p>`, { id: i ? '' : 'mempelai', label: `im-person-${i}`, before: garden && p.portrait?.src ? framed(p.portrait.src, { alt: `Potret ${p.name}`, style: portraitStyle(normalizePortrait(p.portrait, i, true)) }) : '' }); },
     acara: i => { const e = data.events[i], place = encodeURIComponent(e.mapQuery || `${e.venue} ${e.address}`); return slide(`acara-${i}`, `<h2 id="im-event-${i}">${esc(e.title)}</h2><dl class="im-facts"><div><dt class="im-quiet">Tanggal</dt><dd>${esc(formatDate(e.start, zone))}</dd></div><div><dt class="im-quiet">Waktu</dt><dd>${esc(formatTime(e.start, zone))}–${esc(formatTime(e.end, zone))} ${esc(data.timeZoneLabel)}</dd></div><div><dt class="im-quiet">Tempat</dt><dd><b>${esc(e.venue)}</b>${e.address ? `<br>${esc(e.address)}` : ''}</dd></div></dl><a class="im-button" href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener noreferrer">${icon('pin')}Buka peta</a>${data.sections.map && e.mapEmbed ? `<details class="im-map"><summary>Lihat peta di sini</summary><iframe src="${esc(e.mapEmbed)}" title="Peta ${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></details>` : ''}${demo && !i ? '<p class="im-note">Tanggal dan tempat ini hanya contoh.</p>' : ''}`, { id: i ? '' : 'acara', label: `im-event-${i}` }); },
     hitung: () => slide('hitung', `<h2 id="im-count">${esc(w.count)}</h2>${data.sections.countdown ? `<div class="countdown im-count" role="timer" aria-label="Hitung mundur menuju pernikahan">${[['days', 'hari'], ['hours', 'jam'], ['minutes', 'menit'], ['seconds', 'detik']].map(([u, l]) => `<div><span data-count="${u}">00</span><small>${l}</small></div>`).join('')}</div><p id="countdown-ended" class="countdown-ended" hidden>Hari bahagia telah tiba. Terima kasih atas doa dan kasih sayangmu.</p>` : ''}<button type="button" class="im-button" id="save-calendar">${icon('calendar')}Simpan ke kalender</button>`, { label: 'im-count' }),
     cerita: () => slide('cerita', `<h2 id="im-story">${esc(w.story)}</h2><ol class="im-story">${data.story.map(s => `<li>${s.year ? `<span>${esc(s.year)}</span>` : ''}<h3>${esc(s.title)}</h3><p>${paragraph(s.text)}</p></li>`).join('')}</ol>`, { label: 'im-story', tall: true }),
-    galeri: i => { const g = data.gallery[i], last = i === Math.min(WALL, data.gallery.length) - 1, rest = last ? data.gallery.slice(WALL) : []; return slide(`galeri-${i}`, `${i ? '' : `<h2 id="im-gallery">${esc(w.gallery)}</h2>`}${g.caption ? `<p class="im-caption">${esc(g.caption)}</p>` : ''}<button type="button" class="im-button" data-gallery="${i}" aria-label="Perbesar foto ${i + 1}: ${esc(g.alt)}">${icon('expand')}Lihat foto penuh</button>${rest.length ? `<div class="im-more" aria-label="Foto lainnya">${rest.map((p, k) => `<button type="button" data-gallery="${k + WALL}" aria-label="Perbesar foto ${k + WALL + 1}: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="" loading="lazy" width="160" height="200"/></button>`).join('')}</div>` : ''}${demo && !i ? '<p class="im-note">Foto contoh, nanti diganti dengan foto kalian.</p>' : ''}`, { id: i ? '' : 'galeri', label: i ? '' : 'im-gallery', tall: rest.length > 0 }); },
+    galeri: i => { const g = data.gallery[i], last = i === Math.min(WALL, data.gallery.length) - 1, rest = last ? data.gallery.slice(WALL) : []; return slide(`galeri-${i}`, `${i ? '' : `<h2 id="im-gallery">${esc(w.gallery)}</h2>`}${g.caption ? `<p class="im-caption">${esc(g.caption)}</p>` : ''}${garden ? '' : `<button type="button" class="im-button" data-gallery="${i}" aria-label="Perbesar foto ${i + 1}: ${esc(g.alt)}">${icon('expand')}Lihat foto penuh</button>`}${rest.length ? `<div class="im-more" aria-label="Foto lainnya">${rest.map((p, k) => `<button type="button" data-gallery="${k + WALL}" aria-label="Perbesar foto ${k + WALL + 1}: ${esc(p.alt)}"><img src="${esc(p.src)}" alt="" loading="lazy" width="160" height="200"/></button>`).join('')}</div>` : ''}${demo && !i ? '<p class="im-note">Foto contoh, nanti diganti dengan foto kalian.</p>' : ''}`, { id: i ? '' : 'galeri', label: i ? '' : 'im-gallery', tall: rest.length > 0, before: garden ? framed(g.src, { alt: g.alt, index: i }) : '' }); },
     hadir: () => slide('hadir', `<h2 id="rsvp-title">${esc(w.rsvp[0])}</h2><p>${esc(w.rsvp[1])}</p><form id="rsvp-form"><h3 class="im-quiet">Konfirmasi kehadiran</h3><div class="demo-notice im-note"><p>Formulir contoh. Data hanya tersimpan di browser ini dan tidak dikirim ke pasangan.</p></div>
       <div class="field"><label for="name">Nama lengkap</label><input id="name" name="name" autocomplete="name" maxlength="100" required value="${guest === data.defaultGuest ? '' : esc(guest)}"/></div>
       <div class="field"><label for="attendance">Apakah kamu bisa datang?</label><select id="attendance" name="attendance" required><option value="" disabled selected>Pilih jawaban</option><option value="yes">Ya, saya datang</option><option value="no">Maaf, saya belum bisa datang</option><option value="maybe">Saya belum bisa memastikan</option></select></div>
@@ -52,8 +60,8 @@ export function markup({ data, template, icon, guest, demo }) {
   };
   const body = keys.slice(1).map(key => { const [name, i] = key.split('-'); return parts[name](Number(i || 0)); }).join('');
   return `<main class="im"><div class="im-stage" aria-hidden="true"><img src="${w.poster}" alt=""/></div>
-    <section class="im-slide im-cover cover" id="cover" data-stop="sampul" aria-labelledby="cover-title"><div class="cover-content">${w.cover({ guest: esc(guest), names })}<button type="button" class="im-button" id="open-invitation"><span>${w.open}</span></button></div></div></section>
-    <div id="invitation-content" hidden>${body}</div></main><button type="button" class="im-next" id="im-next" hidden aria-label="Jalan ke slide berikutnya">${icon('down')}</button>`;
+    <section class="im-slide im-cover cover" id="cover" data-stop="sampul" aria-labelledby="cover-title"><div class="cover-content">${w.cover({ guest: esc(guest), names, couple: data.couple.map(p => esc(p.name)) })}<button type="button" class="im-button" id="open-invitation"><span>${w.open}</span></button></div></div></section>
+    <div id="invitation-content" hidden>${body}</div>${garden ? '<div class="im-front" aria-hidden="true"></div>' : ''}</main><button type="button" class="im-next" id="im-next" hidden aria-label="Jalan ke slide berikutnya">${icon('down')}</button>`;
 }
 
 export function start({ data, template, reduced }) {
@@ -66,9 +74,11 @@ export function start({ data, template, reduced }) {
   // Text steps aside while the camera walks and returns on arrival.
   const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.setProperty('--shown', o); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
 
+  const garden = WORLDS[template.id].garden && import('./taman.js').then(module => { module.framePapers(page); return module; });
   const ready = (async () => {
-    const [{ createStage }, { build }] = await Promise.all([import('./scene-engine.js'), WORLDS[template.id].scene()]);
-    const made = await createStage({ host, build, data, slides, reduced, onStop: mark, onFrame: fade }); made.world.setWishes(wishes); stage = made; page.dataset.ready = ''; return made;
+    const common = { host, slides, reduced, onStop: mark, onFrame: fade }; let made;
+    if (garden) made = await (await garden).createGarden({ ...common, front: page.querySelector('.im-front') });
+    else { const [{ createStage }, { build }] = await Promise.all([import('./scene-engine.js'), WORLDS[template.id].scene()]); made = await createStage({ ...common, build, data }); } made.world.setWishes(wishes); stage = made; page.dataset.ready = ''; return made;
   })().catch(error => { console.warn('Adegan 3D tidak tersedia, undangan tampil dengan gambar diam.', error); page.dataset.still = ''; const watch = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) mark(slides.findIndex(s => s.el === e.target)); }), { rootMargin: '-50% 0px -49% 0px' }); slides.forEach(({ el }) => watch.observe(el)); return null; });
 
   const go = async (index, seconds) => { const s = stage || await Promise.race([ready, new Promise(done => setTimeout(done, 6000, null))]); if (s) s.goTo(index, seconds); else slides[index].el.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' }); };

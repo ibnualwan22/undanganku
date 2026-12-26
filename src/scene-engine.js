@@ -1,9 +1,8 @@
 import * as T from '../assets/vendor/three.min.js';
+import { Steady, clamp, createGuide, mix, smooth } from './slide-walk.js';
 export { T };
 
-export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-export const mix = (a, b, t) => a + (b - a) * t;
-export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+export { clamp, mix, smooth };
 export const color = hex => new T.Color(hex);
 
 const noise = `float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
@@ -95,18 +94,6 @@ export class Walk {
   }
 }
 
-// A camera stabiliser: every value follows its target through a critically damped spring, solved
-// exactly for the time that passed, so uneven frame times never reach the picture.
-class Steady {
-  constructor(size, firmness) { this.w = firmness; this.now = new Float64Array(size); this.goal = new Float64Array(size); this.speed = new Float64Array(size); }
-  set(goal) { this.now.set(goal); this.goal.set(goal); this.speed.fill(0); return this.now; }
-  follow(goal, dt) {
-    const { w, now, speed } = this, e = Math.exp(-w * dt);
-    for (let i = 0; i < now.length; i++) { const v = (goal[i] - this.goal[i]) / dt, lag = 2 * v / w, d = now[i] - this.goal[i] + lag, s = speed[i] - v, t = (s + w * d) * dt; now[i] = goal[i] - lag + (d + t) * e; speed[i] = v + (s - w * t) * e; this.goal[i] = goal[i]; }
-    return now;
-  }
-}
-
 // Shadows move with the guest in whole pixels of the shadow picture, so their edges do not shimmer.
 const across = new T.Vector3(), above = new T.Vector3();
 export function aimSun(sun, centre, direction, away) {
@@ -121,74 +108,30 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
   host.append(renderer.domElement);
   const camera = new T.PerspectiveCamera(50, 1, .12, 420), scene = new T.Scene(), keys = slides.map(slide => slide.key);
   let world; try { world = await build({ scene, renderer, camera, data, keys }); } catch (error) { renderer.dispose(); renderer.domElement.remove(); throw error; }
-  const walk = new Walk(world.rail, keys), stage = { walk, world, camera, renderer, value: 0, opened: false, rise: .3, aside: .34 };
-  const pose = { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 }, steady = new Steady(6, 10), read = keys.map(() => 0), forced = new URLSearchParams(location.search).get('scene');
-  let marks = [], here = 0, speed = 0, snap = true, cut = null, before = 0, stop = -1, width = 0, height = 0, ratio = Math.min(devicePixelRatio || 1, forced === 'low' ? 1 : 2), slow = 0, counted = 0, quiet = 0, calm = 0, tween = null, lost = false, opening = 0, dirty = true;
+  const walk = new Walk(world.rail, keys), stage = createGuide({ host, slides, reduced, timeOf: value => walk.timeOf(value), valueAt: time => walk.valueAt(time), onStop: stop => onStop?.(stop, walk.stops[stop]?.key) });
+  Object.assign(stage, { walk, world, camera, renderer, rise: .3, aside: .34, hours: world.hours });
+  const steady = new Steady(6, 10), { look } = stage; let width = 0, height = 0, opening = 0, dirty = true;
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-    if (w !== width || Math.abs(h - height) > 0) { width = w; height = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < .75 ? 50 : camera.aspect < 1.2 ? 45 : 41; camera.updateProjectionMatrix(); dirty = true; }
-    measure();
-  }
-  // Each slide rests while it is read; the page between two slides is the walk.
-  function measure() { const y = scrollY, view = innerHeight; marks = slides.map(({ el }) => { const r = el.getBoundingClientRect(), top = r.top + y; const to = Math.max(top + 1, top + r.height - view); return { from: top, to, long: clamp((to - top) / (view * .4)) }; }); }
-  // Where the page is: slide, how far it has been read, and how far along the walk to the next one.
-  function locate() {
-    if (!stage.opened) return [0, 0, 0]; const y = scrollY; let i = 0; while (i < marks.length - 1 && y >= marks[i + 1].from - 1) i++;
-    const m = marks[i], next = marks[i + 1]; return y <= m.to || !next ? [i, clamp((y - m.from) / (m.to - m.from)), 0] : [i, 1, clamp((y - m.to) / Math.max(1, next.from - m.to))];
-  }
-  const brisk = gap => 1 + Math.max(0, gap - 5) * .35, lasts = gap => gap < 5 ? gap : 5 + Math.log(brisk(gap)) / .35;
-  stage.goTo = (index, seconds) => {
-    measure(); index = clamp(index, 0, slides.length - 1); const from = scrollY, to = marks[index].from; clearTimeout(settle); if (reduced.matches) { tween = null; scrollTo({ top: to, behavior: 'instant' }); return; }
-    // Far away in the menu: cut like a film and walk in, instead of racing past everything.
-    if (Math.abs(index - stage.value) > 2.3 && !seconds) { tween = null; cut = { index, t: 0 }; host.dataset.cut = ''; return; }
-    const gap = Math.abs(walk.timeOf(index) - here); tween = { index, from, to, t: 0, d: seconds || Math.max(.9, lasts(gap) + .5), rate: seconds ? Math.max(.2, gap / Math.max(.05, seconds - 1)) : 0 };
-  };
-  const cancel = () => { tween = null; };
-  // A flick that stops half-way is finished as a walk to the slide it was heading for.
-  let settle = 0, touching = false, scrolled = scrollY, heading = 1;
-  const finish = () => { if (tween || cut || touching || !stage.opened || reduced.matches || forced === 'manual') return; const [i, , f] = locate(); if (f > 0) stage.goTo(f < .02 || f < .98 && heading < 0 ? i : i + 1); };
-  addEventListener('scroll', () => { if (scrollY !== scrolled) heading = scrollY - scrolled; scrolled = scrollY; if (tween || cut) return; clearTimeout(settle); settle = setTimeout(finish, 130); }, { passive: true });
-  addEventListener('wheel', cancel, { passive: true }); addEventListener('touchstart', () => { touching = true; cancel(); clearTimeout(settle); }, { passive: true });
-  for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { touching = false; clearTimeout(settle); settle = setTimeout(finish, 160); }, { passive: true }); addEventListener('keydown', cancel);
-  stage.open = () => { stage.opened = true; measure(); };
-  // Looking around: move the mouse, or drag sideways with a finger. Vertical drags stay native scrolling.
-  let grab = null; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { pose.wantYaw = -(e.clientX / innerWidth - .5) * .16; pose.wantPitch = -(e.clientY / innerHeight - .5) * .07; } else if (grab) { pose.wantYaw = clamp((e.clientX - grab) / innerWidth * .75, -.38, .38); } }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') grab = e.clientX; }, { passive: true }); for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (grab !== null) { grab = null; pose.wantYaw = 0; } }, { passive: true });
-
-  function frame(now) {
-    if (stage.stopped) return; requestAnimationFrame(frame); if (lost) return;
-    let dt = before ? (now - before) / 1000 : 1; if (forced !== 'manual' && dt < quiet) return; before = now; const real = dt; dt = Math.min(dt, .05); stage.step(dt, now / 1000, real);
+    if (w !== width || Math.abs(h - height) > 0) { width = w; height = h; renderer.setPixelRatio(stage.ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < .75 ? 50 : camera.aspect < 1.2 ? 45 : 41; camera.updateProjectionMatrix(); dirty = true; }
+    stage.measure();
   }
   stage.step = (dt, time, real = dt) => {
-    real = clamp(real, .001, 1); if (cut && (cut.t += real) > .3) { const end = walk.timeOf(cut.index), way = Math.sign(cut.index - stage.value); measure(); scrollTo({ top: marks[cut.index].from, behavior: 'instant' }); here = clamp(end - way * 1.9, walk.timeOf(cut.index - 1), walk.timeOf(cut.index + 1)); speed = way * .8; snap = true; cut = null; delete host.dataset.cut; }
-    if (tween) { tween.t += real / tween.d; const t = clamp(tween.t); scrollTo({ top: mix(tween.from, tween.to, t * t * (3 - 2 * t)), behavior: 'instant' }); }
-    const [slide, seen, part] = locate(), start = walk.timeOf(slide), end = walk.timeOf(slide + 1); read.forEach((r, i) => { const want = (marks[i]?.long || 0) * (i < slide ? 1 : i === slide ? seen : 0); read[i] = snap || reduced.matches ? want : r + (want - r) * (1 - Math.exp(-dt * 3)); });
-    // A finger leads the camera directly. Once it lets go, the camera already walks to the slide ahead.
-    const free = part > .02 && part < .98 && !touching && forced !== 'manual', goal = tween ? walk.timeOf(tween.index) : cut ? here : free ? heading < 0 ? start : end : mix(start, end, part * part * (3 - 2 * part));
-    if (tween?.t >= 1) tween = null;
-    if (reduced.matches) { here = walk.timeOf(slide + Math.round(part)); speed = 0; snap = true; }
-    // Small fixed steps, so a phone that draws few frames still arrives on time.
-    else for (let n = Math.ceil(real * 240), h = real / n; n > 0; n--) { const gap = goal - here, limit = tween?.rate || brisk(Math.abs(gap)), want = clamp(gap * 2.2, -limit, limit); let push = (want - speed) * (1 - Math.exp(-h * 8.8)); if (want * speed >= 0 && Math.abs(want) > Math.abs(speed)) push = clamp(push, -2.4 * limit * h, 2.4 * limit * h); speed += push; here += speed * h; if (Math.abs(goal - here) < 2e-4 && Math.abs(speed) < 1e-3) { here = goal; speed = 0; } }
-    here = clamp(here, 0, walk.clock.at(-1)); stage.value = walk.valueAt(here); if (Math.abs(stage.value - Math.round(stage.value)) < 1e-6) stage.value = Math.round(stage.value);
-    const nearest = Math.round(stage.value); if (nearest !== stop) { stop = nearest; onStop?.(stop, walk.stops[stop]?.key); }
+    real = clamp(real, .001, 1); stage.advance(dt, real);
     if (stage.opened) opening = Math.min(1, opening + Math.min(real, .5) / (reduced.matches ? .01 : world.openSeconds || 3));
-    const o = walk.pose(stage.value, reduced.matches ? null : read), aim = [o.p.x, o.p.y, o.p.z, o.turn, o.tilt, o.shift], held = snap ? steady.set(aim) : steady.follow(aim, real), pace = Math.hypot(...steady.speed); snap = false;
-    const look = 1 - Math.exp(-dt * 3); pose.yaw += (pose.wantYaw - pose.yaw) * look; pose.pitch += (pose.wantPitch - pose.pitch) * look;
-    camera.position.set(held[0], held[1], held[2]); camera.rotation.set(held[4] + pose.pitch, pose.yaw - held[3], 0, 'YXZ'); camera.updateMatrixWorld();
+    const o = walk.pose(stage.value, reduced.matches ? null : stage.read), aim = [o.p.x, o.p.y, o.p.z, o.turn, o.tilt, o.shift], held = stage.snap ? steady.set(aim) : steady.follow(aim, real); stage.snap = false;
+    camera.position.set(held[0], held[1], held[2]); camera.rotation.set(held[4] + look.pitch, look.yaw - held[3], 0, 'YXZ'); camera.updateMatrixWorld();
     // Lens shift, like an architecture photographer: the subject clears the text while walls stay upright.
     const wide = camera.aspect >= 1, shift = held[5]; camera.updateProjectionMatrix(); camera.projectionMatrix.elements[9] = -(wide ? 0 : stage.rise) * shift; camera.projectionMatrix.elements[8] = wide ? -stage.aside : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    const moving = pace > .002 || Math.abs(pose.wantYaw - pose.yaw) > .001 || Math.abs(pose.wantPitch - pose.pitch) > .001; stage.moving = moving;
+    const moving = stage.moving = Math.hypot(...steady.speed) > .002 || stage.looking;
     onFrame?.(stage.value, opening);
     const refresh = world.update({ dt, time, value: stage.value, stop: walk.stops[Math.min(walk.stops.length - 1, Math.floor(stage.value + .5))]?.key, opening, opened: stage.opened, camera, moving, reduced: reduced.matches });
     if (refresh || dirty) renderer.shadowMap.needsUpdate = true; dirty = false; renderer.render(scene, camera);
-    quiet = moving || opening > 0 && opening < 1 ? calm : 1 / 34;
-    // Give up resolution before giving up smoothness; a phone that still cannot keep up gets an even 30 pictures a second.
-    if (moving && real < .25 && !forced && !calm) { slow += real; if (++counted >= 40) { const average = slow / counted; slow = counted = 0; const floor = average > .027 ? .9 : 1.25; if (average > .0215 && ratio <= floor) calm = 1 / 36; else if (average > .0215) { ratio = Math.max(floor, ratio * (average > .03 ? .7 : .84)); renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); if (ratio < 1.3) world.simplify?.(); } } }
+    if (stage.pace(moving, moving || opening > 0 && opening < 1, real)) { renderer.setPixelRatio(stage.ratio); renderer.setSize(width, height, false); if (stage.ratio < 1.3) world.simplify?.(); }
   };
-  renderer.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); lost = true; host.dataset.lost = ''; }); renderer.domElement.addEventListener('webglcontextrestored', () => { lost = false; delete host.dataset.lost; dirty = true; });
-  addEventListener('resize', resize); const watcher = new ResizeObserver(measure); slides.forEach(({ el }) => watcher.observe(el)); resize();
-  stage.measure = measure; stage.hours = world.hours; stage.jump = (value, open = 1) => { here = walk.timeOf(value); stage.value = value; speed = 0; tween = cut = null; snap = true; opening = open; };
-  if (forced === 'manual') window.invitationStage = stage; else requestAnimationFrame(frame);
-  stage.step(.016, 0); return stage;
+  renderer.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); stage.lost = true; host.dataset.lost = ''; }); renderer.domElement.addEventListener('webglcontextrestored', () => { stage.lost = false; delete host.dataset.lost; dirty = true; });
+  addEventListener('resize', resize); const watcher = new ResizeObserver(stage.measure); slides.forEach(({ el }) => watcher.observe(el)); resize();
+  const { jump } = stage; stage.jump = (value, open = 1) => { jump(value); opening = open; };
+  stage.run(stage.step); stage.step(.016, 0); return stage;
 }

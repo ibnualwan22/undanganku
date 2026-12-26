@@ -6,9 +6,9 @@ import { escapeHTML as esc, getGuest, countdownTo, formatDate, formatTime, creat
 import { createMusic } from './music.js';
 
 const data = await loadInvitation();
-// Designs with a 3D scene bring their own page structure, style and camera.
+// Walk-through designs bring their own page structure, style and camera.
 const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
-if (immersive) await immersive.loadStyle();
+if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
 if (data) renderInvitation(data);
 
 function renderInvitation(data) {

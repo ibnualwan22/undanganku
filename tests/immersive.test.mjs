@@ -9,8 +9,8 @@ import { getTemplate } from '../src/templates.js';
 
 const draftFor = id => { const draft = newInvitation('uji', id); return validateInvitation(draft, draft.id); };
 
-test('both 3D designs can be saved and centre each portrait in its frame', () => {
-  for (const id of ['karpet-sadu', 'tirai-maroon']) {
+test('every walk-through design can be saved and centres each portrait in its frame', () => {
+  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati']) {
     const draft = draftFor(id);
     assert.equal(draft.templateId, id);
     assert.equal(getTemplate(id).layout, 'immersive');
@@ -60,6 +60,25 @@ test('disabled sections leave no slide behind and guest text is escaped', () => 
   for (const id of ['rsvp-form', 'wishes-list', 'save-calendar', 'countdown-ended', 'gift-title']) assert.ok(!html.includes(`id="${id}"`), id);
 });
 
+test('the garden gives the quote its own slide, frames the photos, and needs no Arabic names', () => {
+  const draft = draftFor('taman-melati'), context = { template: getTemplate('taman-melati'), icon: () => '', guest: 'Tamu', demo: false };
+  draft.quote = 'Agar kamu merasa tenteram kepadanya. (QS. Ar-Rum: 21)'; draft.sections.gallery = true; draft.gallery = [{ src: '/a.webp', alt: 'Kami "berdua"', caption: '' }]; draft.couple[0].portrait.src = '/b.webp';
+  assert.deepEqual(slideKeys(draft, 'taman-melati').slice(0, 4), ['sampul', 'salam', 'ayat', 'mempelai-0']); assert.ok(!slideKeys(draft, 'karpet-sadu').includes('ayat'));
+  const html = markup({ data: draft, ...context });
+  assert.match(html, /<blockquote>Agar kamu merasa tenteram kepadanya\.<\/blockquote><cite>QS\. Ar-Rum: 21<\/cite>/); assert.equal(html.match(/class="tm-photo"/g).length, 2); assert.ok(html.includes('data-gallery="0" aria-label="Perbesar foto 1: Kami &quot;berdua&quot;"'));
+  draft.quote = ''; assert.ok(!slideKeys(draft, 'taman-melati').includes('ayat')); assert.ok(!getTemplate('taman-melati').arabic && getTemplate('karpet-sadu').arabic);
+});
+
+test('every plant on the garden stage exists in the painted sheets', async () => {
+  const { FLOWERS, GATE } = await import('../src/taman-atlas.js'), { gatePlants, passing, plant, shadows } = await import('../src/taman-sets.js'), known = { ...FLOWERS.parts, ...GATE.parts };
+  for (const { size, parts } of [FLOWERS, GATE]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
+  const box = { x: 26, y: 200, w: 338, h: 340 }, place = { w: 390, h: 844, floor: 844, paper: box, photo: box, chapters: [{ x: 195, y: 300 }] };
+  for (const wide of [false, true]) for (const key of ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah']) {
+    const items = plant(key, { ...place, wide }); assert.ok(items.length > 4, key); for (const item of items) assert.ok((item.kind === 'garland' || known[item.s]) && [item.x, item.y, item.w, item.at].every(Number.isFinite), `${key} ${item.s}`);
+  }
+  for (const item of [...gatePlants({ w: 390, u: 1, wide: true, gate: { x: 195, y: 300, w: 350, h: 440 } }), ...shadows(390, 1), ...passing(3, 1)]) assert.ok(known[item.s], item.s);
+});
+
 test('switching design recentres only an untouched crop', () => {
   const couple = [{ portrait: { x: 8 } }, { portrait: { x: 70 } }];
   recropPortraits(couple, 'portrait', 'immersive'); assert.deepEqual(couple.map(p => p.portrait.x), [50, 70]);
@@ -70,6 +89,8 @@ test('the 3D files are only requested by the 3D designs, and every asset they na
   const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   assert.ok(!(await read('invitation.html')).includes('immersive'));
   assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
-  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/templates.js'])
-    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  // The painted garden stays light: it never asks for the 3D library.
+  for (const file of ['src/taman.js', 'src/taman-gl.js', 'src/taman-sets.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
 });

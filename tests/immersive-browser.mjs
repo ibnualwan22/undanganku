@@ -35,7 +35,9 @@ const at=async key=>{await until(`${slide}===${JSON.stringify(key)}&&Math.abs(do
 const motion=value=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
 const drawn=()=>evaluate("(()=>{const box=document.querySelector('.im-stage');return document.querySelector('.im').dataset.ready!==undefined&&box.querySelector('canvas')?.width>0;})()");
 // Optional: name one design to test it alone, e.g. node tests/immersive-browser.mjs tirai-maroon
-const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon'];
+const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati'];
+// The painted garden walks through a flat painting, so it has no 3D camera and one slide more: the quote.
+const garden=design=>design==='taman-melati';
 // ?scene=manual draws one picture per slide instead of a film, which keeps this quick without a GPU.
 const draw=()=>evaluate("(()=>{const s=window.invitationStage;for(let i=0;i<2;i++)s.step(.05,window.clock=(window.clock||0)+.05);return true;})()");
 try{
@@ -46,13 +48,21 @@ try{
   await motion('no-preference');await viewport(320,568,true);await navigate('demo/'+design+'?scene=low&to=Bapak%20Ahmad');await until("document.querySelector('.im')?.dataset.ready!==undefined");
   assert.equal(await evaluate("document.body.dataset.template"),design);assert.equal(await evaluate("document.querySelector('#guest-name').textContent"),'Bapak Ahmad');assert.equal(await drawn(),true);
   assert.equal(await evaluate("document.querySelector('#invitation-content').hidden"),true);
-  await click('#open-invitation');await at('salam');await click('#im-next');await at('mempelai-0');
+  await click('#open-invitation');await at('salam');if(garden(design)){await click('#im-next');await at('ayat');}await click('#im-next');await at('mempelai-0');
   // A short flick: the camera finishes the walk to the slide it was heading for.
   await wait(900);await evaluate("(()=>{const el=document.querySelector('[data-stop=\"mempelai-0\"]');scrollBy({top:el.offsetHeight-innerHeight+60,behavior:'instant'});})()");await at('mempelai-1');
   await click('.mobile-nav a[href="#acara"]');await at('acara-0');assert.equal(await evaluate("document.querySelector('.mobile-nav a.active').getAttribute('href')"),'#acara');
   console.log('PASS: camera walk, flick and menu · '+design);
   // The camera is held steady: no hops between two pictures and no whip pans, even with uneven frame times.
   await navigate('demo/'+design+'?scene=manual');await until("window.invitationStage");await click('#open-invitation');
+  if(garden(design)){
+   const rough=await evaluate(`(()=>{const s=window.invitationStage;s.painter.draw=s.scene.draw=()=>{};const found=[];let t=1,k=0;
+    for(let stop=1;stop<s.sets.length;stop++){s.goTo(stop);let p=s.held,v=0,hop=0;
+     for(let i=0;i<300;i++){const dt=[.0167,.02,.014,.024,.012,.0175][k++%6];s.step(dt,t+=dt);const speed=(s.held-p)/dt;hop=Math.max(hop,Math.abs(speed-v)*dt);p=s.held;v=speed;}
+     if(hop>.004||Math.abs(s.held-stop)>.002||s.sets[stop].t<1.5)found.push([s.sets[stop].key,hop.toFixed(4),s.held,s.sets[stop].t]);}
+    return found;})()`);
+   assert.deepEqual(rough,[]);console.log('PASS: steady walk, every slide planted · '+design);continue;
+  }
   const shaky=await evaluate(`(()=>{const s=window.invitationStage;s.renderer.render=()=>{};const found=[];let t=1,k=0;
    for(let stop=1;stop<s.walk.stops.length;stop++){s.goTo(stop);let p=null,q=null,v=null,hop=0,turn=0;
     for(let i=0;i<420;i++){const dt=[.0167,.02,.014,.024,.012,.0175][k++%6];s.step(dt,t+=dt);const now=s.camera.position.toArray(),aim=s.camera.quaternion.clone();
@@ -66,7 +76,7 @@ try{
  for(const design of designs){
   for(const [width,height,mobile] of [[320,568,true],[390,844,true],[768,1024,true],[1440,900,false]]){
    await viewport(width,height,mobile);await navigate('demo/'+design+'?scene=manual');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');await draw();await noOverflow(width);
-   const keys=await evaluate("[...document.querySelectorAll('.im-slide')].map(el=>el.dataset.stop)");assert.deepEqual(keys,['sampul','salam','mempelai-0','mempelai-1','acara-0','hitung','acara-1','cerita','galeri-0','galeri-1','galeri-2','hadir','ucapan','hadiah','penutup']);
+   const keys=await evaluate("[...document.querySelectorAll('.im-slide')].map(el=>el.dataset.stop)");assert.deepEqual(keys,['sampul','salam',...(garden(design)?['ayat']:[]),'mempelai-0','mempelai-1','acara-0','hitung','acara-1','cerita','galeri-0','galeri-1','galeri-2','hadir','ucapan','hadiah','penutup']);
    const outside=await evaluate(`[...document.querySelectorAll('.im-panel :is(h2,h3,p,a,button,input,select,textarea,dd)')].filter(el=>{const r=el.getBoundingClientRect();return r.width>1&&!el.closest('.rsvp-trap')&&(r.left<-1||r.right>${width}+1);}).map(el=>el.textContent.slice(0,30))`);assert.deepEqual(outside,[]);
    for(const key of keys.slice(2)){await click('#im-next');await at(key);await draw();}
    assert.equal(await evaluate("document.querySelector('#im-next').hidden"),true);
@@ -86,12 +96,14 @@ try{
  if(await evaluate("!!document.querySelector('#auth-user')")){await fill('#auth-user','admin');await fill('#auth-password','local-browser-test-password');await click('#auth-form button');}
  await until("!!document.querySelector('[data-action=new]')");await click('[data-action="new"]');await click(`[data-template="${designs[0]}"]`);await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
  await fill('#f-couple-0-name','Salma');await fill('#f-couple-0-fullName','Salma Azzahra');await fill('#f-couple-1-name','Faris');await fill('#f-couple-1-fullName','Faris Ramadhan');
- await fill('#f-couple-0-nameArabic','Salma');await click('[data-action="save"]');await until("document.querySelector('#admin-toast').textContent.includes('huruf Arab')");
- await fill('#f-couple-0-nameArabic','سلمى');await fill('#f-couple-1-nameArabic','فارس');await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
+ if(garden(designs[0]))assert.equal(await evaluate("!!document.querySelector('#f-couple-0-nameArabic')"),false);
+ else{await fill('#f-couple-0-nameArabic','Salma');await click('[data-action="save"]');await until("document.querySelector('#admin-toast').textContent.includes('huruf Arab')");
+  await fill('#f-couple-0-nameArabic','سلمى');await fill('#f-couple-1-nameArabic','فارس');}
+ await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
  await click('[data-tab="photos"]');assert.equal(await evaluate("document.querySelectorAll('.portrait-editor.framed .portrait-editor-card').length"),2);
  const ownId=await evaluate("document.querySelector('#invitation-preview').getAttribute('src').split('/').at(-1)");let record=(await request('/api/admin/invitations/'+ownId)).data;
- assert.deepEqual(record.draft.couple.map(person=>person.nameArabic),['سلمى','فارس']);assert.equal((await request('/api/admin/invitations/'+ownId+'/publish','POST',{revision:record.revision})).status,200);
- await viewport(390,844,true);await navigate('u/'+record.slug+'?scene=low');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');assert.equal(await evaluate("document.body.dataset.immersive"),'arabic');assert.equal(await evaluate("!!document.querySelector('.demo-notice, .preview-banner')&&getComputedStyle(document.querySelector('.demo-notice')).display!=='none'"),false,'sample notices are not shown to guests');
+ assert.deepEqual(record.draft.couple.map(person=>person.nameArabic||''),garden(designs[0])?['','']:['سلمى','فارس']);assert.equal((await request('/api/admin/invitations/'+ownId+'/publish','POST',{revision:record.revision})).status,200);
+ await viewport(390,844,true);await navigate('u/'+record.slug+'?scene=low');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');assert.equal(await evaluate("document.body.dataset.immersive"),garden(designs[0])?'latin':'arabic');assert.equal(await evaluate("!!document.querySelector('.demo-notice, .preview-banner')&&getComputedStyle(document.querySelector('.demo-notice')).display!=='none'"),false,'sample notices are not shown to guests');
  await fill('#name','Tamu Terbit');await fill('#attendance','yes');await fill('#message','Barakallah.');await click('#rsvp-form [type=submit]');await until("document.querySelector('#form-feedback').textContent.length>5");
  const replies=(await request('/api/admin/invitations/'+ownId+'/responses')).data;assert.ok(JSON.stringify(replies).includes('Barakallah.'));
  console.log('PASS: admin, publish and guest RSVP');
