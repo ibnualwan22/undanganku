@@ -110,6 +110,13 @@
 .portrait-editor[data-portrait-design="kelir"] .portrait-crop-preview{aspect-ratio:.73;border-radius:50%;background:#574334}
 
 .portrait-editor[data-portrait-design="photobox"] .portrait-crop-preview{aspect-ratio:.95;border-radius:2px;background:#ded8cc;color:#5a5147;box-shadow:0 0 0 9px #fdfbf4,0 6px 18px 8px #0000002e;margin:22px auto}
+/* The ratio of a photo, drawn to shape beside the words, above every place where one is chosen. */
+.foto-rasio{display:flex;align-items:center;gap:11px;margin:0 0 11px;color:#344334;line-height:1.35}
+.foto-rasio>i{flex:none;box-sizing:border-box;border:2px solid #536b49;border-radius:3px;background:#e9f0de}
+.foto-rasio>span{display:grid;gap:1px}
+.foto-rasio b{font-weight:600;font-size:13px}
+.foto-rasio small{font-size:12.5px;color:#616e56}
+.gallery-upload+.foto-rasio,.admin-gallery+.foto-rasio{margin-top:18px}
 /* The photo sheets of Photobox: numbered places on the same paper the guests will see. */
 .lembar-foto{margin-top:18px;font-size:14px}
 .lembar-foto p{margin:0}
@@ -127,7 +134,14 @@
 .lf-paket input:checked+span{border-color:#536b49;box-shadow:inset 0 0 0 1px #536b49;background:#f4f8ed}
 .lf-paket input:focus-visible+span{outline:3px solid #b8c7a7;outline-offset:2px}
 .lf-ringkas{margin-bottom:16px}
-.lf-garis{height:8px;border-radius:4px;background:#e3e8da;margin:8px 0 10px;overflow:hidden}
+.lf-garis{height:8px;border-radius:4px;background:#e3e8da;margin:8px 0 0;overflow:hidden}
+.lf-siap{margin-bottom:16px}
+.lf-siap h4{font:600 14px/1.4 var(--sans);margin:0 0 9px}
+.lf-siap ul{list-style:none;margin:0 0 9px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:9px}
+.lf-siap li{border:1px solid #d3dbc7;border-radius:6px;background:#fff;padding:11px 13px}
+.lf-siap .foto-rasio{margin:0}
+.lf-siap .foto-rasio>i{margin:0 auto}
+.lf-siap .foto-rasio>span{flex:1}
 .lf-garis i{display:block;height:100%;background:#536b49;border-radius:4px;transition:width .4s}
 .lembar-foto .gallery-upload{padding:18px;margin:0 0 16px}
 .lembar-foto .gallery-upload strong{font-size:14px;color:#4c6340}
@@ -145,7 +159,7 @@
 .lf-lembar{margin:0;min-width:0}
 .lf-kertas{position:relative;aspect-ratio:2/3;background:#fff;border-radius:3px;box-shadow:0 0 0 1px #2c352414,0 1px 2px #2c352430,0 10px 20px -10px #2c352452}
 .lf-kertas>span{position:absolute;left:5%;right:5%;bottom:3.4%;height:7%;display:flex;align-items:center;font:600 13px/1 var(--sans);color:#8b9282;white-space:nowrap;overflow:hidden}
-.lf-kertas>i~span{left:3%;right:53%;font-size:11px}
+.lf-kertas>i~span{display:none}
 .lf-saran .studio-button{flex:none}
 .lf-kertas>i{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #b9c2ac}
 .lf-lembar figcaption{font-size:13px;color:#616e56;margin-top:9px;line-height:1.4}
@@ -159,7 +173,8 @@
 .lf-kotak:focus-visible,.lf-kotak:focus-within{outline:3px solid #7d9a63;outline-offset:1px;z-index:3}
 .lf-kosong{display:grid;place-items:center;align-content:center;background:#f1f4ea;box-shadow:inset 0 0 0 1px #c3cfb3}
 .lf-kosong>b{position:static;background:none;font-size:17px;color:#536b49;padding:0}
-.lf-kosong>span{font-size:12px;line-height:1.2;color:#616e56}
+.lf-kosong>span,.lf-kosong>em{font-size:12px;line-height:1.25;color:#616e56;font-style:normal}
+.lf-kosong>em{font-weight:600;color:#4c6340}
 .lf-kosong:hover{background:#e6eddb}
 .lf-kosong input,.lf-ganti input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .lf-memilih .lf-kotak:not(.lf-kosong):not([aria-pressed=true]):hover{outline:3px dashed #344334;outline-offset:1px;z-index:2}

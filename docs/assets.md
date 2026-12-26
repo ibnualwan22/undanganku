@@ -436,5 +436,5 @@ Latarnya magenta, bukan biru, karena atap kastelnya biru. Gambar pria berbatik d
 Tirai digambar dengan shader di browser, sedangkan bingkai dan stiker berupa CSS dan SVG yang ditulis untuk proyek ini. Tidak ada gambar dari luar.
 
 - `public/assets/photobox/tirai.webp` dan `sampul.webp` dipotret dari desainnya sendiri.
-- Foto di demo adalah potongan dari foto contoh dan dua potret yang sudah ada di proyek (`src/photobox-contoh.js`).
+- `public/assets/photobox/sesi/*.webp` adalah satu sesi foto pasangan fiktif. Pemilik proyek membuatnya dengan AI sebagai empat gambar (satu potret besar dan tiga lembar berisi enam foto); setiap foto dipotong dari lembarnya. Pasangan ini tidak nyata, dan fotonya hanya dipakai di demo (`src/photobox-contoh.js`).
 - Huruf: **Gasoek One**, **Yusei Magic**, **Familjen Grotesk**, dan **DSEG7**, semuanya berlisensi SIL Open Font License dan dipangkas ke huruf Latin. Teks lisensinya ada di samping setiap font (`*-OFL.txt`).

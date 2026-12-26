@@ -4,10 +4,12 @@ import { mapGuests, newInvitation, publicInvitation, validateInvitation, validat
 import { BINGKAI, bingkaiFor, latar, WARNA } from '../src/photobox-bingkai.js';
 import { dragCrop } from '../src/photobox-editor.js';
 import { fitted, potongan } from '../src/photobox-isi.js';
-import { arah, KERTAS, kebutuhan, MAKS, PAKET, planOf, rapikan, SARAN, shownPhotos, susun, tidakPas } from '../src/photobox-susunan.js';
+import { arah, KERTAS, kebutuhan, MAKS, PAKET, planOf, rapikan, RASIO, SARAN, shownPhotos, susun, tidakPas } from '../src/photobox-susunan.js';
+import { ratioFor, ratioNote, shapeOf, sizeOf } from '../src/photo-ratio.js';
+import { contoh } from '../src/photobox-contoh.js';
 import { layNames } from '../src/photobox.js';
 import { loadBook, markup, slideKeys } from '../src/immersive.js';
-import { getTemplate } from '../src/templates.js';
+import { availableTemplates, getTemplate } from '../src/templates.js';
 
 const places = count => susun(count).flatMap(sheet => sheet.kotak), PHOTO = '/assets/wedding-garden.jpg';
 const draftWith = (count, more = {}) => { const draft = newInvitation('uji', 'photobox'); return validateInvitation({ ...draft, gallery: Array.from({ length: count }, (_, i) => ({ src: PHOTO, alt: `Foto ${i}`, caption: '' })), ...more }, draft.id); };
@@ -37,6 +39,22 @@ test('the packages are fixed, and the guide says how many photos of which shape 
   const gallery = count => ({ gallery: Array(count).fill({}) });
   assert.equal(planOf(gallery(0)), SARAN); assert.equal(planOf(gallery(20)), 24); assert.equal(planOf({ ...gallery(20), galleryPlan: 12 }), 12); assert.equal(planOf({ ...gallery(3), galleryPlan: 13 }), SARAN);
   assert.equal(shownPhotos({ ...gallery(20), galleryPlan: 12 }).length, 12);
+});
+
+test('the ratio the editor names is the ratio of the place, for every design', () => {
+  const value = ratio => { const [w, h] = ratio.split(':').map(Number); return w / h; };
+  // A photo in the named ratio loses at most a sliver; the nearly square places take either shape.
+  for (let count = 1; count <= MAKS; count++) for (const place of places(count)) { const kind = arah(place), off = Math.abs(place[2] / place[3] / value(RASIO[kind]) - 1); assert.ok(off < (kind === 'bebas' ? .12 : .05), `${count} ${kind} ${off}`); }
+  for (const template of availableTemplates) for (const field of ['gallery', 'couplePhoto', 'coverPhoto', 'portrait']) {
+    const ratio = ratioFor(template, field); if (!ratio) continue; const [w, h] = sizeOf(ratio).split(' × ').map(Number); assert.ok(Math.abs(w / h - value(ratio)) < .01, `${template.id} ${field}`); assert.match(ratioNote(ratio), new RegExp(`Rasio ${ratio} \\(${shapeOf(ratio)}\\)`));
+  }
+  assert.equal(ratioFor(getTemplate('hanami'), 'couplePhoto'), ''); assert.equal(ratioFor(getTemplate('kelir'), 'coverPhoto'), '4:5'); assert.match(ratioNote('3:4', 7), /7 foto tegak, rasio 3:4/);
+});
+
+test('the demo fills its package with photos in places of their own shape', async () => {
+  const { stat } = await import('node:fs/promises'), upright = ['utama', 'salma', 'faris', 'kaget', 'damai', 'punggung', 'buket'], names = contoh.gallery.map(({ src }) => src.match(/([a-z]+)\.webp$/)[1]);
+  assert.equal(contoh.gallery.length, SARAN); assert.equal(new Set(names).size, SARAN); assert.deepEqual(tidakPas(names.map(name => upright.includes(name) ? .74 : 1.2), places(SARAN)), []);
+  for (const src of [...contoh.gallery.map(photo => photo.src), contoh.coverPhoto, contoh.couplePhoto]) assert.ok((await stat(new URL(`../public${src}`, import.meta.url))).size > 5000, src); assert.ok(contoh.gallery.every(photo => photo.alt));
 });
 
 test('tidying puts upright photos in upright places and never loses one', () => {

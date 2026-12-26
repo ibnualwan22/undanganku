@@ -1,11 +1,12 @@
 // The gallery of Photobox in the editor. The couple sees the very sheets their guests will see, with a
 // number in every place: which photo goes where, how many fit, and which shape suits each place.
 import { potongan } from './photobox-isi.js';
-import { arah, KERTAS, MAKS, PAKET, planOf, rapikan, SARAN, kebutuhan, susun, tidakPas } from './photobox-susunan.js';
+import { ratioNote } from './photo-ratio.js';
+import { arah, KERTAS, MAKS, PAKET, planOf, rapikan, RASIO, SARAN, kebutuhan, susun, tidakPas } from './photobox-susunan.js';
 import { escapeHTML as e } from './utils.js';
 
-const [WIDE, HIGH] = KERTAS, SHAPE = { tegak: 'tegak', mendatar: 'mendatar', bebas: 'bebas' };
-const needs = count => { const need = kebutuhan(count); return Object.keys(SHAPE).filter(key => need[key]).map(key => `${need[key]} ${SHAPE[key]}`).join(', '); };
+const [WIDE, HIGH] = KERTAS, SHAPE = { tegak: 'tegak', mendatar: 'mendatar', bebas: 'persegi' };
+const needs = count => { const need = kebutuhan(count); return Object.keys(SHAPE).filter(key => need[key]).map(key => `<li>${ratioNote(RASIO[key], need[key])}</li>`).join(''); };
 const pct = (value, whole) => `${+(value / whole * 100).toFixed(3)}%`;
 const crop = photo => { const { x, y, zoom } = potongan(photo); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;scale:${zoom}`; };
 
@@ -26,14 +27,14 @@ export function createSheetEditor({ root, icon, notify, draft, changed }) {
 
   function place(v, [x, y, w, h], at) {
     const photo = v.photos[at], shape = arah([x, y, w, h]), style = `left:${pct(x, WIDE)};top:${pct(y, HIGH)};width:${pct(w, WIDE)};height:${pct(h, HIGH)}`;
-    if (!photo) return `<label class="lf-kotak lf-kosong" style="${style}"><b>${at + 1}</b><span>${SHAPE[shape]}</span><input type="file" data-upload="gallery" data-kind="image" accept="image/jpeg,image/png,image/webp" multiple aria-label="Isi kotak ${at + 1}, foto ${SHAPE[shape]}"/></label>`;
+    if (!photo) return `<label class="lf-kotak lf-kosong" style="${style}"><b>${at + 1}</b>${h < 30 ? '' : `<span>${SHAPE[shape]}</span>`}<em>${RASIO[shape]}</em><input type="file" data-upload="gallery" data-kind="image" accept="image/jpeg,image/png,image/webp" multiple aria-label="Isi kotak ${at + 1}, foto ${SHAPE[shape]} rasio ${RASIO[shape]}"/></label>`;
     const wrong = v.wrong.includes(at); return `<button type="button" class="lf-kotak" style="${style}" data-lembar="pilih:${at}" aria-pressed="${at === chosen}"${wrong ? ' data-tak-pas' : ''} aria-label="Foto ${at + 1}, kotak ${SHAPE[shape]}${wrong ? ', bentuk foto kurang pas' : ''}">${picture(photo)}<b>${at + 1}</b></button>`;
   }
   function panel(v) {
     const photo = v.photos[chosen], [, , w, h] = v.places[chosen] || [0, 0, 43.5, 60], shape = arah([0, 0, w, h]), wrong = v.wrong.includes(chosen), spare = chosen >= v.plan, at = potongan(photo);
     const slide = (key, label, min, max, step) => `<div class="studio-field"><label for="lf-${key}">${label} <span data-lf-nilai="${key}">${Math.round(at[key] * (key === 'zoom' ? 100 : 1))}%</span></label><input type="range" id="lf-${key}" data-lf-potong="${key}" min="${min}" max="${max}" step="${step}" value="${at[key]}"/></div>`;
     const text = (key, label, max, hint) => `<div class="studio-field"><label for="lf-${key}">${label}</label><input id="lf-${key}" data-field="gallery.${chosen}.${key}" value="${e(photo[key] || '')}" maxlength="${max}"/>${hint ? `<small>${hint}</small>` : ''}</div>`;
-    return `<section class="lf-panel" aria-label="Atur foto ${chosen + 1}"><div class="lf-panel-atas"><h4 tabindex="-1">Foto ${chosen + 1}${spare ? ' · cadangan' : ` · kotak ${SHAPE[shape]}`}</h4><button type="button" class="icon-button" data-lembar="tutup" aria-label="Tutup pengaturan foto">×</button></div>
+    return `<section class="lf-panel" aria-label="Atur foto ${chosen + 1}"><div class="lf-panel-atas"><h4 tabindex="-1">Foto ${chosen + 1}${spare ? ' · cadangan' : ` · kotak ${SHAPE[shape]}, rasio ${RASIO[shape]}`}</h4><button type="button" class="icon-button" data-lembar="tutup" aria-label="Tutup pengaturan foto">×</button></div>
       ${wrong ? `<p class="lf-peringatan">Foto ini ${shape === 'tegak' ? 'mendatar, sedangkan kotaknya tegak' : 'tegak, sedangkan kotaknya mendatar'}. Geser potongannya, tukar tempatnya, atau pakai Rapikan otomatis.</p>` : ''}
       <div class="lf-panel-isi"><div class="lf-potongan" data-lf-geser style="aspect-ratio:${w}/${h};width:${Math.round(w >= h ? 280 : 250 * w / h)}px">${picture(photo, ' draggable="false"')}</div><div><p class="lf-bantu">Geser foto di dalam bingkai supaya wajah tidak terpotong.</p>${slide('zoom', 'Perbesar', 1, 3, .05)}${slide('x', 'Geser mendatar', 0, 100, 1)}${slide('y', 'Geser tegak', 0, 100, 1)}</div></div>
       ${text('caption', 'Keterangan', 250, 'Tampil saat foto dibuka. Keterangan pertama di setiap lembar juga tampil di bawah lembarnya.')}${text('alt', 'Deskripsi gambar', 200, 'Untuk tamu yang memakai pembaca layar.')}
@@ -44,7 +45,8 @@ export function createSheetEditor({ root, icon, notify, draft, changed }) {
     const names = draft().couple.map(p => e(p.name)).join(' &amp; '); let holder = -1; if (chosen >= 0) holder = chosen >= plan ? sheets.length : sheets.findIndex(sheet => chosen < sheet.dari + sheet.kotak.length);
     return `<fieldset class="lf-paket"><legend>Berapa foto yang mau ditampilkan?</legend>${PAKET.map(([count, name]) => `<label><input type="radio" name="paket-foto" value="${count}" data-lembar-paket${count === plan ? ' checked' : ''}/><span><b>${count}</b><strong>${name}</strong><small>${susun(count).length} lembar</small>${count === SARAN ? '<em>Disarankan</em>' : ''}</span></label>`).join('')}</fieldset>
       ${draft().sections.gallery ? '' : '<div class="lf-saran"><p><strong>Galeri sedang disembunyikan.</strong> Lembar foto belum tampil di undangan.</p><button type="button" class="studio-button secondary" data-lembar="tampilkan">Tampilkan galeri</button></div>'}
-      <div class="lf-ringkas"><p><strong>${shown} dari ${plan} foto</strong> ${missing > 0 ? `Tinggal ${missing} lagi.` : 'Semua kotak terisi.'}</p><div class="lf-garis" aria-hidden="true"><i style="width:${shown / plan * 100}%"></i></div><p>Untuk ${plan} foto, siapkan <b>${needs(plan)}</b>.</p></div>
+      <div class="lf-ringkas"><p><strong>${shown} dari ${plan} foto</strong> ${missing > 0 ? `Tinggal ${missing} lagi.` : 'Semua kotak terisi.'}</p><div class="lf-garis" aria-hidden="true"><i style="width:${shown / plan * 100}%"></i></div></div>
+      <div class="lf-siap"><h4>Siapkan foto dengan rasio ini</h4><ul>${needs(plan)}</ul><p class="lf-bantu">Foto HP biasa (4:3) juga bisa. Tepinya terpotong sedikit, dan potongannya bisa digeser setelah diunggah.</p></div>
       ${missing > 0 || photos.length < MAKS ? `<label class="gallery-upload">${icon('plus')}<strong>${photos.length ? 'Tambah foto' : 'Pilih foto sekaligus'}</strong><span>${missing > 0 ? `Pilih sampai ${missing} foto sekaligus, kotaknya terisi berurutan` : 'Foto berikutnya masuk ke cadangan'} · maksimal 10 MB per foto</span><input type="file" data-upload="gallery" data-kind="image" accept="image/jpeg,image/png,image/webp" multiple/></label>` : ''}
       ${wrong.length ? `<div class="lf-saran" role="status"><p><strong>${wrong.length} foto kurang pas dengan kotaknya</strong> (bertanda kuning). Foto tegak lebih cocok di kotak tegak, foto mendatar di kotak mendatar.</p><button type="button" class="studio-button secondary" data-lembar="rapikan">Rapikan otomatis</button></div>` : ''}
       ${short && photos.length ? `<div class="lf-pandang" role="group" aria-label="Pilih tampilan lembar"><button type="button" data-lembar="rencana" aria-pressed="${!current}">Rencana ${plan} foto</button><button type="button" data-lembar="sekarang" aria-pressed="${current}">Tampilan sekarang, ${photos.length} foto</button></div><p class="lf-bantu">Belum lengkap pun tetap rapi: undangan menyusun ulang ${photos.length} foto yang sudah ada tanpa kotak kosong.</p>` : ''}

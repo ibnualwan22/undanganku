@@ -53,7 +53,7 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/
 
 - **Pasangan & teks:** identitas, keluarga, sapaan tamu, tanggal utama, zona waktu, kota, kata pembuka, dan penutup.
 - **Acara & peta:** beberapa acara, waktu, tempat, alamat, tombol lokasi, dan peta embed.
-- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis.
+- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Rasio dan ukuran yang cocok untuk desain terpilih tertulis di atas setiap tempat unggah. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
 - **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.

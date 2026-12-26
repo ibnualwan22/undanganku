@@ -24,8 +24,10 @@ export const SARAN = 18;
 export const validPlan = value => PAKET.some(([n]) => n === value);
 /** The package of an invitation; without a choice, the recommended one, or a larger one if there are more photos. */
 export const planOf = data => validPlan(data?.galleryPlan) ? data.galleryPlan : PAKET.find(([n]) => n >= Math.max(SARAN, data?.gallery?.length || 0))?.[0] ?? MAKS;
-/** 'tegak' (upright), 'mendatar' (wide) or 'bebas': what kind of photo suits a place best. */
+/** 'tegak' (upright), 'mendatar' (wide) or 'bebas' (nearly square, so either will do): what kind of photo suits a place best. */
 export const arah = ([, , w, h]) => { const ratio = w / h; return ratio < .9 ? 'tegak' : ratio > 1.2 ? 'mendatar' : 'bebas'; };
+/** The ratio to prepare photos in for each kind of place. */
+export const RASIO = { tegak: '3:4', mendatar: '3:2', bebas: '1:1' };
 /** The sheets for `count` photos: [{ jenis, dari, kotak }], where `dari` is the number of the first photo. */
 export function susun(count) {
   let dari = 0; return (TABEL[Math.max(0, Math.min(MAKS, Math.floor(count) || 0))] || '').split(' ').filter(Boolean).map(jenis => { const sheet = { jenis, dari, ...LEMBAR[jenis] }; dari += sheet.kotak.length; return sheet; });

@@ -20,15 +20,15 @@ Di antara dua slide, tirai warna berikutnya ditarik dari kanan dan tepinya mendo
 
 ## Panduan jumlah foto
 
-| Paket | Lembar | Siapkan |
-| --- | --- | --- |
-| 8 · Mini | 3 | 7 tegak, 1 mendatar |
-| 12 · Ringkas | 4 | 5 tegak, 7 mendatar |
-| **18 · Pas (disarankan)** | 5 | 7 tegak, 11 mendatar |
-| 24 · Lengkap | 6 | 8 tegak, 10 mendatar, 6 bebas |
-| 30 · Penuh | 6 | 16 tegak, 14 mendatar |
+| Paket | Lembar | Tegak 3:4 | Mendatar 3:2 | Persegi 1:1 |
+| --- | --- | --- | --- | --- |
+| 8 · Mini | 3 | 7 | 1 | – |
+| 12 · Ringkas | 4 | 5 | 7 | – |
+| **18 · Pas (disarankan)** | 5 | 7 | 11 | – |
+| 24 · Lengkap | 6 | 8 | 10 | 6 |
+| 30 · Penuh | 6 | 16 | 14 | – |
 
-"Tegak" berarti lebih tinggi daripada lebar. Kotak "bebas" hampir persegi, jadi keduanya cocok.
+Ukuran minimal: tegak 900 × 1200, mendatar 1200 × 800, persegi 1000 × 1000 piksel. Foto HP biasa (4:3) juga bisa; tepinya terpotong sedikit. Kotak persegi menerima foto tegak maupun mendatar. Admin menampilkan rasio ini di atas tombol unggah dan di setiap kotak kosong.
 
 Jumlah di luar paket tetap rapi. Setiap jumlah dari 1 sampai 30 punya susunan sendiri tanpa kotak kosong, misalnya 10 foto menjadi satu besar, empat tegak, dan satu lebar dengan empat kecil. Paket hanya menentukan target dan batas atasnya; foto di luar paket disimpan sebagai cadangan dan tidak dikirim ke tamu.
 
@@ -52,6 +52,8 @@ Foto pembuka memakai **Foto utama pasangan**, lalu **Foto sampul**, lalu foto ga
 - `src/photobox.js` menyatukan guliran, tirai, dan kertas; hitungan dan bunyi rana juga di sini.
 - `src/photobox-bingkai.js` berisi warna, urutan latar, bingkai, dan stiker.
 - `src/photobox-editor.js` adalah editor lembar foto di admin.
+- `src/photo-ratio.js` menyimpan rasio dan ukuran foto yang cocok untuk setiap tempat unggah di semua desain. **Tambahkan desain baru di sini** bila rasionya berbeda dari desain lain sejenisnya.
+- `src/photobox-contoh.js` berisi satu sesi foto contoh untuk demo.
 - `galleryPlan` (8, 12, 18, 24, atau 30) serta `x`, `y`, dan `zoom` pada setiap foto tersimpan di JSON undangan yang sudah ada, jadi tidak ada migrasi database. Bingkai ucapan memakai kolom `figure` yang sudah ada.
 - Foto dari Cloudinary diminta seukuran kotaknya. Foto dua slide berikutnya dimuat lebih dulu supaya kertas tidak jatuh dalam keadaan kosong.
 - *Reduced motion* melewati hitungan dan menampilkan kertas di tempatnya. Perangkat tanpa WebGL2 tetap menampilkan semua lembar di atas warna latar biasa.

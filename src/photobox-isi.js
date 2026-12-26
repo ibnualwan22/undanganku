@@ -1,7 +1,7 @@
 // The slides of Photobox. Everything a guest reads comes out of the booth as a print: photo sheets on
 // the grids of photobox-susunan.js, and events, countdown and forms on the same paper.
 import { BINGKAI, bingkaiFor, latar, stiker, TERANG } from './photobox-bingkai.js';
-import { shownPhotos, susun } from './photobox-susunan.js';
+import { arah, shownPhotos, susun } from './photobox-susunan.js';
 import { bankLogo } from './banks.js';
 import { normalizePortrait } from './portraits.js';
 import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
@@ -25,8 +25,9 @@ export const bookParts = ({ data, w, icon, guest, demo, keys }) => {
   const paper = (body, extra = '', stickers = '') => `<div class="pb-kertas pb-turun${extra ? ` ${extra}` : ''}">${body}${stickers}</div>`;
   const footer = `<p class="pb-kaki" style="--n:${Math.max(9, data.couple.map(p => p.name).join(' & ').length)}"><b>${names}</b><span>${date}</span></p>`;
   const lead = data.couplePhoto || data.coverPhoto || photos[0]?.src || '';
-  // The strip that already hangs outside the booth, so the first screen shows what this is about.
-  const strip = [...new Set([data.coverPhoto, data.couplePhoto, ...photos.map(p => p.src)].filter(Boolean))].slice(0, 4), cropOf = src => potongan(photos.find(p => p.src === src));
+  // The strip that already hangs outside the booth, so the first screen shows what this is about. Its
+  // frames are wide, so photos from wide places go first: an upright one would lose the heads.
+  const spots = sheets.flatMap(sheet => sheet.kotak), wide = photos.filter((_, i) => arah(spots[i]) === 'mendatar'), strip = [...new Set([data.coverPhoto, data.couplePhoto, ...[...wide, ...photos].map(p => p.src)].filter(Boolean))].slice(0, 4), cropOf = src => potongan(photos.find(p => p.src === src));
   const parts = {
     sampul: () => `<section class="im-slide im-cover cover" id="cover" data-stop="sampul" aria-labelledby="cover-title"><div class="cover-content"><h1 id="cover-title" aria-label="Undangan pernikahan ${names}"><span>${couple[0]}</span><span>&amp; ${couple[1]}</span></h1><div class="pb-depan">${strip.length > 1 ? `<div class="pb-gantung" aria-hidden="true"><i class="pb-jepit"></i>${strip.map(src => `<span>${image(src, '', cropOf(src), 320)}</span>`).join('')}<b>${date}</b></div>` : ''}<div class="pb-karcis"><p>Undangan pernikahan untuk</p><strong id="guest-name">${esc(guest)}</strong><button type="button" class="im-button" id="open-invitation"><span>${esc(w.open)}</span></button></div></div></div></section>`,
     salam: () => slide('salam', paper(`${lead ? `<div class="pb-besar">${image(lead, 'Foto pasangan', cropOf(lead), 900)}<time class="pb-stempel" aria-hidden="true">${stamp}</time></div>` : ''}<h2 id="im-welcome">${esc(w.welcome)}</h2><p class="im-date">${esc(formatDate(data.date, zone))}${data.location ? `<br>${esc(data.location)}` : ''}</p>${data.introduction ? `<p>${paragraph(data.introduction)}</p>` : ''}`, '', placed(STICKERS.salam, ['right:-7%;top:-5%;rotate:14deg', 'right:-5%;bottom:-3%;rotate:-12deg'])), { label: 'im-welcome' }),
