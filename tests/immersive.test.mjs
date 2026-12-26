@@ -10,7 +10,7 @@ import { getTemplate } from '../src/templates.js';
 const draftFor = id => { const draft = newInvitation('uji', id); return validateInvitation(draft, draft.id); };
 
 test('every walk-through design can be saved and centres each portrait in its frame', () => {
-  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati']) {
+  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati', 'hanami']) {
     const draft = draftFor(id);
     assert.equal(draft.templateId, id);
     assert.equal(getTemplate(id).layout, 'immersive');
@@ -60,25 +60,34 @@ test('disabled sections leave no slide behind and guest text is escaped', () => 
   for (const id of ['rsvp-form', 'wishes-list', 'save-calendar', 'countdown-ended', 'gift-title']) assert.ok(!html.includes(`id="${id}"`), id);
 });
 
-test('the garden gives the quote its own slide, frames the photos, and needs no Arabic names', () => {
-  const draft = draftFor('taman-melati'), context = { template: getTemplate('taman-melati'), icon: () => '', guest: 'Tamu', demo: false };
+for (const id of ['taman-melati', 'hanami']) test(`${id} gives the quote its own slide, frames the photos, and needs no Arabic names`, () => {
+  const draft = draftFor(id), context = { template: getTemplate(id), icon: () => '', guest: 'Tamu', demo: false };
   draft.quote = 'Agar kamu merasa tenteram kepadanya. (QS. Ar-Rum: 21)'; draft.sections.gallery = true; draft.gallery = [{ src: '/a.webp', alt: 'Kami "berdua"', caption: '' }]; draft.couple[0].portrait.src = '/b.webp';
-  assert.deepEqual(slideKeys(draft, 'taman-melati').slice(0, 4), ['sampul', 'salam', 'ayat', 'mempelai-0']); assert.ok(!slideKeys(draft, 'karpet-sadu').includes('ayat'));
+  assert.deepEqual(slideKeys(draft, id).slice(0, 4), ['sampul', 'salam', 'ayat', 'mempelai-0']); assert.ok(!slideKeys(draft, 'karpet-sadu').includes('ayat'));
   const html = markup({ data: draft, ...context });
-  assert.match(html, /<blockquote>Agar kamu merasa tenteram kepadanya\.<\/blockquote><cite>QS\. Ar-Rum: 21<\/cite>/); assert.equal(html.match(/class="tm-photo"/g).length, 2); assert.ok(html.includes('data-gallery="0" aria-label="Perbesar foto 1: Kami &quot;berdua&quot;"'));
-  draft.quote = ''; assert.ok(!slideKeys(draft, 'taman-melati').includes('ayat')); assert.ok(!getTemplate('taman-melati').arabic && getTemplate('karpet-sadu').arabic);
+  assert.match(html, /<blockquote>Agar kamu merasa tenteram kepadanya\.<\/blockquote><cite>QS\. Ar-Rum: 21<\/cite>/); assert.equal(html.match(/class="gd-photo"/g).length, 2); assert.ok(html.includes('data-gallery="0" aria-label="Perbesar foto 1: Kami &quot;berdua&quot;"'));
+  draft.quote = ''; assert.ok(!slideKeys(draft, id).includes('ayat')); assert.ok(!getTemplate(id).arabic && getTemplate('karpet-sadu').arabic);
 });
 
 test('every plant on the garden stage exists in the painted sheets', async () => {
-  const { FLOWERS, GATE } = await import('../src/taman-atlas.js'), { gatePlants, passing, plant, shadows } = await import('../src/taman-sets.js'), known = { ...FLOWERS.parts, ...GATE.parts };
-  for (const { size, parts } of [FLOWERS, GATE]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
-  const box = { x: 26, y: 200, w: 338, h: 340 }, place = { w: 390, h: 844, floor: 844, paper: box, photo: box, chapters: [{ x: 195, y: 300 }] };
-  for (const wide of [false, true]) for (const key of ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah']) {
-    const items = plant(key, { ...place, wide }); assert.ok(items.length > 4, key); for (const item of items) assert.ok((item.kind === 'garland' || known[item.s]) && [item.x, item.y, item.w, item.at].every(Number.isFinite), `${key} ${item.s}`);
+  const { FLOWERS, GATE } = await import('../src/taman-atlas.js'), { BLOSSOMS, HOUSE } = await import('../src/hanami-atlas.js');
+  for (const [sheets, path] of [[[FLOWERS, GATE], '../src/taman-sets.js'], [[BLOSSOMS, HOUSE], '../src/hanami-sets.js']]) {
+    const { gatePlants, passing, plant, shadows, placeOf = () => 0 } = await import(path), known = Object.assign({}, ...sheets.map(sheet => sheet.parts)), finite = numbers => numbers.every(Number.isFinite);
+    for (const { size, parts } of sheets) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
+    const box = { x: 26, y: 200, w: 338, h: 340 }, keys = ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah'];
+    for (const wide of [false, true]) for (const photo of [box, null]) for (const key of keys) {
+      const items = plant(key, { w: wide ? 1280 : 390, h: 844, floor: 844, paper: box, photo, chapters: [{ x: 195, y: 300 }], wide }); assert.ok(items.length > 4, key);
+      for (const item of items) { assert.ok((item.kind === 'garland' || known[item.s]) && finite([item.x, item.y, item.w, item.at]), `${key} ${item.s}`); assert.ok([undefined, 'left', 'right', 'top'].includes(item.edge)); }
+    }
+    const gate = { x: 195, y: 300, w: 350, h: 440 };
+    for (const wide of [false, true]) for (const cover of [false, true]) for (const item of [...gatePlants({ w: 390, u: 1, wide, cover, gate }), ...shadows(390, 1)]) assert.ok(known[item.s] && finite([item.x, item.y, item.w]), item.s);
+    // Along the path no plant stands alone, and both sides are planted the whole way.
+    for (let gap = 0; gap < 16; gap++) {
+      const groups = passing(gap, placeOf(keys[gap % keys.length]), placeOf(keys[(gap + 1) % keys.length])), feet = groups.filter(group => !group.roof);
+      for (const { pieces, roof } of groups) { assert.ok(pieces.length >= (roof ? 3 : 5), `gap ${gap}`); for (const [s, ...numbers] of pieces) assert.ok(known[s] && finite(numbers), s); }
+      assert.deepEqual([...new Set(feet.map(group => Math.sign(group.side)))].sort(), [-1, 1]);
+    }
   }
-  for (const item of [...gatePlants({ w: 390, u: 1, wide: true, gate: { x: 195, y: 300, w: 350, h: 440 } }), ...shadows(390, 1)]) assert.ok(known[item.s], item.s);
-  // Along the path no plant stands alone, and both sides are planted the whole way.
-  for (let gap = 0; gap < 16; gap++) { const groups = passing(gap); for (const { pieces } of groups) { assert.ok(pieces.length >= 5, `gap ${gap}`); for (const [s, ...numbers] of pieces) assert.ok(known[s] && numbers.every(Number.isFinite), s); } assert.deepEqual([...new Set(groups.map(g => Math.sign(g.side)))].sort(), [-1, 1]); }
 });
 
 test('switching design recentres only an untouched crop', () => {
@@ -91,8 +100,8 @@ test('the 3D files are only requested by the 3D designs, and every asset they na
   const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   assert.ok(!(await read('invitation.html')).includes('immersive'));
   assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
-  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/templates.js'])
-    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
-  // The painted garden stays light: it never asks for the 3D library.
-  for (const file of ['src/taman.js', 'src/taman-gl.js', 'src/taman-sets.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/hanami.css', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|hanami|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  // The painted gardens stay light: they never ask for the 3D library.
+  for (const file of ['src/garden.js', 'src/garden-gl.js', 'src/taman.js', 'src/taman-sets.js', 'src/hanami.js', 'src/hanami-sets.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
 });

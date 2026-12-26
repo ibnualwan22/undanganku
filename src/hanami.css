@@ -1,0 +1,148 @@
+/* Hanami: washi, hanging scrolls, a split curtain and round windows, in front of painted cherry blossom. */
+@font-face{font-family:Shippori;src:url('/assets/fonts/shippori-mincho-b1.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Zen Kaku';src:url('/assets/fonts/zen-kaku-gothic-medium.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Zen Kaku';src:url('/assets/fonts/zen-kaku-gothic-bold.woff2') format('woff2');font-weight:600 700;font-display:swap}
+body[data-template=hanami]{--back:#f5dfd6;--panel:#fdf6ea;--text:#35292b;--strong:#b03427;--on-strong:#fff6ea;--line:#35292b38;--wood:#5a3d2c;--indigo:#2f3d69;--gold:#c9a257;--head:Shippori,Georgia,serif;--copy:'Zen Kaku',sans-serif;--head-weight:600}
+body[data-template=hanami][data-night]{--back:#1a2340;--panel:#222c4e;--text:#f7e8d3;--strong:#f2ab86;--on-strong:#222c4e;--line:#f7e8d333}
+/* Paper keeps its own colours while the page around it turns from day to night. */
+[data-template=hanami] .im-slide{--panel:#fdf6ea;--text:#35292b;--strong:#b03427;--on-strong:#fff6ea;--line:#35292b38}
+[data-template=hanami] .im-slide[data-night]{--panel:#fdebcd}
+[data-template=hanami] .im:not([data-still]) [data-stop=penutup]{--text:#f9ead6;--strong:#f9ead6;--on-strong:#222c4e}
+
+[data-template=hanami] .im{line-height:1.55}
+[data-template=hanami] .im h2{font-size:clamp(28px,8vw,34px);line-height:1.16;color:var(--strong)}
+[data-template=hanami] .im h3{font-size:21px;line-height:1.24;color:var(--strong)}
+/* Room inside a paper: `--a` above, `--b` beside, `--c` below. Every kind of paper adds what its ornament needs. */
+[data-template=hanami] .im-slide{--a:38px;--b:30px;--c:36px}
+[data-template=hanami] .im .gd-paper{padding:calc(var(--a) + var(--atas,0px)) calc(var(--b) + var(--sisi,0px)) calc(var(--c) + var(--bawah,0px))}
+[data-template=hanami] .im-date{font-weight:700}
+[data-template=hanami] .im blockquote{font:600 19px/1.56 var(--head);opacity:1;text-wrap:pretty}
+[data-template=hanami] .im cite{display:block;font-style:normal;font-weight:700;color:var(--strong)}
+
+/* A plain box shadow behind the paper: a filter would be painted again for every frame of the opening. */
+[data-template=hanami] :is(.gd-paper,.gd-photo){isolation:isolate}
+[data-template=hanami] :is(.gd-paper,.gd-photo)::before{content:'';position:absolute!important;z-index:-1;inset:10px 6px 4px;margin:0!important;box-shadow:0 14px 34px 4px #4a24204d;transition:opacity .9s .35s}
+[data-template=hanami] [data-night] :is(.gd-paper,.gd-photo)::before{box-shadow:0 0 60px 10px #ffb05c59,0 16px 34px 6px #0a10249c}
+[data-template=hanami] .gd-photo[data-kertas=bulat]::before{border-radius:50%}
+[data-template=hanami] .gd-photo[data-kertas=sudut]::before{inset:9%;box-shadow:0 0 44px 26px #ffb05c4d}
+[data-template=hanami] .gd-photo[data-kertas=segi]::before{inset:24% 5% 22%;box-shadow:0 0 50px 14px #ffb05c59}
+.im[data-ready] .im-slide:not([data-here]) :is(.gd-paper,.gd-photo)::before{opacity:0;transition:none}
+.hn-frame{position:absolute!important;inset:0;width:100%;height:100%;margin:0!important;overflow:visible;pointer-events:none}
+.hn-frame path{fill:none}
+.hn-frame .hn-fill{fill:var(--panel)}
+.hn-fold{fill:#6b3f2f;opacity:0}
+.hn-frame .hn-fibre{stroke:#a9805a;stroke-width:.8;opacity:.2;stroke-linecap:round}
+
+/* Washi unfolds from the middle, creases last. */
+.hn-sheet{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.3,.05,.1,1),opacity .2s}
+.im[data-ready] .im-slide:not([data-here]) .hn-sheet{transform:scaleY(.03);opacity:0;transition:none}
+.im[data-ready] [data-here] .hn-fold{animation:hn-lipat 1.7s both}
+@keyframes hn-lipat{0%,20%{opacity:.6}100%{opacity:.09}}
+
+/* The hanging scroll unrolls downwards, its roller first. */
+.hn-silk{fill:#5f7f79}.hn-wave{stroke:#e9e2c93d;stroke-width:.9}
+[data-stop=cerita] .hn-silk{fill:#a8463a}
+.hn-gold{fill:var(--gold)}.hn-rod{fill:var(--wood)}.hn-knob{fill:#231a18}
+.hn-frame .hn-cord{stroke:#5a3d2c;stroke-width:1.8;stroke-linejoin:round}
+.im[data-still] .hn-rope{display:none} /* on a plain page the slide above is in its way */
+[data-kertas=gulung] .hn-sheet{transform-origin:50% 0;transition:transform 1.35s .1s cubic-bezier(.45,.05,.15,1),opacity .1s .1s}
+.hn-roller{transition:translate 1.35s .1s cubic-bezier(.45,.05,.15,1)}
+.im[data-ready] .im-slide:not([data-here]) .hn-roller{translate:0 calc(var(--len)*-.97);transition:none}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=gulung] .hn-sheet{transform:scaleY(.03);opacity:0;transition:none}
+.im[data-ready] .im-slide [data-kertas=gulung]>:not(svg){transition-delay:calc(.7s + var(--i,0)*.13s)}
+[data-template=hanami] [data-kertas=gulung]{--atas:28px;--sisi:6px;--bawah:22px}
+
+/* The split curtain covers the paper, then gathers up one cloth after another. */
+.hn-frame .hn-dye{fill:var(--indigo)}.hn-frame .hn-seam{stroke:#fff;stroke-opacity:.16;stroke-width:1;stroke-dasharray:3 3}
+.hn-frame .hn-crest path{fill:#fbeee3}.hn-crest{transition:opacity .5s 1.25s}
+.hn-pole{fill:#c79a5b}.hn-frame .hn-joint{stroke:#7d5528;stroke-width:1.4}
+.hn-cloth{transform-origin:50% 0;transition:transform 1.1s calc(.3s + var(--n)*.09s) cubic-bezier(.3,1.32,.5,1);animation:hn-angin 5.2s calc(var(--n)*-1.3s) ease-in-out infinite}
+@keyframes hn-angin{0%,100%{rotate:0 0 1 .35deg}50%{rotate:0 0 1 -.45deg}}
+.im[data-ready] .im-slide:not([data-here]) .hn-cloth{transform:scaleY(var(--full,5));transition:none}
+.im[data-ready] .im-slide:not([data-here]) .hn-crest{opacity:0;transition:none}
+[data-kertas=noren] .hn-sheet{transition-duration:.01s}
+.im[data-ready] .im-slide:not([data-near]) .hn-cloth,.im-slide[data-off] .hn-cloth{animation:none}
+.im[data-ready] .im-slide [data-kertas=noren]>:not(svg){transition-delay:calc(.75s + var(--i,0)*.12s)}
+[data-template=hanami] [data-kertas=noren]{--atas:74px}
+
+/* Gift envelope: the cord ties itself. */
+.hn-frame .hn-pleat{stroke:#8a5a42;stroke-width:1;opacity:.2}
+.hn-frame .hn-tali{stroke-width:11}.hn-frame .hn-celah{stroke-width:4.6}.hn-frame .hn-serat{stroke-width:2.8}
+.hn-frame .hn-merah{stroke:#c43d2e}.hn-frame .hn-merah.hn-celah{stroke:#8c241a}
+.hn-frame .hn-putih{stroke:#fffaf0}.hn-frame .hn-putih.hn-celah{stroke:#d9c3a6}
+.hn-knot path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.5s .7s cubic-bezier(.5,.05,.2,1);stroke-linejoin:round}
+.hn-knot{filter:drop-shadow(0 1px 1px #5a2a1a59)}
+.im[data-ready] .im-slide:not([data-here]) .hn-knot path{stroke-dashoffset:1.001;transition:none}
+[data-template=hanami] [data-kertas=amplop]{--atas:72px}
+
+/* Windows: a dark wooden frame closes around the photo. */
+.hn-frame .hn-wood{stroke:#4a3024;stroke-width:9}.hn-frame .hn-wood-light{stroke:#8a6248;stroke-width:1.4}.hn-frame .hn-line{stroke:#fdf0dc;stroke-width:1.2;opacity:.85}
+.hn-frame :is(.hn-wood,.hn-wood-light,.hn-line){stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.5,0,.2,1)}
+.hn-frame :is(.hn-wood-light,.hn-line){transition-delay:.25s}
+.im[data-ready] .im-slide:not([data-here]) .gd-photo .hn-frame path{stroke-dashoffset:1.001;transition:none}
+[data-template=hanami] .gd-photo>.hn-frame{z-index:1}
+[data-template=hanami] .gd-photo[data-kertas=bulat]{width:min(78vw,310px,40svh);aspect-ratio:1}
+[data-template=hanami] button.gd-photo{width:min(74vw,320px,46svh)}
+[data-template=hanami] .im .gd-photo+.gd-paper{--a:22px;--b:24px;--c:20px;margin-top:20px;width:min(calc(100vw - 84px),330px)}
+[data-template=hanami] .im .gd-photo+.gd-paper>p{margin-top:8px}
+[data-template=hanami] .im [data-stop^=galeri] .gd-paper h2{font-size:25px}
+
+/* The couple's seal is pressed on last. */
+.hn-frame .hn-merah-cap{fill:#bf3a2b}.hn-frame .hn-tepi-cap{stroke:#fdf0dc;stroke-width:1.1}
+.hn-stempel text{font:600 21px var(--head);fill:#fdf0dc}
+.hn-stempel{rotate:-5deg;transition:scale .28s 1.75s cubic-bezier(.6,0,.9,.4),opacity .16s 1.75s}
+.im[data-ready] .im-slide:not([data-here]) .hn-stempel{scale:1.9;opacity:0;transition:none}
+[data-template=hanami] [data-stop=salam] .gd-paper{--bawah:52px}
+[data-template=hanami] [data-stop^=mempelai]>.gd-paper:first-child{--bawah:40px} /* no portrait: room for the branch */
+
+[data-template=hanami] .im-button{border-radius:3px;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 3px var(--strong),inset 0 0 0 4px color-mix(in srgb,var(--on-strong) 55%,transparent)}
+[data-template=hanami] .im-garden #open-invitation{box-shadow:inset 0 0 0 3px var(--strong),inset 0 0 0 4px #fff6ea8c;filter:drop-shadow(0 5px 10px #2a100a80)}
+[data-template=hanami] .im :is(.field label,.wish h3,.empty-wishes p,.im-number,.im-link,.im-map summary){font-weight:700}
+[data-template=hanami] .im .field :is(input,select,textarea){background-color:#fffcf5;border-radius:3px}
+[data-template=hanami] .im .im-count span{font-size:clamp(36px,10.4vw,46px);color:var(--strong)}
+[data-template=hanami] :is([data-stop=hitung],[data-stop=hadir]) .gd-paper{--atas:46px}
+[data-template=hanami] .im [data-stop=hitung]{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+[data-template=hanami] .im [data-stop=hadir]{padding-top:150px}
+[data-template=hanami] .im [data-stop=ucapan]{padding-top:250px}
+[data-template=hanami] .im [data-stop=hadiah]{padding-top:110px}
+
+/* Story: a twig grows in the gap between two chapters */
+[data-template=hanami] .im-story li{border:0;margin:0;padding:0 0 24px;position:relative}
+[data-template=hanami] .im-story li+li{padding-top:48px}
+[data-template=hanami] .im[data-still] .im-story li+li{border-top:1px solid var(--line);padding-top:24px}
+[data-template=hanami] .im-story span{color:var(--text);font-size:19px}
+
+[data-template=hanami] .im .gd-title{color:var(--text)}
+[data-template=hanami] .im .gd-title p{font-size:17px;line-height:1.35;font-weight:600}
+[data-template=hanami] .im .gd-title h1{font-size:clamp(46px,14.2vw,62px);line-height:1;margin:10px 0 14px}
+[data-template=hanami] .im .gd-title h1 i{font-style:normal;color:var(--strong)}
+[data-template=hanami] .im [data-stop=penutup] h2{font-size:clamp(38px,11vw,48px)}
+
+/* The demo note is a slip of paper, so the branch behind it does not disturb it. */
+body[data-template=hanami] .preview-banner{left:50%;right:auto;top:10px;translate:-50% 0;width:max-content;max-width:calc(100vw - 150px);padding:5px 12px;background:#fdf6eae6;font-size:12px}
+body[data-template=hanami] .gallery-dialog::backdrop{background:#141a30f2}
+body[data-template=hanami] .mobile-nav a.active{font-weight:700}
+
+@media (min-aspect-ratio:1/1){
+  [data-template=hanami] .im-slide{--a:44px;--b:46px;--c:42px}
+  [data-template=hanami] .im .gd-photo[data-kertas=bulat]{width:min(330px,42svh)}
+  [data-template=hanami] .im .gd-title h1{font-size:clamp(40px,8.6svh,76px)}
+  [data-template=hanami] .im [data-stop=hitung],[data-template=hanami] .im [data-stop=hadiah]{padding-bottom:150px}
+  [data-template=hanami] button.gd-photo{width:min(360px,46svh)}
+}
+@media (max-height:690px) and (max-aspect-ratio:1/1){
+  [data-template=hanami] .im-slide{--a:26px;--b:22px;--c:24px}
+  [data-template=hanami] .im .im-slide:not(.im-cover,[data-stop=penutup]){padding-top:40px;padding-bottom:calc(140px + env(safe-area-inset-bottom))} /* the last line can be read above the plants */
+  [data-template=hanami] .im .im-slide[data-stop=hitung]{padding-top:70px}
+  [data-template=hanami] .im .im-slide:is([data-stop=hadir],[data-stop=hadiah]){padding-top:90px}
+  [data-template=hanami] .im .im-slide[data-stop=ucapan]{padding-top:186px}
+  [data-template=hanami] .im .gd-title h1{font-size:42px;margin:4px 0 8px}
+  [data-template=hanami] .im .gd-title p{font-size:16px}
+  [data-template=hanami] .im [data-stop=penutup] h2{font-size:34px}
+  [data-template=hanami] .im [data-stop=penutup] .im-panel{padding-top:18px}
+  [data-template=hanami] .im [data-stop=penutup] .im-panel>*+*{margin-top:8px}
+  [data-template=hanami] .im [data-stop=penutup] .im-link{padding:4px 0}
+  [data-template=hanami] .im-button{padding:12px 16px}
+}
+
+@media (prefers-reduced-motion:reduce){.hn-frame,.hn-frame *{transition:none!important;animation:none!important}}
