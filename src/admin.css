@@ -145,6 +145,7 @@
 .lf-lembar{margin:0;min-width:0}
 .lf-kertas{position:relative;aspect-ratio:2/3;background:#fff;border-radius:3px;box-shadow:0 0 0 1px #2c352414,0 1px 2px #2c352430,0 10px 20px -10px #2c352452}
 .lf-kertas>span{position:absolute;left:5%;right:5%;bottom:3.4%;height:7%;display:flex;align-items:center;font:600 13px/1 var(--sans);color:#8b9282;white-space:nowrap;overflow:hidden}
+.lf-kertas>i~span{left:3%;right:53%;font-size:11px}
 .lf-saran .studio-button{flex:none}
 .lf-kertas>i{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #b9c2ac}
 .lf-lembar figcaption{font-size:13px;color:#616e56;margin-top:9px;line-height:1.4}
