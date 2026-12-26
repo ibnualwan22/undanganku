@@ -9,7 +9,9 @@ const data = await loadInvitation();
 // Walk-through designs bring their own page structure, style and camera.
 const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
 if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
-if (data) renderInvitation(data);
+// The pixel village is a page of its own: a map to walk through instead of sections to scroll.
+if (data && getTemplate(data.templateId).layout === 'peta') await (await import('./kampung-awal.js')).openKampung(data);
+else if (data) renderInvitation(data);
 
 function renderInvitation(data) {
 const sections = data.sections;

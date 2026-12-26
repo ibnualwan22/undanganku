@@ -151,3 +151,205 @@ Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang
 10. **Bangau kertas dan koi (persegi)**
 
    > Same style, light and palette as the first image. Six separate items: three origami paper cranes seen from the side, one pink, one cream, one vermilion; three koi fish seen from directly above, bodies straight, heads pointing straight up, white with orange-red patches. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no shadows, no gradient. No blue in the items. No text. Square image, high resolution.
+
+## Sungai Nil
+
+Sepuluh lukisan dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/nil/cut.py` menjadi teratai, papirus, kurma, perahu, burung, lampion, dan tiga latar (`public/assets/nil/`, sekitar 1,8 MB; tamu mengunduh latar senja dan malam setelah halaman tampil). Lukisan aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+Kain layar, tongkat kayu, bingkai cincin nama, jendela kisi, pita teratai, ubin hitung mundur, tali, serta riak dan pantulan air dibuat dari kode.
+
+Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan dan disimpan di `public/assets/fonts/`:
+
+- **Nil Pahat** (`nil-pahat.woff2`) adalah Metamorphous dengan bentuk huruf "u" yang diganti, karena aslinya terbaca seperti "v". Namanya diubah karena nama aslinya dilindungi lisensi (`metamorphous-OFL.txt`).
+- **Quattrocento** untuk teks (`quattrocento-OFL.txt`).
+- Tanda hieroglif di `src/nil-glyphs.js` diambil dari Noto Sans Egyptian Hieroglyphs (`noto-hieroglyphs-OFL.txt`).
+
+1. **Teratai (persegi)**
+
+   > Hand-painted watercolor and gouache with fine sepia ink outlines, like a page from an old Nile travel sketchbook. Warm soft light from the upper left. Palette: papyrus gold, warm sand, reed green, soft lotus pink, ivory white, terracotta. Six separate items in two rows: one fully open pink water lily seen from the front, one fully open white water lily seen from the front, one half-open pink water lily, one closed pink bud on a short stem, one round floating lily leaf seen at a low angle, one group of three overlapping lily leaves seen at a low angle. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no gradient, no shadows. No blue or turquoise in the items. No text, no border. Square image, high resolution.
+
+2. **Papirus dan alang-alang (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: one tall single papyrus stem with a full feathery round head, one tall single papyrus stem leaning to the right, one dense clump of seven papyrus stems of different heights, one dense low clump of green river reeds, one clump of cattails. Stems grow straight up from the bottom. Each one complete from base to tip, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no ground, no gradient, no shadows. No blue or turquoise in the plants. No text. Square image, high resolution.
+
+3. **Kurma dan tanaman tepi sungai (persegi)**
+
+   > Same style, light and palette as the first image. Six separate plants seen from the front at eye level: one tall date palm with hanging clusters of dates, one shorter date palm leaning slightly to the left, one group of two young palms growing together, one long palm frond curving to the right, one flowering pink oleander bush, one acacia branch with small yellow flowers growing from left to right. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no gradient, no shadows. No blue or turquoise in the plants. No text. Square image, high resolution.
+
+4. **Lembar papirus kosong (tegak 9:16)**
+
+   > Same style and light as the first image. One blank sheet of ancient papyrus paper, tall portrait shape, light golden color, visible woven horizontal and vertical fibers, slightly frayed uneven edges, a little darker near the edges, light and clean in the middle. Exact front view, perfectly flat, not rolled, not tilted. The whole sheet is visible and not cropped. Completely empty: no writing, no drawings, no symbols. Flat solid pure blue background (#0047FF) around it, no gradient, no shadows. Portrait 9:16, high resolution.
+
+5. **Perahu (persegi)**
+
+   > Same style, light and palette as the first image. Three separate items: one traditional Nile felucca seen exactly from the side, sailing to the right, with one tall triangular ivory sail; the same felucca seen from the side with its sail rolled up; and the empty front end of a wooden boat as seen by a passenger sitting inside it, the pointed bow in the center pointing away and upward, symmetrical, with two short wooden sides and a coil of rope. No people, no water. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue or turquoise in the items. No text. Square image, high resolution.
+
+6. **Sungai pagi (tegak 9:16)**
+
+   > Same style as the first image. The Nile river in soft early morning light, seen from a small boat: calm pale green water from the bottom center into the distance, papyrus and palm groves on both banks, light mist, pale gold sky. The horizon is a little below the middle of the picture. Soft, low contrast. The upper center is light and calm open sky, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no text, no symbols. Portrait 9:16, high resolution.
+
+7. **Piramida saat matahari terbenam (tegak 9:16)**
+
+   > Same style as the first image. The Nile river at sunset, seen from a small boat: golden reflections on calm water from the bottom center into the distance, three pyramids far away beyond the desert bank, date palms on both sides, warm apricot and terracotta sky with a low sun. The horizon is a little below the middle of the picture, at the same height as in the previous picture. Low contrast. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no text, no symbols. Portrait 9:16, high resolution.
+
+8. **Kairo lama, malam (tegak 9:16)**
+
+   > Same style as the first image. The riverside of old Cairo at night, seen from a small boat: dark calm water from the bottom center leading to wide stone steps in the middle distance, old sand-colored houses with carved wooden lattice bay windows on both sides, warm light in the windows and golden reflections on the water, deep indigo sky with many stars and a thin crescent moon. The horizon is a little below the middle of the picture, at the same height as in the previous picture. The upper center is dark and calm, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no hanging lanterns, no text, no symbols. Portrait 9:16, high resolution.
+
+9. **Lampion fanus (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: three different traditional Egyptian fanous lanterns made of pierced brass with colored glass panels in amber, ruby red and green, each with a ring on top for hanging; one small clay oil lamp without a flame; one small letter rolled up and tied with a terracotta ribbon. The lanterns are not lit. No writing or symbols on any item. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue or turquoise in the items. No text. Square image, high resolution.
+
+10. **Burung (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: the same white egret flying to the right seen from the side, once with wings raised high and once with wings lowered; the same hoopoe bird with an orange crest and black and white wings flying to the right seen from the side, once with wings raised high and once with wings lowered; one hoopoe standing, seen from the side, with its crest open. Nothing in their beaks. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no gradient, no shadows. No blue or turquoise in the birds. No text. Square image, high resolution.
+
+## Kelir
+
+Lima belas gambar dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/kelir/cut.py` menjadi badan dan lengan wayang, gunungan, gong, bonang, lampu blencong, lontar, melati, bingkai, tiga latar, panggung, awan, rangkaian bunga, satwa, dan kereta (`public/assets/kelir/`, sekitar 2,3 MB). Gambar aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+Yang diubah saat memotong: garis tebal di atas bibir Shinta menjadi bibir, mahkota Shinta menjadi jamang rendah karena aslinya sama dengan mahkota Rama, tongkat yang menutupi pintu gunungan dihapus, dan bulan dipisahkan dari gambar gunung supaya bisa terbit di belakang tokoh. Sayap Garuda, sayap burung, dan roda kereta dipisahkan dari badannya supaya bisa bergerak, dan dari tiang panggung diambil satu petak yang bisa diulang.
+
+Kelapa, bambu, pisang, padi, kertas bertepi awan, dan kain kelir dibuat dari kode (`tools/kelir/kertas.py`).
+
+- **Kelir** (`kelir.woff2`) untuk judul digambar khusus untuk proyek ini (`tools/kelir/bentuk.py`); bukan turunan font lain. Isinya huruf Latin tanpa tanda aksen dan sedikit tanda baca. Angka dan tanda lain memakai Quattrocento.
+- **Quattrocento** untuk teks (`quattrocento-OFL.txt`).
+
+1. **Tokoh pria (tegak 9:16)**
+
+   > Authentic Javanese wayang kulit leather shadow puppet, finely carved and perforated buffalo hide, in the classic Surakarta style. Only a few colors: ivory, antique gold, sogan brown and dark brown. One refined noble male knight: very slender body, exact flat side profile facing right, head slightly bowed, long narrow eye, thin pointed nose. [He wears a tall ornate crown with a garuda ornament at the back of the head.] Batik cloth around the waist, bracelets. Both long thin arms hang down, held clearly away from the body so they do not overlap it. Hundreds of fine cut-out holes through which the background is visible. The whole puppet is visible from crown to feet, not cropped. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the puppet. No text. Portrait 9:16, high resolution.
+
+2. **Tokoh wanita, Shinta (tegak 9:16)**
+
+   > Same wayang kulit style, carving and colors as the first image. One refined noble female puppet, Dewi Shinta: slender body, exact flat side profile facing left, head gently bowed, long narrow eye, thin pointed nose, golden diadem, long dark hair falling down her back. She wears a covered bodice with a long decorated shawl and a long batik skirt with a trailing end. Both long thin arms hang down, held clearly away from the body so they do not overlap it. Fine cut-out holes through which the background is visible. The whole puppet is visible from head to feet, not cropped. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the puppet. No text. Portrait 9:16, high resolution.
+
+3. **Bagian tokoh pria (persegi)**
+
+   > The same male puppet as in the first image, taken apart into separate pieces for animation, same style, colors and size. Five separate pieces: the complete body with head and legs but without any arms; two upper arms; two forearms with hands, one hand with fingers pointing down, one hand with the thumb raised politely. Each arm piece is straight and vertical, with a small round joint at each end. Each one complete, not cropped, not touching another, wide empty space around it. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the pieces. No text. Square image, high resolution.
+
+4. **Bagian tokoh wanita (persegi)**
+
+   > The same female puppet as in the second image, taken apart into separate pieces for animation, same style, colors and size. Five separate pieces: the complete body with head, bodice, shawl and skirt but without any arms; two upper arms; two forearms with hands, one hand with fingers pointing down, one hand gently raised. Each arm piece is straight and vertical, with a small round joint at each end. Each one complete, not cropped, not touching another, wide empty space around it. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the pieces. No text. Square image, high resolution.
+
+5. **Gunungan (tegak 9:16)**
+
+   > Same wayang kulit style, carving and colors as the first image. One Javanese gunungan (kayon), tall pointed leaf shape, perfectly symmetrical, exact front view: a tree of life with many branches and leaves, two small birds, and a small Javanese joglo house with closed doors and steps at the bottom. No giants, no faces, no monsters, no human figures. Very fine cut-out holes through which the background is visible. One straight handle at the bottom. The whole piece is visible, not cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the piece. No text. Portrait 9:16, high resolution.
+
+6. **Ukiran sudut dan hiasan (persegi)**
+
+   > Same carved leather style and colors as the first image. Five separate ornaments made of Javanese curling leaves and vines: one large corner ornament for the bottom left corner, one long horizontal border strip, one small symmetrical crest, one empty upright oval frame, one single golden leaf. No animals, no faces. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the ornaments. No text. Square image, high resolution.
+
+7. **Benda pertunjukan (persegi)**
+
+   > Same style and colors as the first image. Five separate items seen from the front: one hanging brass oil lamp for a shadow play (blencong), not lit; one large bronze gong hanging in a carved wooden stand; one pair of small bronze gamelan kettles on a carved wooden frame; one hanging string of white jasmine buds; one small rolled palm-leaf letter tied with a brown ribbon. No writing, no faces, no figures on any item. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the items. No text. Square image, high resolution.
+
+8. **Pendopo, malam (tegak 9:16)**
+
+   > Layered paper-cut landscape in warm sogan brown, dark brown, ivory and antique gold, fine paper texture, soft depth between the layers. A Javanese village at night: one open joglo pavilion with warm lamp light in the middle distance, coconut palms and banana trees on both sides, a path leading from the bottom center, deep brown sky with small stars. The horizon is a little below the middle. The upper center is dark and calm, with empty space for text. The picture fills the whole image. No people, no animals, no temples, no clouds, no text. Portrait 9:16, high resolution.
+
+9. **Gunung, tengah malam (tegak 9:16)**
+
+   > Same layered paper-cut style, colors and horizon height as the previous picture. One large quiet volcano under a big pale full moon, misty forest hills in several layers, a calm river from the bottom center into the distance, bamboo on both sides. Deep brown and muted gold. The upper center is calm, with empty space for text. The picture fills the whole image. No people, no animals, no buildings, no clouds, no text. Portrait 9:16, high resolution.
+
+10. **Sawah, fajar (tegak 9:16)**
+
+   > Same layered paper-cut style and horizon height as the previous picture. Terraced rice fields at sunrise with two distant mountains, a low warm sun, a path from the bottom center, coconut palms on both sides. Light ivory, soft peach and warm brown. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no animals, no buildings, no clouds, no text. Portrait 9:16, high resolution.
+
+11. **Bingkai panggung (tegak 9:16)**
+
+   > One grand carved wooden stage frame for a Javanese shadow play, exact front view, perfectly symmetrical. Two slim carved pillars at the far left and far right, and a wide carved arch of curling Javanese leaves across the top. Dark sogan wood with antique gold details, and gathered deep maroon cloth with gold fringe draped under the arch. Everything inside the frame is completely empty and shows only the background color. The whole frame is visible, not cropped. No puppets, no people, no faces, no animals. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the frame. No text. Portrait 9:16, high resolution.
+
+12. **Awan satuan (persegi)**
+
+   > Five separate paper-cut clouds in Javanese mega mendung batik style, each with a clearly different shape: one large wide cloud, one tall billowing cloud, one small round cloud, one long thin cloud with a trailing tail, and one group of two overlapping clouds. Each cloud is made of four or five stacked paper layers, ivory on the outside turning to warm gold and sogan brown in the center, with smooth clean curves, elegant spiral curls and a thin gold line on every edge. Crisp and elegant, not fluffy, not realistic. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the clouds. No text. Square image, high resolution.
+
+13. **Lautan awan (mendatar 16:9)**
+
+   > Three separate long horizontal banks of clouds, same paper-cut mega mendung style as the previous picture, placed one above another with wide empty space between them. The top bank is light ivory, the middle bank is warm gold, the bottom bank is dark sogan brown. Each bank spans almost the full width, with a rich wavy top edge full of spiral curls and a flat straight bottom edge. Each has a different outline. A thin gold line on every paper edge. Each one complete, not cropped, not touching another. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the clouds. No text. Landscape 16:9, high resolution.
+
+14. **Rangkaian bunga dan daun (persegi)**
+
+   > Four separate dense plant arrangements in the same layered paper-cut style, thin gold edges: one large lush group for a bottom left corner with banana leaves, ferns, lotus flowers and buds; one large lush group for a bottom right corner with a different arrangement of palm leaves, roses, champaca and jasmine; one low wide group of lotus flowers and leaves; one single open lotus flower. In each group the leaves and flowers overlap closely with no gaps. Ivory, antique gold, sogan brown, muted maroon petals and a little muted olive green. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the plants. No text. Square image, high resolution.
+
+15. **Satwa dan kereta kencana (persegi)**
+
+   > Five separate figures in finely carved wayang kulit leather, exact side view, same style and colors as the first wayang picture: one golden deer standing and facing right; one majestic mythical bird with wide open wings and a long tail, flying to the right; one peacock with a long folded tail facing left; one small songbird in flight; one golden royal carriage with a carved roof, pulled by one white horse, facing right, no people in it. Fine cut-out holes, thin golden outlines. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the figures. No text. Square image, high resolution.
+
+## Kampung Hajatan
+
+Tujuh belas gambar dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/kampung/potong.py` menjadi enam tokoh (empat arah), petugas dan penjual, bangunan, perabot, tanaman, satwa, dan motif tanah (`public/assets/kampung/`, sekitar 1,6 MB, ditambah gambar katalog). Alat itu juga menyamakan ukuran pixelnya dan membuat topeng baju, supaya satu tokoh bisa berganti enam warna. Gambar aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+- **Jersey 10** dan **Jersey 15** untuk semua teks (`jersey-OFL.txt`).
+- Musik bawaan (saron dan rebana) dan bunyi kecilnya dibuat dari kode (`src/kampung-suara.js`).
+
+Tokoh nomor 3 sampai 6 dibuat dengan melampirkan gambar nomor 1 dan menambahkan kalimat ini di awal promptnya:
+
+> Use the attached picture as the exact reference for style, body shape, head size and pixel size. Same chibi proportions as the attached man: an oversized round head that takes almost half of the total height, big eyes, a short small body, short arms and short legs, about two and a half heads tall. Not tall, not slim, not realistic.
+
+1. **Pria berbatik (persegi)**
+
+   > Highly detailed 16-bit style pixel art for a mobile adventure game, crisp square pixels, no blur, rich shading, warm late-afternoon light from the upper left, thin dark plum-brown outlines, camera looking slightly down from the front. Sprite sheet of ONE character: a friendly young Javanese man, black peci cap, long-sleeved brown sogan batik shirt with a clear parang pattern, dark trousers, brown sandals. Cute proportions, head about one third of the height. Exactly nine full-body figures in a 3 by 3 grid, same character, same size and same clothes in every cell. Row 1: seen from the front. Row 2: seen from the side, facing right. Row 3: seen from behind. In every row: column 1 standing still, column 2 walking with the left foot forward, column 3 walking with the right foot forward. Arms slightly away from the body. Feet in each row on the same line. Wide empty space between figures, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+2. **Wanita berkebaya (persegi)**
+
+   > Use the attached picture as the exact reference for style, body shape, head size and pixel size. Same chibi proportions as the attached man: an oversized round head that takes almost half of the total height, big eyes, a short small body, short arms and short legs, about two and a half heads tall. Not tall, not slim, not realistic. Highly detailed 16-bit style pixel art, crisp square pixels, no blur, thin dark plum-brown outlines, warm light from the upper left. Sprite sheet of ONE character: a friendly young Javanese Muslim woman, peach hijab covering her hair and neck, loose modest long-sleeved rose kebaya with small flower pattern and a gold brooch, long brown batik jarik skirt, simple sandals. Exactly nine full-body figures in a 3 by 3 grid, same character, same size and same clothes in every cell. Row 1: seen from the front. Row 2: seen from the side, facing right. Row 3: seen exactly from behind, not turned to the side. In every row: column 1 standing still, column 2 walking with the left foot forward, column 3 walking with the right foot forward. Feet in each row on the same line. Wide empty space between figures, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+3. **Bapak berbeskap (persegi)**
+
+   > Same pixel art style, pixel size, proportions, light and 3 by 3 sprite sheet layout as the first picture, but a different character: a kind middle-aged Javanese man with a thin moustache, brown batik blangkon headdress, black beskap jacket with gold buttons, red and gold waist sash, long brown batik jarik with kawung pattern, black slippers. Exactly nine full-body figures. Row 1 front, row 2 side facing right, row 3 behind. Column 1 standing, column 2 left foot forward, column 3 right foot forward. Same size in every cell, wide empty space between figures, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+4. **Ibu bergamis (persegi)**
+
+   > Same pixel art style, pixel size, proportions, light and 3 by 3 sprite sheet layout as the first picture, but a different character: a cheerful Indonesian Muslim woman in a loose olive green gamis dress down to the ankles, wide cream hijab covering the chest, small brown handbag, simple shoes. Exactly nine full-body figures. Row 1 front, row 2 side facing right, row 3 behind. Column 1 standing, column 2 left foot forward, column 3 right foot forward. Same size in every cell, wide empty space between figures, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+5. **Mempelai dan panitia (mendatar 16:9)**
+
+   > Same pixel art style, pixel size, proportions and light as the first picture. Six different full-body characters standing in one row, all seen from the front, feet on the same line: a Javanese groom in ivory beskap with gold trim, blangkon, jasmine necklace and batik jarik; a Javanese Muslim bride in ivory kebaya and ivory hijab, golden crown with trembling gold flowers, long jasmine garland over one shoulder, batik jarik; a female wedding receptionist in green kebaya and gold hijab holding a small tray of gifts; a male wedding receptionist in maroon beskap and blangkon, hands folded politely; an elderly Muslim marriage official with white beard, glasses, black peci, white koko shirt and sarong, holding a book; a smiling village woman in purple hijab and cooking apron holding a steaming pot. Wide empty space between them, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the characters. No text. Landscape 16:9, high resolution.
+
+6. **Grup rebana, penjual, dan anak-anak (mendatar 16:9)**
+
+   > Same pixel art style, pixel size, proportions and light as the first picture. Eight separate full-body characters, seen from the front, in two rows. Top row: three Muslim men in white koko shirts, green sarongs and white caps sitting cross-legged, each playing a round rebana frame drum; one male singer in the same clothes standing with a microphone. Bottom row: a meatball soup seller with a small towel on his shoulder; a female iced dawet seller in an orange hijab; a playful little boy in a white cap; a playful little girl in a pink hijab. Wide empty space between them, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the characters. No text. Landscape 16:9, high resolution.
+
+7. **Pelaminan joglo (persegi)**
+
+   > Same pixel art style, pixel size and light as the first picture, same camera looking slightly down from the front. One grand open Javanese joglo pavilion used as a wedding stage: tall layered terracotta joglo roof, carved teak pillars with gold details, a richly carved gebyok wall inside, two red and gold royal chairs, hanging jasmine garlands, large flower arrangements, a kembar mayang on each side, a low stone platform with three steps in front and a red carpet on the steps. Highly detailed. Empty, no people. Complete, not cropped, straight front view, symmetrical. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the building. No text. Square image, high resolution.
+
+8. **Masjid kampung (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. One small traditional Javanese village mosque: three-tiered pyramid roof with terracotta tiles and a golden ornament on top, cream walls, green carved wooden doors and windows, an open front porch with wooden pillars, a large bedug drum on the porch, woven mats, stone steps, flower pots. Highly detailed. Empty, no people. Complete, not cropped, straight front view. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the building. No text, no writing. Square image, high resolution.
+
+9. **Gapura janur dan umbul-umbul (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. Four separate objects: one wide Javanese wedding gate of carved wood and bamboo that people can walk through, decorated with woven yellow-green young coconut leaves, banana plants with fruit, sugar cane and flowers, with one blank wooden name board on top; one tall curved penjor bamboo pole with hanging janur; one tall narrow festive banner flag in maroon and gold; one blank wooden notice board on two legs with a small roof and flowers. Highly detailed. No people. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No text. Square image, high resolution.
+
+10. **Meja tamu, stan galeri, meja kado (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. Four separate objects: one long wedding reception table with batik cloth, a large open guest book, a pen, flowers and a small bowl of souvenirs; one wide wooden photo gallery stand with a small tiled roof, string lights, flowers and six empty picture frames with plain cream inside; one table with a pile of wrapped gifts and a carved wooden envelope box; one garden path sign with three small wooden story boards decorated with flowers, plain cream inside. Highly detailed. No people, no photos. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No text. Square image, high resolution.
+
+11. **Panggung rebana, gubukan, pohon ucapan (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. Four separate objects: one low wooden music stage with a green and gold cloth backdrop, carpet and two loudspeakers, empty; one wooden meatball soup stall with a striped red and cream awning, a steaming pot and bowls; one wooden iced dawet stall with a striped green and cream awning, clay jars and glasses; one large old shady tree with many small blank cream paper notes hanging on strings from its branches and a round stone bench around the trunk. Highly detailed. No people. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No text. Square image, high resolution.
+
+12. **Rumah dan tanaman (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. Eight separate objects: one Javanese limasan village house with terracotta roof and wooden walls; one smaller village house with woven bamboo walls and a kitchen chimney; one tall coconut palm; one banana plant group; one bamboo clump; one round mango tree; one flowering bush in red and white; one straight section of low bamboo fence. Highly detailed. No people. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No text. Square image, high resolution.
+
+13. **Perabot, kendaraan, hewan (persegi)**
+
+   > Same pixel art style, pixel size, light and camera as the previous picture. Ten separate objects: one round guest table with cream cloth, flowers and drinks; one wedding chair with a gold ribbon seen from the front; the same chair seen from behind; one colorful Indonesian becak pedicab; one parked motorbike; one old stone well; one tall garden lamp post; one brown hen; one small orange cat sitting; one white duck. Highly detailed. No people. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No text. Square image, high resolution.
+
+14. **Motif tanah (persegi)**
+
+   > Same pixel art style, pixel size and colors as the previous pictures. Six ground textures seen straight from above, arranged as six equal squares in 3 columns and 2 rows, separated by white lines: short green grass with tiny flowers; warm packed earth with a few small stones; old stone paving with grass in the gaps; red brick village path; flooded rice field with neat rows of young rice plants; red wedding carpet with gold border pattern. Each texture fills its whole square evenly from edge to edge, no objects, no shadows, no perspective, even light, suitable for seamless tiling. No text. Square image, high resolution.
+
+15. **Pria tanpa peci (persegi)**
+
+   > Use the attached picture as the exact reference for style, body shape, head size and pixel size. Same chibi proportions as the attached man: an oversized round head that takes almost half of the total height, big eyes, a short small body, short arms and short legs. Highly detailed 16-bit style pixel art, crisp square pixels, no blur, thin dark plum-brown outlines, warm light from the upper left. Sprite sheet of ONE character: a friendly young Indonesian man with short neat black hair, no hat, thin round glasses, long-sleeved maroon batik shirt with a cream pattern, khaki trousers, brown loafers. Exactly nine full-body figures in a 3 by 3 grid, same character, same size and same clothes in every cell. Row 1: seen from the front. Row 2: seen from the side, facing right. Row 3: seen exactly from behind, not turned to the side. In every row: column 1 standing still, column 2 walking with the left foot forward, column 3 walking with the right foot forward. Feet in each row on the same line. Wide empty space between figures, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+16. **Wanita tanpa hijab (persegi)**
+
+   > Use the attached picture as the exact reference for style, body shape, head size and pixel size. Same chibi proportions as the attached woman: an oversized round head that takes almost half of the total height, big eyes, a short small body, short arms and short legs. Highly detailed 16-bit style pixel art, crisp square pixels, no blur, thin dark plum-brown outlines, warm light from the upper left. Sprite sheet of ONE character: a friendly young Indonesian woman with black hair in a neat low bun with a small white jasmine flower, loose modest long-sleeved pistachio green kebaya with a gold brooch, long brown batik jarik skirt, simple sandals. Exactly nine full-body figures in a 3 by 3 grid, same character, same size and same clothes in every cell. Row 1: seen from the front. Row 2: seen from the side, facing right. Row 3: seen exactly from behind, not turned to the side. In every row: column 1 standing still, column 2 walking with the left foot forward, column 3 walking with the right foot forward. Feet in each row on the same line. Wide empty space between figures, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows, no grid lines. No blue in the character. No text. Square image, high resolution.
+
+17. **Tenda hajatan dan perlengkapan (persegi)**
+
+   > Use the attached picture as the exact reference for style, viewing angle, outline and pixel size. Highly detailed 16-bit style pixel art, crisp square pixels, no blur, dark outlines, warm light from the upper left, seen from the front and slightly from above. Four separate objects in a 2 by 2 grid. Top left: a wide Indonesian village wedding tent (terop), open at the front, four tall slim poles, cream and gold fabric roof with draped cloth and hanging warm light bulbs, completely empty inside, no back wall, the opening taller than the roof. Top right: a large Indonesian congratulation flower board (papan bunga) on wooden legs, thick border of red, white and yellow flowers, empty plain cream center. Bottom left: a long buffet table with batik cloth, metal chafing dishes, stacked plates, rice, fruit and a small tumpeng. Bottom right: a low table with Javanese wedding gifts (seserahan) in decorated clear boxes with ribbons and flowers. Wide empty space between objects, nothing touching, nothing cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the objects. No people. No text. Square image, high resolution.

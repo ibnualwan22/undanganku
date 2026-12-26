@@ -38,6 +38,10 @@ export async function createPostgresStore({env}) {
         await client.query(await readFile(new URL('./migrations/' + file, import.meta.url), 'utf8'));
         await client.query('INSERT INTO undangan.schema_migrations(version) VALUES ($1)', [index + 1]);
       }
+      // An extra column that older deployments ignore. It carries no version number on purpose: a preview
+      // deployment sharing the live database must not make the live application refuse to start.
+      const {rowCount} = await client.query("SELECT 1 FROM information_schema.columns WHERE table_schema='undangan' AND table_name='responses' AND column_name='figure'");
+      if (!rowCount) await client.query('ALTER TABLE undangan.responses ADD COLUMN figure jsonb');
     }, {write:true});
   } catch (error) { await pool.end(); throw error; }
 
@@ -78,7 +82,7 @@ async function readState(client) {
   const grouped = new Map();
   for (const row of responses) {
     if (!grouped.has(row.invitation_id)) grouped.set(row.invitation_id, []);
-    grouped.get(row.invitation_id).push({id:row.id, name:row.name, attendance:row.attendance, guests:row.guests, message:row.message, visible:row.visible, createdAt:iso(row.created_at)});
+    grouped.get(row.invitation_id).push({id:row.id, name:row.name, attendance:row.attendance, guests:row.guests, message:row.message, visible:row.visible, createdAt:iso(row.created_at), ...(row.figure == null ? {} : {figure:row.figure})});
   }
   return {
     version:1,
@@ -108,7 +112,7 @@ async function persist(client, before, after) {
   const adminRows = state => state.admin ? [{id:1, username:state.admin.username, password_hash:state.admin.password}] : [];
   const invitationRows = state => state.invitations.map((item, position) => ({id:item.id, slug:item.slug, revision:item.revision, created_at:item.createdAt, updated_at:item.updatedAt, published_at:item.publishedAt, draft:item.draft, published:item.published, access:item.access ?? null, position}));
   const assetRows = state => state.assets.map((item, position) => ({id:item.id, kind:item.kind, name:item.name, size:item.size, mime:item.mime, created_at:item.createdAt, provider:item.provider, url:item.url, public_id:item.publicId ?? null, invitation_id:item.invitationId ?? null, position}));
-  const responseRows = state => state.invitations.flatMap(item => item.responses.map((response, position) => ({invitation_id:item.id, id:response.id, name:response.name, attendance:response.attendance, guests:response.guests, message:response.message, visible:response.visible, created_at:response.createdAt, position})));
+  const responseRows = state => state.invitations.flatMap(item => item.responses.map((response, position) => ({invitation_id:item.id, id:response.id, name:response.name, attendance:response.attendance, guests:response.guests, message:response.message, visible:response.visible, created_at:response.createdAt, figure:response.figure ?? null, position})));
   await syncRows(client, 'admins', ['id'], adminRows(before), adminRows(after));
   await syncRows(client, 'invitations', ['id'], invitationRows(before), invitationRows(after));
   await syncRows(client, 'assets', ['id'], assetRows(before), assetRows(after));

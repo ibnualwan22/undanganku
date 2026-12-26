@@ -34,7 +34,8 @@ test('PostgreSQL migration, transactions, concurrent writes, persistent sessions
       record.draft.music.src=asset.url;
       record.draft.accounts=[{bank:'Bank Contoh',holder:'Contoh',number:'001234567890',qr:''}];
       record.published=structuredClone(record.draft);record.publishedAt=new Date().toISOString();
-      record.responses.push({id:responseId,name:'Tamu & Keluarga',attendance:'yes',guests:2,message:'Selamat!',visible:true,createdAt:new Date().toISOString()});
+      record.responses.push({id:responseId,name:'Tamu & Keluarga',attendance:'yes',guests:2,message:'Selamat!',visible:true,createdAt:new Date().toISOString(),figure:{kind:'peci',color:1}});
+      record.responses.push({id:randomUUID(),name:'Tanpa tokoh',attendance:'no',guests:0,message:'',visible:false,createdAt:new Date().toISOString()});
       record.draft.couple[0].name='Draft baru';
     });
     const original=await readFile(join(directory,'store.json'),'utf8');

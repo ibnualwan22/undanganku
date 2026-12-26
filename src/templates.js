@@ -64,6 +64,24 @@ export const templates = [
     preview: '/demo/taman-riyadh',
   },
   {
+    id: 'sungai-nil', name: 'Sungai Nil', layout: 'immersive', status: 'ready', category: 'Mesir',
+    description: 'Tamu naik perahu: teratai di pagi hari, piramida saat senja, lalu tepi Kairo lama yang berlampion. Nama kalian tertulis dalam hieroglif, dan setiap doa menyalakan satu fanus.',
+    palette: ['#efd9a4', '#17404a', '#a3431a'], decoration: '', poster: '/assets/nil/sampul.webp',
+    preview: '/demo/sungai-nil',
+  },
+  {
+    id: 'kelir', name: 'Kelir', layout: 'immersive', status: 'ready', category: 'Wayang',
+    description: 'Gunungan berputar dan kelir terbuka: Rama dan Shinta berlakon di atas awan, dari malam di pendopo sampai fajar di sawah. Setiap doa menumbuhkan satu daun emas di gunungan.',
+    palette: ['#f3e3bf', '#574334', '#c98f4a'], decoration: '', poster: '/assets/kelir/sampul.webp',
+    preview: '/demo/kelir',
+  },
+  {
+    id: 'kampung', name: 'Kampung Hajatan', layout: 'peta', status: 'ready', category: 'Interaktif',
+    description: 'Undangan yang bisa dijelajahi seperti gim pixel. Tamu memilih tokoh, berjalan di kampung Jawa, menemui mempelai di pelaminan, dan mengisi buku tamu. Yang akan hadir ikut muncul di peta bersama nama dan ucapannya.',
+    palette: ['#5f7d2e', '#8a2c3c', '#f8ebcd'], decoration: '', poster: '/assets/kampung/sampul.webp',
+    preview: '/demo/kampung',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

@@ -33,6 +33,16 @@ const WORLDS = {
     open: 'Buka gerbang', cover: titled,
     welcome: 'Ahlan wa sahlan di taman kami', count: 'Menuju hari bahagia', story: 'Kisah yang dirajut bersama', gallery: 'Dari album kami', rsvp: ['Hadir di hari bahagia?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu melati', 'Setiap ucapan menambah satu bunga pada untaian ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
   },
+  'sungai-nil': {
+    garden: () => import('./nil.js'), style: '/src/nil.css', poster: '/assets/nil/pagi.webp', rolled: true, night: key => /^(galeri|hadir|ucapan|hadiah|penutup)/.test(key),
+    open: 'Naik perahu', cover: titled,
+    welcome: 'Selamat datang di tepi Nil', count: 'Menuju hari itu', story: 'Dari hulu ke muara', gallery: 'Dari album kami', rsvp: ['Naik perahu bersama kami?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu fanus', 'Setiap ucapan menyalakan satu lampion di tepi sungai ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
+  },
+  kelir: {
+    garden: () => import('./kelir.js'), style: '/src/kelir.css', poster: '/assets/kelir/kelir.webp', night: key => !/^(sampul|galeri|hadir|ucapan|hadiah|penutup)/.test(key),
+    open: 'Buka kelir', cover: titled,
+    welcome: 'Sugeng rawuh', count: 'Menuju hari itu', story: 'Lakon kami', gallery: 'Dari album kami', rsvp: ['Duduk di barisan depan?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu daun emas', 'Setiap ucapan menumbuhkan satu daun emas di gunungan ini.'], gifts: 'Tanda kasih', closing: 'Matur nuwun',
+  },
 };
 const WALL = 6; // photos that fit on the gallery wall
 
@@ -80,12 +90,12 @@ export function start({ data, template, reduced }) {
   const page = document.querySelector('.im'), host = page.querySelector('.im-stage'), content = document.querySelector('#invitation-content'), next = document.querySelector('#im-next'), slides = [...page.querySelectorAll('.im-slide')].map(el => ({ key: el.dataset.stop, el, way: el.closest('.gd-way') })), links = [...document.querySelectorAll('.mobile-nav a')];
   let stage = null, opened = false, wishes = 0, current = 0;
   document.body.dataset.immersive = coupleArabic(data.couple) ? 'arabic' : 'latin';
-  const { garden: load } = WORLDS[template.id]; document.body.toggleAttribute('data-garden', !!load);
+  const { garden: load, rolled } = WORLDS[template.id]; document.body.toggleAttribute('data-garden', !!load);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--back').trim());
 
   const mark = i => { current = i; next.hidden = !opened || i >= slides.length - 1; const key = slides[i].key.replace(/-\d+$/, ''), id = { mempelai: 'mempelai', acara: 'acara', hitung: 'acara', galeri: 'galeri', hadir: 'rsvp', ucapan: 'rsvp' }[key]; links.forEach(a => { const on = a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }); document.body.toggleAttribute('data-night', slides[i].el.hasAttribute('data-night')); };
-  // Text steps aside while the camera walks and returns on arrival.
-  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.opacity = o; el.toggleAttribute('data-off', shown < .1); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
+  // Text steps aside while the camera walks and returns on arrival. A cover that is `rolled` clears itself by rolling up.
+  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, rolled ? Math.max(0, opening - .6) * 5 + Math.max(0, far - .3) * 5 : opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.opacity = o; el.toggleAttribute('data-off', shown < .1); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
 
   const garden = load && Promise.all([import('./garden.js'), load()]).then(([{ createGarden }, { theme }]) => { theme.framePapers(page, data); return common => createGarden({ ...common, theme }); });
   const ready = (async () => {

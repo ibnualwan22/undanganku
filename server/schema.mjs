@@ -1,9 +1,10 @@
-import { normalizePortrait, portraitDemoAssets } from '../src/portraits.js';
+import { isFramed, normalizePortrait, portraitDemoAssets } from '../src/portraits.js';
+import { URUT as FIGURES } from '../src/kampung-tokoh.js';
 import { ARABIC_NAME } from '../src/arabic.js';
 import { invitation } from '../src/invitation.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate } from '../src/templates.js';
 
-export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true };
+export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true };
 export class AppError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const text = (value, max = 2000) => String(value ?? '').trim().slice(0, max);
 const required = (value, label, max) => { const result = text(value, max); if (!result) throw new AppError(`${label} wajib diisi.`); return result; };
@@ -48,7 +49,7 @@ export function validateInvitation(input, id, assets = []) {
     return result;
   };
   const timeZone = ['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].includes(input.timeZone) ? input.timeZone : 'Asia/Jakarta';
-  const couple = array(input.couple, 2).map((person,index) => ({ name: required(person?.name, 'Nama panggilan mempelai', 40), fullName: required(person?.fullName, 'Nama lengkap mempelai', 150), nameArabic: arabicName(person?.nameArabic), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index,template.layout==='immersive'), src: media(person?.portrait?.src) } }));
+  const couple = array(input.couple, 2).map((person,index) => ({ name: required(person?.name, 'Nama panggilan mempelai', 40), fullName: required(person?.fullName, 'Nama lengkap mempelai', 150), nameArabic: arabicName(person?.nameArabic), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index,isFramed(template.layout)), src: media(person?.portrait?.src) } }));
   if (couple.length !== 2) throw new AppError('Lengkapi kedua mempelai.');
   const events = array(input.events, 8).map(event => {
     const start = date(event?.start, 'Waktu mulai acara'), end = date(event?.end, 'Waktu selesai acara');
@@ -84,5 +85,16 @@ export function validateResponse(input, sections) {
   if (!Number.isInteger(guests) || guests < 0 || guests > 5 || (attendance === 'yes' && guests < 1)) throw new AppError('Jumlah tamu tidak valid.');
   const message = sections.wishes ? text(input?.message,1000) : '';
   if (!sections.rsvp && !message) throw new AppError('Tuliskan ucapan terlebih dahulu.');
-  return { name, attendance, guests, message };
+  // Only a guest who is coming and asked for it is drawn on the village map.
+  const wanted = attendance === 'yes' && input?.figure;
+  if (wanted && (!FIGURES.includes(wanted.kind) || !Number.isInteger(wanted.color) || wanted.color < 0 || wanted.color > 5)) throw new AppError('Tokoh tidak valid. Pilih ulang tokohmu.');
+  return { name, attendance, guests, message, ...(wanted ? { figure: { kind: wanted.kind, color: wanted.color } } : {}) };
+}
+
+/** Guests other visitors may see on the map: attending, willing, and approved by the host. One place per name, newest first. */
+export function mapGuests(record) {
+  const byName = new Map();
+  for (const item of record.responses) if (item.visible && item.figure && item.attendance === 'yes') { const key = item.name.toLocaleLowerCase('id'); byName.delete(key); byName.set(key, item); }
+  const shown = [...byName.values()].reverse();
+  return { total: shown.reduce((sum, item) => sum + item.guests, 0), guests: shown.slice(0, 60).map(item => ({ name: item.name, message: record.published.sections.wishes ? item.message : '', guests: item.guests, figure: item.figure })) };
 }

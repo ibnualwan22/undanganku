@@ -1,0 +1,168 @@
+/* Sungai Nil: papyrus on wooden rods, a sail, cartouches and lattice windows, in front of a painted river. */
+@font-face{font-family:'Nil Pahat';src:url('/assets/fonts/nil-pahat.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Quattrocento;src:url('/assets/fonts/quattrocento-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Quattrocento;src:url('/assets/fonts/quattrocento-bold.woff2') format('woff2');font-weight:600 700;font-display:swap}
+body[data-template=sungai-nil]{--back:#efe9d2;--panel:#f6e8c4;--text:#2c2114;--strong:#17404a;--on-strong:#fff3dc;--line:#2c211440;--terra:#a3431a;--faience:#24807d;--gold:#b98a2e;--head:'Nil Pahat',Georgia,serif;--copy:Quattrocento,Georgia,serif;--head-weight:400}
+body[data-template=sungai-nil][data-night]{--back:#0f1a30;--panel:#1d2946;--text:#f5e6c4;--strong:#f0b866;--on-strong:#1d2946;--line:#f5e6c433}
+/* Papyrus keeps its own colours while the page around it turns from day to night. */
+[data-template=sungai-nil] .im-slide{--panel:#f6e8c4;--text:#2c2114;--strong:#17404a;--on-strong:#fff3dc;--line:#2c211440}
+
+[data-template=sungai-nil] .im{line-height:1.5}
+[data-template=sungai-nil] .im h2{font-size:clamp(28px,8vw,34px);line-height:1.14;color:var(--strong)}
+[data-template=sungai-nil] .im h3{font-size:21px;line-height:1.24;color:var(--strong)}
+/* Room inside a paper: `--a` above, `--b` beside, `--c` below. */
+[data-template=sungai-nil] .im-slide{--a:68px;--b:30px;--c:62px;--tunda:0s}
+[data-template=sungai-nil] .im .gd-paper{padding:var(--a) var(--b) var(--c);isolation:isolate}
+[data-template=sungai-nil] .im-date{font-weight:700}
+[data-template=sungai-nil] .im blockquote{font:400 19px/1.5 var(--head);opacity:1;text-wrap:pretty;color:var(--strong)}
+[data-template=sungai-nil] .im cite{display:block;font-style:normal;font-weight:700;color:var(--terra)}
+
+/* Papyrus unrolls from its rod: the sheet is uncovered from above while the roll runs down and thins. */
+.im .gd-paper>.nl-bayang,.im .gd-paper>.nl-hias,.im .gd-paper>.nl-rangka,.im .gd-photo>.nl-frame{position:absolute!important;inset:0;width:100%;height:100%;margin:0!important;overflow:visible;pointer-events:none}
+.gd-paper>.nl-bayang{z-index:-2;inset:8px 2px 0!important;width:calc(100% - 4px)!important;height:calc(100% - 8px)!important;box-shadow:0 12px 30px 2px #3a240d57;transition:opacity .9s calc(var(--tunda) + .5s)}
+[data-night] .gd-paper>.nl-bayang{box-shadow:0 0 70px 12px #ffae4a4a,0 16px 34px 4px #060c1cb0}
+[data-kertas=papirus]::before,.nl-kain::before{content:'';position:absolute!important;z-index:-1;inset:-4px -11px -8px;margin:0!important;border:solid transparent;border-width:26px 20px;border-image:url('/assets/nil/papirus.webp') 62 46 fill / 26px 20px stretch;pointer-events:none}
+.gd-paper>.nl-hias{z-index:-1}
+[data-kertas=papirus]::before,[data-kertas=papirus]>.nl-hias{clip-path:inset(-10px -20px -20px);transition:clip-path 1.4s calc(var(--tunda) + .1s) cubic-bezier(.45,.05,.2,1)}
+[data-kertas=papirus]::after{content:'';position:absolute!important;z-index:1;left:-14px;right:-14px;top:calc(100% - 9px);height:15px;margin:0!important;background:url('/assets/nil/gulung.webp') 0 0/100% 100%;filter:drop-shadow(0 4px 4px #3a240d59);transition:translate 1.4s calc(var(--tunda) + .1s) cubic-bezier(.45,.05,.2,1),scale 1.4s calc(var(--tunda) + .1s) ease-in,opacity .15s var(--tunda)}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=papirus]::before,.im[data-ready] .im-slide:not([data-here]) [data-kertas=papirus]>.nl-hias{clip-path:inset(-10px -20px 100%);transition:none}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=papirus]::after{translate:0 calc(8px - var(--len,400px));scale:1 1.9;transition:none}
+.im[data-ready] .im-slide:not([data-here]) .gd-paper>.nl-bayang{opacity:0;transition:none}
+.im[data-ready] .im-slide .gd-paper>:not(svg),.im[data-ready] .im-slide .gd-paper>.nl-kartus{transition:opacity .8s,translate .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--tunda) + .72s + var(--i,0)*.14s)}
+.im[data-ready] .im-slide:not([data-here]) .gd-paper>.nl-kartus{opacity:0;translate:0 16px;transition:none}
+.nl-tali{stroke:#5d4226;stroke-width:2.2;fill:none}.nl-lilit{stroke:#cdb084;stroke-width:2.6;fill:none;stroke-linecap:round}
+.im[data-still] .nl-tali{display:none} /* on a plain page the slide above is in its way */
+.gd-paper>.nl-rangka{z-index:2}
+/* The hoopoe brings this one: the paper waits until the letter has been dropped, then grows out of it. */
+[data-template=sungai-nil] .im:not([data-still]) [data-stop=salam]{--tunda:1.12s}
+.im[data-ready] .im-slide[data-stop=salam]:not([data-here]) [data-kertas=papirus]::after{opacity:0;scale:.24 1.9}
+[data-stop=salam] [data-kertas=papirus]::after{transition:translate 1.3s calc(var(--tunda) + .3s) cubic-bezier(.45,.05,.2,1),scale .4s var(--tunda) cubic-bezier(.3,.6,.3,1),opacity .1s var(--tunda)}
+[data-stop=salam] [data-kertas=papirus]::before,[data-stop=salam] [data-kertas=papirus]>.nl-hias{transition:clip-path 1.3s calc(var(--tunda) + .3s) cubic-bezier(.45,.05,.2,1)}
+.nl-pita path{fill:none}.nl-pita .nl-garis{stroke:var(--terra);stroke-width:2}.nl-pita .nl-tangkai{stroke:var(--strong);stroke-width:1.3}.nl-pita .nl-teratai{fill:var(--faience)}.nl-pita .nl-kuncup{fill:var(--terra)}.nl-pita .nl-titik{stroke:var(--gold);stroke-width:3.4;stroke-linecap:round}
+
+/* A sail let down from its yard. */
+[data-kertas=layar]::before{content:'';position:absolute!important;z-index:-1;inset:0 -6px -6px;margin:0!important;background:url('/assets/nil/layar.webp') 0 0/100% 100%;transform-origin:50% 0;transition:transform 1.15s .05s cubic-bezier(.3,1.25,.5,1)}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=layar]::before{transform:scale(1.03,.07);transition:none}
+[data-template=sungai-nil] [data-kertas=layar]{--a:44px;--b:34px;--c:40px}
+.im[data-ready] .im-slide [data-kertas=layar]>:not(svg){transition-delay:calc(.6s + var(--i,0)*.12s)}
+
+/* Names in hieroglyphs: the ring closes, then one sign after another is drawn and filled with ink. */
+.nl-kartus{display:block;overflow:visible;margin:0 auto}
+.nl-kartus .nl-isi{fill:#fbf0d2;stroke:none}.nl-kartus .nl-cincin{fill:none;stroke:var(--strong);stroke-width:46}.nl-kartus .nl-dalam{stroke:var(--terra);stroke-width:20}.nl-kartus .nl-simpul{stroke-width:62;stroke-linecap:round}
+.nl-kartus .nl-tanda{fill:#17404a;stroke:#17404a;stroke-width:9}
+.nl-kartus .nl-cincin{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.1s calc(var(--tunda,0s) + .5s) cubic-bezier(.5,0,.2,1)}
+.nl-kartus .nl-tanda{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s calc(var(--tunda,0s) + .9s + var(--n)*.16s) ease-out,fill-opacity .5s calc(var(--tunda,0s) + 1.5s + var(--n)*.16s)}
+.nl-kartus .nl-isi{transition:opacity .6s calc(var(--tunda,0s) + .4s)}
+.im[data-ready] .im-slide:not([data-here]) .nl-kartus :is(.nl-cincin,.nl-tanda){stroke-dashoffset:1.001;fill-opacity:0;transition:none}
+.im[data-ready] .im-slide:not([data-here]) .nl-kartus .nl-isi{opacity:0;transition:none}
+.nl-datar{height:62px;width:auto;max-width:100%}
+
+/* Portraits in the ring of a cartouche, the name written beside it. */
+.nl-frame path{fill:none}
+.nl-frame .nl-cincin-luar{stroke:#17404a;stroke-width:11}.nl-frame .nl-cincin-emas{stroke:#d8ac4c;stroke-width:3.4}.nl-frame .nl-cincin-tipis{stroke:#fbf0d2;stroke-width:1.4;opacity:.9}.nl-frame .nl-ikat{stroke:#17404a;stroke-width:9;stroke-linecap:round}
+.nl-frame :is(path[pathLength]){stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.5,0,.2,1)}
+.im[data-ready] .im-slide:not([data-here]) .nl-frame path[pathLength]{stroke-dashoffset:1.001;transition:none}
+[data-template=sungai-nil] .gd-photo{isolation:isolate}
+[data-template=sungai-nil] .gd-photo::before{content:'';position:absolute;z-index:-1;inset:14% 6% 4%;box-shadow:0 14px 34px 8px #3a240d5c;transition:opacity .9s .35s}
+.im[data-ready] .im-slide:not([data-here]) .gd-photo::before{opacity:0;transition:none}
+[data-template=sungai-nil] .gd-photo[data-kertas=kartus]{width:min(52vw,206px,29svh);aspect-ratio:.64}
+[data-template=sungai-nil] .gd-photo[data-kertas=kartus]::before{border-radius:999px}
+[data-template=sungai-nil] .gd-photo>.nl-kartus{position:absolute;top:50%;translate:0 -50%;height:82%;width:auto;max-width:64px}
+[data-template=sungai-nil] .gd-photo[data-sisi=kanan]{margin-right:min(19vw,74px)}[data-template=sungai-nil] .gd-photo[data-sisi=kiri]{margin-left:min(19vw,74px)}
+.gd-photo[data-sisi=kanan]>.nl-kartus{left:calc(100% + 16px)}.gd-photo[data-sisi=kiri]>.nl-kartus{right:calc(100% + 16px)}
+[data-template=sungai-nil] .im .gd-photo+.gd-paper{--a:26px;--b:24px;--c:26px;margin-top:30px;width:min(calc(100vw - 76px),336px)}
+[data-template=sungai-nil] .im .gd-photo+.gd-paper>p{margin-top:8px}
+
+/* Gallery: lattice shutters fold back from the photo. */
+.nl-frame .nl-kayu-tebal{stroke:#4b2d18;stroke-width:12}.nl-frame .nl-kayu-terang{stroke:#a87342;stroke-width:1.8}.nl-frame .nl-kayu-tipis{stroke:#e8c98f;stroke-width:1.2;opacity:.8}
+.nl-ambang{fill:#5d391f}.nl-dalam-kisi{fill:#ffb95a;opacity:.55}.nl-frame .nl-jeruji{stroke:#5d391f;stroke-width:2.2}.nl-frame .nl-manik{fill:#4b2d18}.nl-bingkai{fill:none;stroke:#4b2d18;stroke-width:6}
+.nl-daun{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.25s .45s cubic-bezier(.6,0,.2,1)}.nl-daun-1{transform-origin:100% 50%}
+.im[data-ready] .im-slide:not([data-here]) .nl-daun{transform:none;transition:none}
+[data-template=sungai-nil] button.gd-photo{width:min(72vw,300px,43svh);aspect-ratio:.72}
+[data-template=sungai-nil] [data-kertas=jendela]::before{inset:30% 2% 2%;box-shadow:0 0 60px 14px #ffb05c57}
+[data-template=sungai-nil] .im [data-stop^=galeri] .gd-paper h2{font-size:25px}
+
+[data-template=sungai-nil] .im-button{border-radius:4px;font-weight:700;font-size:17px;background:var(--terra);color:var(--on-strong);box-shadow:inset 0 0 0 3px var(--terra),inset 0 0 0 4px #ffe3b18c}
+[data-template=sungai-nil] .im-garden #open-invitation{box-shadow:inset 0 0 0 3px var(--terra),inset 0 0 0 4px #ffe3b18c;filter:drop-shadow(0 5px 10px #2a170a80)}
+[data-template=sungai-nil] .im :is(.field label,.wish h3,.empty-wishes p,.im-number,.im-link,.im-map summary){font-weight:700}
+[data-template=sungai-nil] .im .field :is(input,select,textarea){background-color:#fffaeb;border-radius:4px}
+/* The days left, on glazed tiles. */
+[data-template=sungai-nil] .im .im-count{gap:9px}
+[data-template=sungai-nil] .im .im-count>div{min-width:60px;flex:1 1 0;max-width:76px}
+[data-template=sungai-nil] .im .im-count span{padding:12px 0 9px;font-size:clamp(25px,7.6vw,33px);color:#fff6de;background:linear-gradient(160deg,#ffffff2e,#ffffff00 45%),#24807d;border-radius:6px;box-shadow:inset 0 0 0 2px #1a5f60,inset 0 0 0 4px #7fc4b659,0 3px 0 #17494c;text-align:center}
+[data-template=sungai-nil] .im .im-count small{margin-top:7px;text-align:center}
+
+/* The boat keeps its place at the foot of the screen, so papers stay a little higher. */
+[data-template=sungai-nil] .im .im-slide:not(.im-cover,[data-stop=penutup]){padding-bottom:calc(186px + env(safe-area-inset-bottom))}
+[data-template=sungai-nil] .im [data-stop=salam]{padding-top:86px}
+[data-template=sungai-nil] .im [data-stop=hadir]{padding-top:172px}
+[data-template=sungai-nil] .im [data-stop=ucapan]{padding-top:262px}
+[data-template=sungai-nil] .im [data-stop=hadiah]{padding-top:120px}
+
+/* Story: a lily opens in the gap between two chapters */
+[data-template=sungai-nil] .im-story li{border:0;margin:0;padding:0 0 24px;position:relative}
+[data-template=sungai-nil] .im-story li+li{padding-top:48px}
+[data-template=sungai-nil] .im[data-still] .im-story li+li{border-top:1px solid var(--line);padding-top:24px}
+[data-template=sungai-nil] .im-story span{color:var(--terra);font-size:20px}
+
+/* The sheets on the cover and the closing hang in a painted frame, so the plants may lie over them. */
+[data-template=sungai-nil] :is(.im-cover,[data-stop=penutup]){z-index:1}
+[data-template=sungai-nil] .im .cover-content{height:auto;display:block;padding:calc(66px + env(safe-area-inset-top)) 0 0}
+[data-template=sungai-nil] .im[data-open] #open-invitation{opacity:0;pointer-events:none;transition:opacity .4s}
+.nl-kain{position:relative;isolation:isolate;width:min(calc(100vw - 96px),318px)!important;margin:0 auto!important;text-align:center}
+.nl-kain>.nl-hias{position:absolute;inset:0;z-index:-1;width:100%;height:100%;margin:0!important;overflow:visible;pointer-events:none}
+[data-template=sungai-nil] .im .gd-title{color:var(--text);padding:30px 14px 32px}
+[data-template=sungai-nil] .im .gd-title p{font-size:17px;line-height:1.35}
+[data-template=sungai-nil] .im .gd-title h1{--besar:clamp(38px,11.6vw,50px);--ruang:min(100vw - 122px,292px);font-size:min(var(--besar),calc(var(--ruang)/var(--kata)/.77));line-height:1.02;margin:12px 0 12px;color:var(--strong)}
+[data-template=sungai-nil] .im .gd-title h1 i{font-style:normal;color:var(--terra)}
+[data-template=sungai-nil] .im .gd-title.nl-polos{padding:84px 14px 88px}
+[data-template=sungai-nil] .im .gd-title.nl-polos h1{--besar:clamp(48px,15vw,64px);line-height:1.12;margin:20px 0}
+[data-template=sungai-nil] .im .gd-title.nl-polos h1 i{display:block;font-size:.8em;line-height:1}
+[data-template=sungai-nil] .im .gd-title.nl-polos h1 br{display:none}
+.nl-nama{display:flex;justify-content:center;gap:16px;margin-top:14px}
+.nl-nama .nl-kartus{margin:0;height:min(24svh,200px);width:auto}
+[data-template=sungai-nil] .im .im-slide[data-stop=penutup]{padding:calc(70px + env(safe-area-inset-top)) 0 calc(230px + env(safe-area-inset-bottom))}
+[data-template=sungai-nil] .im [data-stop=penutup] .im-panel{min-height:0;padding:34px 18px 34px;display:block}
+[data-template=sungai-nil] .im [data-stop=penutup] .im-panel.nl-polos{padding:84px 18px 88px}
+[data-template=sungai-nil] .im [data-stop=penutup] h2{font-size:clamp(34px,10vw,42px)}
+[data-template=sungai-nil] .im [data-stop=penutup] .nl-kartus{height:min(17svh,140px)}
+.im[data-ready] .im-slide[data-stop=penutup]:not([data-here]) .im-panel.nl-kain>*{opacity:1;translate:none}
+.im[data-still] .nl-kain::after{content:'';position:absolute;left:-20px;right:-20px;top:-10px;height:13px;background:url('/assets/nil/kayu.webp') 0 0/100% 100%}
+
+/* Rods and ropes reach past the paper. They must never widen the page, or a phone zooms out to fit them. */
+[data-template=sungai-nil] .im{overflow-x:clip}
+
+/* The demo note is a slip of papyrus. */
+body[data-template=sungai-nil] .preview-banner{left:50%;right:auto;top:10px;translate:-50% 0;width:max-content;max-width:calc(100vw - 150px);padding:5px 12px;background:#f6e8c4e6;color:#2c2114;font-size:12px}
+body[data-template=sungai-nil] .gallery-dialog::backdrop{background:#0b1428f2}
+body[data-template=sungai-nil] .mobile-nav a.active{font-weight:700}
+
+@media (min-aspect-ratio:1/1){
+  [data-template=sungai-nil] .im-slide{--a:74px;--b:50px;--c:68px}
+  .nl-kain{width:min(400px,46vw)!important}
+  [data-template=sungai-nil] .im .gd-title h1{--besar:clamp(34px,6.6svh,58px);--ruang:min(372px,46vw - 28px)}
+  [data-template=sungai-nil] .im .gd-title.nl-polos h1{--besar:clamp(40px,8.6svh,72px)}
+  [data-template=sungai-nil] .im .gd-title h1 br{display:none}
+}
+@media (max-height:690px) and (max-aspect-ratio:1/1){
+  [data-template=sungai-nil] .im-slide{--a:56px;--b:22px;--c:58px}
+  [data-template=sungai-nil] [data-kertas=layar]{--a:32px;--b:26px;--c:28px}
+  [data-template=sungai-nil] .im .im-slide:not(.im-cover,[data-stop=penutup]){padding-top:44px;padding-bottom:calc(150px + env(safe-area-inset-bottom))} /* the last line can be read above the plants */
+  [data-template=sungai-nil] .im .im-slide[data-stop=salam]{padding-top:78px}
+  [data-template=sungai-nil] .im .im-slide:is([data-stop=hadir],[data-stop=hadiah]){padding-top:104px}
+  [data-template=sungai-nil] .im .im-slide[data-stop=ucapan]{padding-top:206px}
+  [data-template=sungai-nil] .im .cover-content{padding-top:calc(56px + env(safe-area-inset-top))}
+  [data-template=sungai-nil] .im .gd-title{padding:16px 12px 16px}
+  [data-template=sungai-nil] .im .gd-title p{font-size:15px;line-height:1.3}
+  [data-template=sungai-nil] .im .gd-title h1{--besar:33px;margin:8px 0 6px}
+  [data-template=sungai-nil] .im .gd-title.nl-polos{padding:66px 12px 64px}
+  [data-template=sungai-nil] .im .gd-title.nl-polos h1{--besar:42px;margin:8px 0}
+  .nl-nama{margin-top:8px}.nl-nama .nl-kartus{height:17.5svh}
+  [data-template=sungai-nil] .im .im-slide[data-stop=penutup]{padding:calc(56px + env(safe-area-inset-top)) 0 calc(170px + env(safe-area-inset-bottom))}
+  [data-template=sungai-nil] .im [data-stop=penutup] .im-panel{padding:20px 16px 18px}
+  [data-template=sungai-nil] .im [data-stop=penutup] .im-panel.nl-polos{padding:62px 16px 60px}
+  [data-template=sungai-nil] .im [data-stop=penutup] h2{font-size:31px}
+  [data-template=sungai-nil] .im [data-stop=penutup] .im-panel>*+*{margin-top:8px}
+  [data-template=sungai-nil] .im-button{padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){.im .gd-paper::before,.im .gd-paper::after,.im :is(.nl-hias,.nl-bayang,.nl-frame,.nl-kartus),.im :is(.nl-hias,.nl-frame,.nl-kartus) *{transition:none!important}}

@@ -1,5 +1,7 @@
 export const portraitDemoAssets = ['/assets/monochrome-bride.webp', '/assets/monochrome-groom.webp'];
 const EDGE = [8, 92];
+/** Designs that hang the whole portrait in a frame instead of showing half a face. */
+export const isFramed = layout => ['immersive', 'peta'].includes(layout);
 const bounded = (value, fallback, min, max) => {
   const number = Number(value);
   return value == null || value === '' || !Number.isFinite(number) ? fallback : Math.max(min, Math.min(max, number));
@@ -14,10 +16,10 @@ export function portraitStyle(value) {
 }
 // Changing design moves only a crop nobody has touched yet.
 export function recropPortraits(couple, from, to) {
-  if (from === to) return;
+  if (isFramed(from) === isFramed(to)) return;
   couple.forEach((person, index) => {
     if (!person.portrait) return;
-    if (to === 'immersive' && person.portrait.x === EDGE[index]) person.portrait.x = 50;
-    else if (from === 'immersive' && person.portrait.x === 50) person.portrait.x = EDGE[index];
+    if (isFramed(to) && person.portrait.x === EDGE[index]) person.portrait.x = 50;
+    else if (isFramed(from) && person.portrait.x === 50) person.portrait.x = EDGE[index];
   });
 }
