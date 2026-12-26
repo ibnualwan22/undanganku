@@ -82,6 +82,12 @@ export const templates = [
     preview: '/demo/kampung',
   },
   {
+    id: 'istana', name: 'Pesta Istana', layout: 'peta', status: 'ready', category: 'Interaktif',
+    description: 'Dongeng kerajaan yang bisa dijelajahi. Tamu menjadi bangsawan, putri, atau ksatria, masuk lewat gerbang kastel, menghadap putri dan pangeran di singgasana, lalu mengisi buku tamu. Yang akan hadir ikut muncul bersama nama dan ucapannya, dan malam hari seekor naga kecil menemani berkeliling.',
+    palette: ['#2f57bd', '#e2ad48', '#fbf3dc'], decoration: '', poster: '/assets/istana/sampul.webp',
+    preview: '/demo/istana', brideChoice: true,
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

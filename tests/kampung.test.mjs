@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { mapGuests, newInvitation, validateInvitation, validateResponse } from '../server/schema.mjs';
 import { BENDA, DUDUK, PETUGAS, SINGGAH, TITIK, AWAL, jalan, terhalang } from '../src/kampung-peta.js';
 import { BINGKAI, TEMPAT, WAJAH } from '../src/kampung-atlas.js';
-import { JENIS, URUT, bingkai, pendek } from '../src/kampung-tokoh.js';
-import { PANEL, daftarTitik, formulir, sapaan, ucapan } from '../src/kampung-isi.js';
+import { JENIS, URUT } from '../src/kampung-tokoh.js';
+import { kata, sapaan } from '../src/kampung-isi.js';
+import { daftarTitik, formulir, panel, ucapan } from '../src/peta-isi.js';
+import { bingkai, pendek } from '../src/peta-tokoh.js';
 import { tamuContoh } from '../src/kampung-contoh.js';
 import { isFramed, recropPortraits } from '../src/portraits.js';
 import { getTemplate } from '../src/templates.js';
@@ -47,15 +49,15 @@ test('each character has six looks and a step for every direction', () => {
 });
 
 test('switched-off parts leave no place behind and typed text stays text', () => {
-  const data = draft(), ids = () => daftarTitik(data).map(place => place.id);
+  const data = draft(), ids = () => daftarTitik(data, kata).map(place => place.id);
   Object.keys(data.sections).forEach(key => { data.sections[key] = false; });
   assert.deepEqual(ids(), ['acara', 'mempelai', 'akad', 'lokasi']);
   data.sections.wishes = true; assert.ok(ids().includes('rsvp') && ids().includes('ucapan'));
-  assert.ok(!formulir(data, { nama: 'A', mode: 'live' }).includes('name="attendance"'));
-  data.sections.rsvp = true; assert.ok(formulir(data, { nama: 'A', mode: 'live' }).includes('name="attendance"'));
+  assert.ok(!formulir(data, { nama: 'A', mode: 'live', kata }).includes('name="attendance"'));
+  data.sections.rsvp = true; assert.ok(formulir(data, { nama: 'A', mode: 'live', kata }).includes('name="attendance"'));
   const evil = '"><img src=x onerror=alert(1)>'; data.couple[0].fullName = evil; data.events[0].title = evil; data.events[0].venue = evil; data.closingText = evil;
   data.story = [{ year: evil, title: evil, text: evil }]; data.accounts = [{ bank: evil, number: evil, holder: evil, qr: '' }]; data.gallery = [{ src: '/assets/wedding-garden.jpg', alt: evil, caption: evil }];
-  const html = Object.values(PANEL).map(make => make(data)[1]).join('') + formulir(data, { nama: evil, mode: 'demo' }) + ucapan([{ nama: evil, ucapan: evil }], true);
+  const html = Object.keys(kata.titik).filter(id => !['rsvp', 'ucapan'].includes(id)).map(id => panel(id, data, kata)[1]).join('') + formulir(data, { nama: evil, mode: 'demo', kata }) + ucapan([{ nama: evil, ucapan: evil }], true, kata);
   assert.ok(!html.includes('<img src=x'));
 });
 

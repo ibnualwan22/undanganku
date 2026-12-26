@@ -10,7 +10,7 @@ const data = await loadInvitation();
 const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
 if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
 // The pixel village is a page of its own: a map to walk through instead of sections to scroll.
-if (data && getTemplate(data.templateId).layout === 'peta') await (await import('./kampung-awal.js')).openKampung(data);
+if (data && getTemplate(data.templateId).layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
 else if (data) renderInvitation(data);
 
 function renderInvitation(data) {
