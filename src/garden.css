@@ -1,6 +1,6 @@
 /* Shared by the painted designs: a slide that stands still while the guest walks, papers that open on
    arrival, and a cover written above a closed door. Colours, papers and lettering are in the theme. */
-.im-front{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:2;pointer-events:none;overflow:hidden}
+.im-front{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:2;pointer-events:none;overflow:hidden;transform:translate3d(0,0,0);backface-visibility:hidden;contain:layout paint size}
 .im-front canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
 .im[data-ready] .im-front canvas{opacity:1}
 .im-stage[data-lost]~.im-front canvas,.im-stage[data-cut]~.im-front canvas{opacity:0;transition:opacity .25s}

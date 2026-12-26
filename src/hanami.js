@@ -71,22 +71,22 @@ export const theme = {
   // `shade` is the light on every plant, `mist` what they fade into, `dusk` the light on the way there.
   places: [
     { picture: 'pagi.webp', mist: [.965, .935, .915], shade: [1, 1, 1], dusk: [1, 1, 1], night: 0 },
-    { picture: 'sore.webp', mist: [.99, .87, .76], shade: [1, .955, .9], dusk: [1.02, .93, .84], night: .3, veil: .4 },
-    { picture: 'malam.webp', mist: [.13, .17, .3], shade: [.6, .63, .78], dusk: [.5, .47, .72], night: 1, veil: .5 },
+    { picture: 'sore.webp', mist: [.99, .87, .76], shade: [1, .955, .9], dusk: [1.02, .93, .84], night: .3 },
+    { picture: 'malam.webp', mist: [.13, .17, .3], shade: [.6, .63, .78], dusk: [.5, .47, .72], night: 1 },
   ],
   // Blossoms stir everywhere. Then, by place: mist over the path, light on the pond, lanterns lit one by one.
   paint: `const vec3 LAMPS[6]=vec3[6](vec3(.26,.836,.05),vec3(.644,.74,.036),vec3(.235,.719,.036),vec3(.154,.687,.026),vec3(.331,.668,.022),vec3(.615,.64,.13));
-      vec3 garden(sampler2D art,vec2 p,float place){
+      vec3 garden(sampler2D art,vec2 p,float place,float still){
         bool day=place<.5,water=place>.5&&place<1.5;float sides=smoothstep(.13,.3,abs(p.x-.5)),crown=sides*(water?1.-smoothstep(.55,.64,p.y):smoothstep(.2,.3,p.y)*(1.-smoothstep(.56,.66,p.y)));
-        vec2 q=p+(vec2(noise(p*vec2(17.,28.)+uTime*.42),noise(p*vec2(17.,28.)+9.-uTime*.34))-.5)*.0046*crown;float pond=0.;
-        if(water){pond=smoothstep(.69,.73,p.y)*smoothstep(.1,.28,p.x-smoothstep(.84,.95,p.y)*.22)*(1.-smoothstep(.76,.92,p.x));q.x+=(sin(p.y*236.+uTime*1.25)+sin(p.y*103.-uTime*.85))*.0012*pond;}
-        vec3 c=texture(art,clamp(q,.002,.998)).rgb;
-        if(day){float m=cloud(vec2(p.x*2.2-uTime*.02,p.y*4.))*smoothstep(.42,.56,p.y)*(1.-smoothstep(.62,.76,p.y));c=mix(c,vec3(.975,.955,.935),clamp(m*.5+uMist,0.,1.));}
-        else if(water){float g=noise(vec2(p.x*26.-uTime*.22,p.y*190.+uTime*.5))*noise(vec2(p.x*11.+uTime*.3,p.y*84.));c+=vec3(1.,.86,.66)*pond*smoothstep(.42,.72,g)*.34;c=mix(c,vec3(1.,.91,.82),clamp(uMist,0.,1.));}
+        vec2 q=p+(vec2(noise(p*vec2(10.,16.)+uTime*.28),noise(p*vec2(10.,16.)+9.-uTime*.24))-.5)*.0028*crown*still;float pond=0.;
+        if(water){pond=smoothstep(.69,.73,p.y)*smoothstep(.1,.28,p.x-smoothstep(.84,.95,p.y)*.22)*(1.-smoothstep(.76,.92,p.x));q.x+=(sin(p.y*130.+uTime*1.1)+sin(p.y*66.-uTime*.8))*.0009*pond*still;}
+        vec3 c=texture(art,clamp(q,.002,.998),uBlur).rgb;if(day)return c;
+        if(water){float g=noise(vec2(p.x*26.-uTime*.22,p.y*190.+uTime*.5))*noise(vec2(p.x*11.+uTime*.3,p.y*84.));c+=vec3(1.,.86,.66)*pond*smoothstep(.42,.72,g)*.34*still;}
         else{float bright=max(c.r,max(c.g,c.b));c*=1.+step(p.y,.3)*smoothstep(.45,.8,bright)*(noise(p*90.+uTime*.9)-.35)*.9;
-          for(int i=0;i<6;i++){vec3 l=LAMPS[i];vec2 d=(p-l.xy)*vec2(1.,1.8);float near=exp(-dot(d,d)/(l.z*l.z)),on=smoothstep(float(i),float(i)+.8,uLamp*6.6),live=.94+.06*sin(uTime*(4.+float(i))+float(i)*2.);c*=mix(1.,mix(.3,1.,on),near);c+=vec3(1.,.58,.22)*near*on*.16*live;}
-          c=mix(c,vec3(.12,.16,.3),clamp(uMist,0.,1.));}
-        return c;}`,
+          for(int i=0;i<6;i++){vec3 l=LAMPS[i];vec2 d=(p-l.xy)*vec2(1.,1.8);float near=exp(-dot(d,d)/(l.z*l.z)),on=smoothstep(float(i),float(i)+.8,uLamp*6.6),live=.94+.06*sin(uTime*(4.+float(i))+float(i)*2.);c*=mix(1.,mix(.3,1.,on),near);c+=vec3(1.,.58,.22)*near*on*.16*live;}}
+        return c;}
+      vec3 haze(float place){return place<.5?vec3(.975,.955,.935):place<1.5?vec3(1.,.91,.82):vec3(.12,.16,.3);}
+      vec3 air(vec3 c,vec2 s){float day=1.-mix(min(uPlace.x,1.),min(uPlace.y,1.),uMix),m=cloud(vec2(s.x*2.2-uTime*.014,s.y*3.2))*smoothstep(.36,.54,s.y)*(1.-smoothstep(.6,.8,s.y))*day;return mix(c,mix(haze(uPlace.x),haze(uPlace.y),uMix),clamp(m*.42+uMist,0.,1.));}`,
   // Around the house: washi sky with a great pale sun and bars of haze, or a moon and stars, and raked sand.
   wall: `
       float bar(vec2 p,vec2 a,vec2 half_){p-=a;p.x-=clamp(p.x,-half_.x,half_.x);return length(p)-half_.y;}

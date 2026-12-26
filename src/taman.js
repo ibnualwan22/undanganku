@@ -27,14 +27,13 @@ export const theme = {
   folder: '/assets/taman/', plants: { ...FLOWERS, picture: 'bunga.webp' }, growth: 'tumbuh.webp', building: { ...GATE, picture: 'gebyok.webp' },
   places: [{ picture: 'taman.webp', mist: [.95, .935, .865], shade: [1, 1, 1] }], warm: true,
   // The pond ripples, the tree crowns stir, and mist drifts between them.
-  paint: `vec3 garden(sampler2D art,vec2 p,float place){
+  paint: `vec3 garden(sampler2D art,vec2 p,float place,float still){
         float pond=smoothstep(.715,.745,p.y)*(1.-smoothstep(.86,.9,p.y))*smoothstep(.42,.56,p.x-(p.y-.72)*-.35);
         float crown=(1.-smoothstep(.34,.6,p.y))*(1.-smoothstep(.12,.34,abs(p.x-.5)*-1.+.5));
-        vec2 q=p;q.x+=(sin(p.y*210.+uTime*1.3)+sin(p.y*97.-uTime*.9))*.0011*pond;q.y+=sin(p.x*40.+uTime*1.1)*.0006*pond;
-        q+=(vec2(noise(p*14.+uTime*.35),noise(p*14.+9.-uTime*.3))-.5)*.0052*crown;
-        vec3 c=texture(art,clamp(q,.002,.998)).rgb;
-        float mist=cloud(vec2(p.x*2.2-uTime*.018,p.y*3.4))*smoothstep(.25,.52,p.y)*(1.-smoothstep(.6,.86,p.y));
-        return mix(c,vec3(.965,.95,.89),clamp(mist*.5+uMist,0.,1.));}`,
+        vec2 q=p;q.x+=(sin(p.y*120.+uTime*1.1)+sin(p.y*62.-uTime*.8))*.0008*pond*still;q.y+=sin(p.x*36.+uTime*.9)*.0004*pond*still;
+        q+=(vec2(noise(p*10.+uTime*.28),noise(p*10.+9.-uTime*.24))-.5)*.0028*crown*still;
+        return texture(art,clamp(q,.002,.998),uBlur).rgb;}
+      vec3 air(vec3 c,vec2 s){float mist=cloud(vec2(s.x*2.2-uTime*.014,s.y*3.2))*smoothstep(.22,.5,s.y)*(1.-smoothstep(.6,.88,s.y));return mix(c,vec3(.965,.95,.89),clamp(mist*.42+uMist,0.,1.));}`,
   // Lime plaster and terracotta tiles, with a hole where the doors are.
   wall: `
       void main(){vec2 p=(vec2(gl_FragCoord.x,uScreen.y*uPixel-gl_FragCoord.y)/uPixel-uEye)/uScale+uEye;
@@ -49,7 +48,7 @@ export const theme = {
         else c+=vec3(.07,.055,.02)*uLight*(1.-smoothstep(.2,1.1,edge));
         c+=(hash(gl_FragCoord.xy)-.5)*.012;o=vec4(c,1.)*uAlpha;}`,
   gate: {
-    frame: 'gebyok', door: GATE.door, ratio: GATE_RATIO, past: 9.4, floor: .992, title: .06, button: .79, shadow: [.3, .24, .14], dim: .13, far: [[.415, .57, .5]],
+    frame: 'gebyok', door: GATE.door, ratio: GATE_RATIO, past: 9.4, floor: .992, title: .06, button: .79, shadow: [.3, .24, .14], dim: .13,
     fit({ W, H, wide, cover, text }) { const foot = cover ? H * .085 : 62 + H * .035, room = H - foot - text - (cover ? 100 : 76); return { foot, h: Math.min(W * (wide ? .4 : .93) * GATE_RATIO, H * (wide ? .6 : .56), Math.max(190, room)) }; },
   },
   petals: { parts: ['kelopak-a', 'kelopak-b', 'kelopak-c'], size: [15, 10], fog: .5, calm: 9, tint: i => i % 3 ? [.93, .66, .64] : [.97, .83, .5] },
