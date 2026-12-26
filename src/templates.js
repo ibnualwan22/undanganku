@@ -58,6 +58,12 @@ export const templates = [
     preview: '/demo/hanami',
   },
   {
+    id: 'taman-riyadh', name: 'Taman Riyadh', layout: 'immersive', status: 'ready', category: 'Arab',
+    description: 'Gerbang ukir Andalusia terbuka ke halaman taman Arab berkabut pagi. Lentera kuningan berayun, mawar Damaskus mekar, dan setiap doa menambah satu melati.',
+    palette: ['#f4ead6', '#6e3d1e', '#b6843d'], decoration: '', poster: '/assets/riyadh/sampul.webp',
+    preview: '/demo/taman-riyadh',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

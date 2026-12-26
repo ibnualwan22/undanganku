@@ -1,0 +1,56 @@
+/* Taman Riyadh: ivory parchment cut in a pointed Arabian arch, Arabic calligraphic headings, warm cedar & antique gold. */
+body[data-template=taman-riyadh]{--back:#f4ead6;--panel:#fcf6e8;--text:#3a291d;--strong:#6e3d1e;--on-strong:#fdf7e9;--line:#8c5a2b48;--wood:#b6843d;--head:'Aref Ruqaa',Georgia,serif;--copy:'Aksara Sans',sans-serif;--head-weight:700}
+
+[data-template=taman-riyadh] .im h1,[data-template=taman-riyadh] .im h2,[data-template=taman-riyadh] .im h3{letter-spacing:0}
+[data-template=taman-riyadh] .im h2{font-size:clamp(31px,8.8vw,38px);line-height:1.14;color:var(--strong)}
+[data-template=taman-riyadh] .im h3{font-size:22px;line-height:1.22;color:var(--strong)}
+[data-template=taman-riyadh] .im .gd-paper{padding:66px 30px 40px}
+[data-template=taman-riyadh] .im-date{font-weight:600}
+[data-template=taman-riyadh] .im blockquote{font:400 20px/1.46 var(--head);opacity:1;text-wrap:pretty}
+[data-template=taman-riyadh] .im cite{display:block;font-style:normal;font-weight:600;color:var(--wood)}
+
+/* The Arabian arch outline draws in antique gold, then the parchment opens from the middle, then the text arrives. */
+[data-template=taman-riyadh] .gd-paper,[data-template=taman-riyadh] .gd-photo{isolation:isolate}
+[data-template=taman-riyadh] .gd-paper::before,[data-template=taman-riyadh] .gd-photo::before{content:'';position:absolute!important;z-index:-1;inset:44px 12px 14px;margin:0!important;border-radius:14px;box-shadow:0 16px 42px 6px #3a231044;transition:opacity .9s .25s}
+[data-template=taman-riyadh] .im[data-ready] .im-slide:not([data-here]) :is(.gd-paper,.gd-photo)::before{opacity:0;transition:none}
+.gd-paper>.rd-frame,.gd-photo>.rd-frame{position:absolute!important;inset:0;width:100%;height:100%;margin:0!important;overflow:visible;pointer-events:none}
+.rd-frame path{fill:none}
+.rd-frame .rd-fill{fill:var(--panel);transform-box:fill-box;transform-origin:center;transition:transform .95s cubic-bezier(.3,.1,.1,1),opacity .3s}
+.rd-frame .rd-line{stroke:var(--wood);stroke-width:1.7;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s .4s cubic-bezier(.5,0,.2,1)}
+.rd-frame .rd-thin{stroke:var(--wood);stroke-width:.85;opacity:.65;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.4s .5s cubic-bezier(.5,0,.2,1)}
+.im[data-ready] .im-slide:not([data-here]) .rd-line,.im[data-ready] .im-slide:not([data-here]) .rd-thin{stroke-dashoffset:1;transition:none}
+.im[data-ready] .im-slide:not([data-here]) .rd-fill{opacity:0;transform:scaleX(.04);transition:none}
+
+[data-template=taman-riyadh] .im .gd-photo+.gd-paper{margin-top:18px;padding:42px 26px 24px}
+[data-template=taman-riyadh] .im .gd-photo+.gd-paper>p{margin-top:8px}
+[data-template=taman-riyadh] .im [data-stop^=galeri] .gd-paper{padding:38px 26px 20px;width:min(calc(100vw - 84px),330px)}
+[data-template=taman-riyadh] .im [data-stop^=galeri] .gd-paper h2{font-size:26px}
+[data-template=taman-riyadh] .im :is([data-stop^=acara],[data-stop=ucapan]) .gd-paper{padding-top:78px}
+
+/* Buttons with scooped Moorish corners and antique gold accent */
+[data-template=taman-riyadh] .im-button{--c:7px;background:radial-gradient(circle at 0 0,#0000 var(--c),var(--strong) calc(var(--c) + .6px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--c),var(--strong) calc(var(--c) + .6px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--c),var(--strong) calc(var(--c) + .6px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--c),var(--strong) calc(var(--c) + .6px)) 100% 100%/51% 51% no-repeat;font-weight:600;font-size:17px}
+[data-template=taman-riyadh] .im :is(.field label,.wish h3,.empty-wishes p,.im-number,.im-link,.im-map summary){font-weight:600}
+[data-template=taman-riyadh] .im .im-count span{font-size:clamp(36px,10.5vw,46px);color:var(--strong)}
+
+/* Story: olive & jasmine sprig opens between two chapters */
+[data-template=taman-riyadh] .im-story li{border:0;margin:0;padding:0 0 24px;position:relative}
+[data-template=taman-riyadh] .im-story li+li{padding-top:46px}
+[data-template=taman-riyadh] .im[data-still] .im-story li+li{border-top:1px solid var(--line);padding-top:24px}
+[data-template=taman-riyadh] .im-story span{color:var(--wood);font-size:21px}
+
+[data-template=taman-riyadh] .im .gd-title p{font-size:17px;line-height:1.35;color:var(--text)}
+[data-template=taman-riyadh] .im .gd-title h1{font-size:clamp(42px,12.8vw,60px);line-height:1.05;margin:10px 0 12px}
+[data-template=taman-riyadh] .im .gd-title h1 i{font-style:normal;color:var(--wood)}
+[data-template=taman-riyadh] .im [data-stop=penutup] h2{font-size:clamp(38px,11vw,50px)}
+
+body[data-template=taman-riyadh] .gallery-dialog::backdrop{background:#23160cf2}
+
+@media (min-aspect-ratio:1/1){
+  [data-template=taman-riyadh] .im .gd-paper{padding:78px 48px 46px}
+  [data-template=taman-riyadh] .im .gd-title h1{font-size:clamp(40px,8.2svh,76px)}
+  [data-template=taman-riyadh] .gd-photo{width:min(300px,38svh)}
+  [data-template=taman-riyadh] button.gd-photo{width:min(390px,46svh)}
+}
+@media (max-height:690px) and (max-aspect-ratio:1/1){[data-template=taman-riyadh] .im .gd-title h1{font-size:40px;margin:6px 0 8px}[data-template=taman-riyadh] .im .gd-paper{padding:54px 26px 30px}[data-template=taman-riyadh] .gd-photo{width:min(60vw,32svh)}[data-template=taman-riyadh] button.gd-photo{width:min(72vw,41svh)}[data-template=taman-riyadh] .im-slide{padding-top:26px}}
+
+@media (prefers-reduced-motion:reduce){.rd-frame path{transition:none!important}}

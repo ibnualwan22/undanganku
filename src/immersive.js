@@ -28,6 +28,11 @@ const WORLDS = {
     open: 'Geser pintu', cover: titled,
     welcome: 'Sakura mekar, kami menunggumu', count: 'Sampai hari mekarnya', story: 'Dari kuncup sampai mekar', gallery: 'Dari album kami', rsvp: ['Singgah dan duduk bersama?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu bangau kertas', 'Setiap ucapan menggantung satu bangau di dahan ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
   },
+  'taman-riyadh': {
+    garden: () => import('./riyadh.js'), style: '/src/riyadh.css', poster: '/assets/riyadh/taman.webp',
+    open: 'Buka gerbang', cover: titled,
+    welcome: 'Ahlan wa sahlan di taman kami', count: 'Menuju hari bahagia', story: 'Kisah yang dirajut bersama', gallery: 'Dari album kami', rsvp: ['Hadir di hari bahagia?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu melati', 'Setiap ucapan menambah satu bunga pada untaian ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
+  },
 };
 const WALL = 6; // photos that fit on the gallery wall
 
