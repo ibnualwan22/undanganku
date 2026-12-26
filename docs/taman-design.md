@@ -33,10 +33,10 @@ Aturan gerak, dari masukan pengguna setelah mencoba di HP:
 
 ## Cara kerja
 
-- `src/immersive.js` menulis isi sebagai HTML biasa, sama seperti desain 3D. `src/taman.css` memberi gaya kertas dan huruf.
-- `src/slide-walk.js` mengatur perpindahan slide. Berkas ini dipakai bersama oleh desain 3D dan Taman Melati.
+- `src/immersive.js` menulis isi sebagai HTML biasa, sama seperti desain 3D. `src/garden.css` memberi gaya yang dipakai bersama [Hanami](hanami-design.md); `src/taman.css` memberi huruf, warna, dan bingkai khusus Taman Melati.
+- `src/slide-walk.js` mengatur perpindahan slide. Berkas ini dipakai bersama oleh desain 3D, Taman Melati, dan Hanami.
 - `src/taman-sets.js` adalah daftar tanaman setiap slide: gambar, tempat, ukuran, dan waktu munculnya. **Ubah berkas ini untuk menata ulang bunga.**
-- `src/taman.js` menggerakkan semuanya; `src/taman-gl.js` menggambarnya dengan WebGL2, tanpa Three.js. Setiap tanaman adalah kisi kecil yang bisa melengkung, jadi batangnya berayun dan tidak berputar seperti kartu.
+- `src/taman.js` adalah temanya: gebyok, dinding, dan bentuk kertas. `src/garden.js` menggerakkan semuanya; `src/garden-gl.js` menggambarnya dengan WebGL2, tanpa Three.js. Setiap tanaman adalah kisi kecil yang bisa melengkung, jadi batangnya berayun dan tidak berputar seperti kartu.
 - `tumbuh.webp` menyimpan jarak setiap titik dari akar, dihitung menyusuri batang. Karena itu tanaman benar-benar tumbuh dari pangkal ke ujung daun, dan bunga mekar dari tengahnya.
 - Lapisan bunga berada di depan teks tetapi tidak menerima sentuhan, sehingga tombol, formulir, dan tautan tetap normal.
 - Saat gerakan tersendat, resolusi turun lebih dulu, lalu gambar dikunci di 30 per detik. *Reduced motion* menampilkan taman yang sudah tumbuh, tanpa ayunan. Perangkat tanpa WebGL2 menampilkan lukisan taman sebagai gambar diam dengan isi lengkap.

@@ -52,6 +52,12 @@ export const templates = [
     preview: '/demo/taman-melati',
   },
   {
+    id: 'hanami', name: 'Hanami', layout: 'immersive', status: 'ready', category: 'Floral',
+    description: 'Pintu kertas bergeser ke jalan sakura: pagi di taman, sore di jembatan merah, malam berlampion. Setiap doa menjadi satu bangau kertas.',
+    palette: ['#f5dfd6', '#b03427', '#2f3d69'], decoration: '', poster: '/assets/hanami/sampul.webp',
+    preview: '/demo/hanami',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

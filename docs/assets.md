@@ -101,3 +101,53 @@ Font judul: IM Fell Great Primer Italic oleh Igino Marini, SIL Open Font License
 9. **Kupu-kupu (persegi)**
 
    > Same painting style and light as the first image. Three separate butterflies seen from directly above, wings fully open and symmetrical, bodies pointing straight up. Colors: cream, soft brown and dusty pink. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no shadows, no gradient. No text. Square image, high resolution.
+
+## Hanami
+
+Sepuluh lukisan dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/hanami/cut.py` menjadi bunga, ranting, tanaman, benda, rumah teh, dan tiga latar (`public/assets/hanami/`, sekitar 1,8 MB; tamu mengunduh latar sore dan malam setelah halaman tampil). Lukisan aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+Hasilnya bergaya cat air bergaris tinta. Untuk gaya itu, kalimat pertama prompt 1 diganti dengan `Hand-painted Japanese watercolor with fine ink outlines.`
+
+Pintu kertas, langit, matahari, bulan, pasir, kertas sobek, gulungan, tirai noren, amplop, bingkai kayu, cap inisial, dan benang bangau dibuat dari kode.
+
+Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan: Shippori Mincho B1 (`shippori-OFL.txt`) dan Zen Kaku Gothic New (`zenkakugothic-OFL.txt`), keduanya di `public/assets/fonts/`.
+
+1. **Bunga sakura (persegi)**
+
+   > Japanese woodblock print in the style of early 20th century shin-hanga prints: fine dark ink outlines, flat layered colors with soft gradients, subtle washi paper grain. Soft light from the upper left. Palette: pale cherry pink, rice-paper cream, vermilion red, moss green, warm brown, ink black. Six separate items in two rows: two full round clusters of cherry blossoms, two single large cherry blossoms seen from the front, one single blossom seen from the side, one cluster of pink buds just opening. Flowers only, no branches, no leaves. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no texture, no shadows. No blue in the flowers. No text, no border. Square image, high resolution.
+
+2. **Bunga kecil dan kelopak (persegi)**
+
+   > Same style, light and palette as the first image. Twelve small separate items in neat rows: four small single cherry blossoms seen from different angles, three closed pink buds on short stalks, five loose cherry petals in different poses. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no shadows, no gradient. No blue in the items. No text. Square image, high resolution.
+
+3. **Ranting sakura (persegi)**
+
+   > Same style, light and palette as the first image. Four separate cherry branches with blossoms, buds and a few small bronze leaves: one long branch growing from left to right, one long weeping branch hanging straight down, one branch growing up from the bottom and curving to the right, one short twig growing upward. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no shadows, no gradient. No blue in the branches. No text. Square image, high resolution.
+
+4. **Tanaman taman (persegi)**
+
+   > Same style, light and palette as the first image. Six separate Japanese garden plants seen from the front at eye level: one round clipped azalea bush with pink flowers, one low garden pine with cloud-shaped branches, one clump of thin bamboo with leaves, one group of moss-covered rocks with grass, one large fern, one clump of iris leaves with two white irises. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no shadows, no gradient. No blue in the plants. No text. Square image, high resolution.
+
+5. **Depan rumah teh (tegak 9:16)**
+
+   > Same style, light and palette as the first image. The front of an old Japanese wooden tea house: dark wooden posts, cream plaster walls, a low gray tiled roof, one wooden step. In the center, one tall wide open doorway, about half the width of the house, filled completely with the same flat solid pure blue (#0047FF). No doors, no curtains, no lanterns, no signs. Exact front view, perfectly symmetrical, flat, no perspective. The whole house front is visible and not cropped. Flat solid pure blue background (#0047FF) around it, no ground, no shadows. No people, no text. Portrait 9:16, high resolution.
+
+6. **Jalan sakura, pagi (tegak 9:16)**
+
+   > Same style and palette as the first image. A Japanese garden in early morning mist: a stone path from the bottom center, tall cherry trees in full bloom on both sides, fallen petals on the path, a low bamboo fence, one pale snow-capped mountain far away. Soft, low contrast. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no animals, no torii gate, no temple, no shrine, no pagoda, no text. Portrait 9:16, high resolution.
+
+7. **Jembatan merah, sore (tegak 9:16)**
+
+   > Same style and palette as the first image. The same garden in golden late afternoon: a red arched wooden bridge over a still pond in the middle distance, cherry trees on both banks, petals floating on the water, soft peach sky. Low contrast. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no animals, no torii gate, no temple, no shrine, no pagoda, no text. Portrait 9:16, high resolution.
+
+8. **Rumah teh, malam (tegak 9:16)**
+
+   > Same style as the first image. The same garden at night: a small wooden tea house in the middle distance with warm light behind its paper windows, softly glowing cherry trees on both sides, small stone lanterns along a path that leads from the bottom center, deep indigo sky with a pale full moon and a few stars. The upper center is dark and calm, with empty space for text. The picture fills the whole image. No people, no animals, no torii gate, no temple, no shrine, no pagoda, no text. Portrait 9:16, high resolution.
+
+9. **Lentera dan payung (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: one round red paper lantern, one tall cream paper lantern, one gray stone garden lantern, one open vermilion Japanese paper umbrella seen exactly from above as a perfect circle, one open folding fan with a simple cherry blossom pattern. Lanterns are not lit. No writing or symbols on any item. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no shadows, no gradient. No blue in the items. No text. Square image, high resolution.
+
+10. **Bangau kertas dan koi (persegi)**
+
+   > Same style, light and palette as the first image. Six separate items: three origami paper cranes seen from the side, one pink, one cream, one vermilion; three koi fish seen from directly above, bodies straight, heads pointing straight up, white with orange-red patches. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no shadows, no gradient. No blue in the items. No text. Square image, high resolution.

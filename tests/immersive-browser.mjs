@@ -39,9 +39,9 @@ const flick=async distance=>{const touch=(type,y)=>send('Input.dispatchTouchEven
 const motion=value=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
 const drawn=()=>evaluate("(()=>{const box=document.querySelector('.im-stage');return document.querySelector('.im').dataset.ready!==undefined&&box.querySelector('canvas')?.width>0;})()");
 // Optional: name one design to test it alone, e.g. node tests/immersive-browser.mjs tirai-maroon
-const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati'];
+const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati','hanami'];
 // The painted garden walks through a flat painting, so it has no 3D camera and one slide more: the quote.
-const garden=design=>design==='taman-melati';
+const garden=design=>['taman-melati','hanami'].includes(design);
 // ?scene=manual draws one picture per slide instead of a film, which keeps this quick without a GPU.
 const draw=()=>evaluate("(()=>{const s=window.invitationStage;for(let i=0;i<2;i++)s.step(.05,window.clock=(window.clock||0)+.05);return true;})()");
 try{
@@ -118,6 +118,12 @@ try{
  await fill('#name','Tamu Terbit');await fill('#attendance','yes');await fill('#message','Barakallah.');await click('#rsvp-form [type=submit]');await until("document.querySelector('#form-feedback').textContent.length>5");
  const replies=(await request('/api/admin/invitations/'+ownId+'/responses')).data;assert.ok(JSON.stringify(replies).includes('Barakallah.'));
  console.log('PASS: admin, publish and guest RSVP');
+ // A preview that starts hidden draws nothing, then works as soon as it is shown.
+ if(garden(designs[0])){
+  await navigate('');await evaluate(`(()=>{const f=document.createElement('iframe');f.id='late';f.style.display='none';f.src='/demo/${designs[0]}?scene=low';document.body.append(f);})()`);
+  await until("document.querySelector('#late').contentDocument?.querySelector('.im')?.dataset.ready!==undefined");await wait(600);assert.deepEqual(errors,[]);
+  await evaluate("document.querySelector('#late').style.cssText='position:fixed;inset:0;width:390px;height:800px;z-index:99'");await until("document.querySelector('#late').contentDocument.querySelector('canvas').width>300");await wait(400);assert.deepEqual(errors,[]);console.log('PASS: preview that starts hidden');
+ }
  // 5. A device that cannot draw 3D still gets the whole invitation.
  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:"{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...rest){return /webgl/.test(kind)?null:get.call(this,kind,...rest);};}"});
  await navigate('demo/'+designs.at(-1));await until("document.querySelector('.im')?.dataset.still!==undefined");await click('#open-invitation');await at('salam');await click('.mobile-nav a[href="#rsvp"]');await at('hadir');await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
