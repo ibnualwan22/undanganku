@@ -117,17 +117,22 @@ test('names are spelled by sound in hieroglyphs, and the couple can switch them 
 });
 
 test('the puppets of Kelir are whole, the couple is cast by family, and plants never stand alone', async () => {
-  const { PIECES, RIG, SHADOWS } = await import('../src/kelir-atlas.js'), { PLANTS, cast, gatePlants, placeOf, plant, viewOf } = await import('../src/kelir-sets.js'), known = PIECES.parts, finite = numbers => numbers.every(Number.isFinite);
-  for (const { size, parts } of [PIECES, SHADOWS]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
-  for (const [who, { bahu, lengan }] of Object.entries(RIG)) { for (const side of ['b', 'd']) assert.ok(known[`${who}-atas-${side}`] && finite(bahu[side]), `${who} ${side}`); for (const arm of ['bawah', ...Object.keys(lengan)]) assert.ok(known[`${who}-${arm}`] && SHADOWS.parts[`${who}-${arm}-bayang`] && lengan[arm] > 0, `${who} ${arm}`); }
+  const { LIMBS, PIECES, PILLAR, RIG, STAGE } = await import('../src/kelir-atlas.js'), { PLANTS, cast, gatePlants, placeOf, plant, viewOf } = await import('../src/kelir-sets.js'), known = { ...PIECES.parts, ...STAGE.parts }, finite = numbers => numbers.every(Number.isFinite);
+  for (const { size, parts } of [PIECES, STAGE]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
+  for (const [who, { bahu, lengan }] of Object.entries(RIG)) { for (const side of ['b', 'd']) assert.ok(known[`${who}-atas-${side}`] && finite(bahu[side]), `${who} ${side}`); for (const arm of ['bawah', ...Object.keys(lengan)]) assert.ok(known[`${who}-${arm}`] && STAGE.parts[`${who}-${arm}-bayang`] && lengan[arm] > 0, `${who} ${arm}`); }
+  // Wings and wheels have a body to turn on, and the pillar can grow with the screen.
+  for (const [limb, place] of Object.entries(LIMBS)) assert.ok(known[limb] && finite(place) && place.every(v => v > 0 && v < 1), limb);
+  for (const animal of ['kijang', 'merak', 'kereta']) assert.ok(known[animal] && known[`${animal}-bayang`], animal);
+  assert.ok(known.garuda && known.burung && known.gapura && known.alas && known.tiang && finite([...PILLAR.atas, ...PILLAR.bawah, PILLAR.petak, PILLAR.sisa]) && PILLAR.petak > 0);
   const box = { x: 26, y: 380, w: 338, h: 260 }, keys = ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah'];
   for (const wide of [false, true]) for (const photo of [{ ...box, y: 60 }, null]) for (const key of keys) {
     const items = plant(key, { w: wide ? 1280 : 390, h: 844, floor: 844, paper: box, photo: key.startsWith('galeri') ? box : photo, wide }); assert.ok(items.length > 1 && finite(viewOf(key, wide)) && placeOf(key) < 4, key);
     for (const item of items) assert.ok(known[item.s] && item.w > 0 && finite([item.x, item.y, item.w, item.at, item.for]), `${key} ${item.s}`);
     // Whoever stands on the clouds has clouds to stand on.
-    if (items.some(item => ['wayang', 'kayon', 'naik'].includes(item.kind))) assert.ok(items.filter(item => item.kind === 'tumpu').length > 2, key);
+    if (items.some(item => ['wayang', 'kayon', 'naik', 'kereta', 'satwa'].includes(item.kind))) assert.ok(items.filter(item => item.kind === 'tumpu').length > 2, key);
   }
   for (const wide of [false, true]) for (const cover of [false, true]) for (const item of gatePlants({ w: 390, u: 1, wide, cover, gate: { x: 195, base: 340, tall: 280 } })) assert.ok(known[item.s] && finite([item.x, item.y, item.w]), item.s);
+  assert.deepEqual(gatePlants({ w: 844, u: 1, cover: true, gate: { x: 422, base: 20, tall: 90, bare: true } }), []);
   for (const groups of PLANTS.slice(1)) { assert.equal(groups.length, 2); for (const group of groups) { assert.ok(group.length > 2); for (const [s, ...numbers] of group) assert.ok(known[s] && finite(numbers), s); } }
   assert.deepEqual(cast, ['shinta', 'rama']);
 });

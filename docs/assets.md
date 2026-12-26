@@ -206,11 +206,11 @@ Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang
 
 ## Kelir
 
-Sepuluh gambar dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/kelir/cut.py` menjadi badan dan lengan wayang, gunungan, gong, bonang, lampu blencong, lontar, melati, bingkai, dan tiga latar (`public/assets/kelir/`, sekitar 1,5 MB). Gambar aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+Lima belas gambar dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/kelir/cut.py` menjadi badan dan lengan wayang, gunungan, gong, bonang, lampu blencong, lontar, melati, bingkai, tiga latar, panggung, awan, rangkaian bunga, satwa, dan kereta (`public/assets/kelir/`, sekitar 2,3 MB). Gambar aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
 
-Yang diubah saat memotong: garis tebal di atas bibir Shinta menjadi bibir, mahkota Shinta menjadi jamang rendah karena aslinya sama dengan mahkota Rama, tongkat yang menutupi pintu gunungan dihapus, dan bulan dipisahkan dari gambar gunung supaya bisa terbit di belakang tokoh.
+Yang diubah saat memotong: garis tebal di atas bibir Shinta menjadi bibir, mahkota Shinta menjadi jamang rendah karena aslinya sama dengan mahkota Rama, tongkat yang menutupi pintu gunungan dihapus, dan bulan dipisahkan dari gambar gunung supaya bisa terbit di belakang tokoh. Sayap Garuda, sayap burung, dan roda kereta dipisahkan dari badannya supaya bisa bergerak, dan dari tiang panggung diambil satu petak yang bisa diulang.
 
-Awan, tanaman kertas, kertas bertepi awan, dan kain kelir dibuat dari kode (`tools/kelir/kertas.py`).
+Kelapa, bambu, pisang, padi, kertas bertepi awan, dan kain kelir dibuat dari kode (`tools/kelir/kertas.py`).
 
 - **Kelir** (`kelir.woff2`) untuk judul digambar khusus untuk proyek ini (`tools/kelir/bentuk.py`); bukan turunan font lain. Isinya huruf Latin tanpa tanda aksen dan sedikit tanda baca. Angka dan tanda lain memakai Quattrocento.
 - **Quattrocento** untuk teks (`quattrocento-OFL.txt`).
@@ -254,3 +254,23 @@ Awan, tanaman kertas, kertas bertepi awan, dan kain kelir dibuat dari kode (`too
 10. **Sawah, fajar (tegak 9:16)**
 
    > Same layered paper-cut style and horizon height as the previous picture. Terraced rice fields at sunrise with two distant mountains, a low warm sun, a path from the bottom center, coconut palms on both sides. Light ivory, soft peach and warm brown. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no animals, no buildings, no clouds, no text. Portrait 9:16, high resolution.
+
+11. **Bingkai panggung (tegak 9:16)**
+
+   > One grand carved wooden stage frame for a Javanese shadow play, exact front view, perfectly symmetrical. Two slim carved pillars at the far left and far right, and a wide carved arch of curling Javanese leaves across the top. Dark sogan wood with antique gold details, and gathered deep maroon cloth with gold fringe draped under the arch. Everything inside the frame is completely empty and shows only the background color. The whole frame is visible, not cropped. No puppets, no people, no faces, no animals. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the frame. No text. Portrait 9:16, high resolution.
+
+12. **Awan satuan (persegi)**
+
+   > Five separate paper-cut clouds in Javanese mega mendung batik style, each with a clearly different shape: one large wide cloud, one tall billowing cloud, one small round cloud, one long thin cloud with a trailing tail, and one group of two overlapping clouds. Each cloud is made of four or five stacked paper layers, ivory on the outside turning to warm gold and sogan brown in the center, with smooth clean curves, elegant spiral curls and a thin gold line on every edge. Crisp and elegant, not fluffy, not realistic. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the clouds. No text. Square image, high resolution.
+
+13. **Lautan awan (mendatar 16:9)**
+
+   > Three separate long horizontal banks of clouds, same paper-cut mega mendung style as the previous picture, placed one above another with wide empty space between them. The top bank is light ivory, the middle bank is warm gold, the bottom bank is dark sogan brown. Each bank spans almost the full width, with a rich wavy top edge full of spiral curls and a flat straight bottom edge. Each has a different outline. A thin gold line on every paper edge. Each one complete, not cropped, not touching another. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the clouds. No text. Landscape 16:9, high resolution.
+
+14. **Rangkaian bunga dan daun (persegi)**
+
+   > Four separate dense plant arrangements in the same layered paper-cut style, thin gold edges: one large lush group for a bottom left corner with banana leaves, ferns, lotus flowers and buds; one large lush group for a bottom right corner with a different arrangement of palm leaves, roses, champaca and jasmine; one low wide group of lotus flowers and leaves; one single open lotus flower. In each group the leaves and flowers overlap closely with no gaps. Ivory, antique gold, sogan brown, muted maroon petals and a little muted olive green. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the plants. No text. Square image, high resolution.
+
+15. **Satwa dan kereta kencana (persegi)**
+
+   > Five separate figures in finely carved wayang kulit leather, exact side view, same style and colors as the first wayang picture: one golden deer standing and facing right; one majestic mythical bird with wide open wings and a long tail, flying to the right; one peacock with a long folded tail facing left; one small songbird in flight; one golden royal carriage with a carved roof, pulled by one white horse, facing right, no people in it. Fine cut-out holes, thin golden outlines. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the figures. No text. Square image, high resolution.

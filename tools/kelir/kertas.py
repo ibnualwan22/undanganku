@@ -1,4 +1,4 @@
-"""Clouds and plants of the Kelir design, cut out of paper: outlines from shapely, then stacked sheet by sheet with
+"""Plants of the Kelir design, and its cloud-edged paper: outlines from shapely, then stacked sheet by sheet with
 their own thickness, grain and shadow. Everything is grey; kelir.js gives each piece the colour of the hour.
 """
 import math, random
@@ -50,16 +50,6 @@ def stack(layers, w, h, fall=(3, 7, 7, .5), outer=.34):
 def taper(points, widths): return unary_union([unary_union([Point(p).buffer(max(wp, .2)), Point(q).buffer(max(wq, .2))]).convex_hull for p, q, wp, wq in zip(points, points[1:], widths, widths[1:])])
 
 
-def curl(cx, cy, r, start, turns=1.25, way=1, w=.085, tail=None):
-    """A line that sweeps in and rolls up."""
-    pts, ws, n = [], [], 60
-    if tail:
-        x0, y0 = cx + r * .74 * math.cos(start), cy + r * .74 * math.sin(start); mx, my = (tail[0] + x0) / 2 + tail[2], (tail[1] + y0) / 2 + tail[3]
-        for k in range(24): t = k / 24; pts.append(((1 - t) ** 2 * tail[0] + 2 * t * (1 - t) * mx + t * t * x0, (1 - t) ** 2 * tail[1] + 2 * t * (1 - t) * my + t * t * y0)); ws.append(r * w * (.15 + .85 * t))
-    for k in range(n + 1): t = k / n; q = r * (.74 - .56 * t ** .85); a = start + way * turns * 2 * PI * t; pts.append((cx + q * math.cos(a), cy + q * math.sin(a))); ws.append(r * w * (1 - .35 * t) if k < n else r * w * 1.35)
-    return taper(pts, ws)
-
-
 def spline(points, n=40):
     out = []
     for i in range(len(points) - 1):
@@ -68,46 +58,10 @@ def spline(points, n=40):
     return out + [points[-1]]
 
 
-def wave(points, w0, w1): pts = spline(points); return taper(pts, [w0 + (w1 - w0) * (k / len(pts)) ** .8 for k in range(len(pts))])
-
-
 def fitted(layers, width, pad=26):
     """Move a drawing to the corner and give it its width; returns the layers and the size of the sheet."""
     x0, y0, x1, y1 = unary_union([l[0] for l in layers]).bounds; k = (width - pad * 2) / (x1 - x0)
     move = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), pad - x0 * k, pad - y0 * k); return [(move(g), t, s) for g, t, s in layers], width, round((y1 - y0) * k + pad * 2)
-
-
-def curled(lobes, tails, curls, width):
-    """A cloud with rolled-up cuts and a tail, as on carved wood."""
-    body = unary_union([Point(x, y).buffer(r) for x, y, r in lobes] + [wave(p, a, b) for p, a, b in tails]).buffer(-1.6).buffer(4.6).buffer(-3)
-    cuts = unary_union([curl(*c) for c in curls])
-    inner = body.buffer(-7).buffer(-3).buffer(3)
-    return stack(*fitted([(body, .74, .1), (inner, .9, .16), (cuts.intersection(inner), .5, 0)], width), fall=(1.5, 3, 3.4, .5))
-
-
-def clouds():
-    up = PI
-    a = curled([(60, 96, 34), (104, 62, 46), (160, 40, 40), (208, 72, 36), (150, 92, 52), (250, 98, 26), (92, 112, 34)],
-        [([(120, 122), (200, 126), (268, 104), (330, 92), (384, 108), (430, 96)], 17, .5), ([(225, 92), (280, 92), (330, 74), (372, 80)], 13, .4)],
-        [(160, 44, 34, up * .62, 1.15, 1, .1, (112, 92, -4, 10)), (210, 78, 30, up * .7, 1.1, 1, .1, (262, 116, -26, 14)), (98, 78, 38, up * .45, 1.2, 1, .1, (166, 122, -20, 16))], 600)
-    b = curled([(40, 92, 30), (84, 58, 42), (142, 34, 44), (204, 56, 42), (250, 92, 34), (146, 88, 54), (92, 104, 36), (200, 106, 36)],
-        [([(170, 126), (70, 128), (6, 112), (-46, 122)], 13, .5), ([(140, 124), (230, 130), (292, 112), (346, 118)], 14, .5)],
-        [(142, 44, 36, up * .6, 1.2, 1, .1, (100, 98, 0, 12)), (84, 74, 32, up * .4, 1.15, 1, .1, (146, 118, -16, 14)), (206, 74, 34, up * .6, 1.15, -1, .1, (170, 122, 4, 10))], 500)
-    c = curled([(36, 60, 26), (76, 36, 36), (122, 46, 32), (84, 66, 36), (150, 70, 22)], [([(90, 88), (150, 90), (206, 74), (252, 82)], 11, .5)],
-        [(78, 42, 28, up * .55, 1.15, 1, .11, (46, 80, 2, 8)), (122, 56, 24, up * .7, 1.1, 1, .11, (158, 84, -14, 8))], 330)
-    return {'ikal-a': a, 'ikal-b': b, 'ikal-c': c}
-
-
-def valley(seed, low, high, tilt=0., w=1100, h=330):
-    """One row of the sea of clouds, as wide as the screen: high at both ends, low in the middle, in sheets."""
-    random.seed(seed); lift = lambda x: low + (high - low) * abs(2 * x / w - 1 + tilt) ** 1.55; puffs, x = [], -90.
-    while x < w + 120: r = random.choice([random.uniform(54, 74), random.uniform(84, 122)]); puffs.append(Point(x, h - lift(x) + r - r * .3).buffer(r, 48)); x += r * random.uniform(1.42, 1.62)
-    ground = Polygon([(-150, h + 160)] + [(x, h - lift(x) + 30) for x in range(-150, w + 151, 10)] + [(w + 150, h + 160)]); body = unary_union(puffs + [ground]).buffer(8).buffer(-8)
-    inner = lambda d: body.buffer(-d - 9).buffer(9)
-    return stack([(body, .6, .04), (inner(17), .77, .05), (inner(37), .94, .06)], w, h, fall=(2, 6, 7, .46), outer=.5)
-
-
-def banks(): return {'lembah-a': valley(4, 128, 288, .07), 'lembah-b': valley(15, 122, 296, -.1), 'lembah-c': valley(27, 132, 282, .02)}
 
 
 # Plants. Each leaf is its own sheet of paper, with a crease along the middle.

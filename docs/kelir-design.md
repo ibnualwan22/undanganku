@@ -8,19 +8,19 @@ Tokohnya **Rama dan Shinta**, karena keduanya memang pasangan di Ramayana. Arjun
 
 | Slide | Tempat | Yang terjadi |
 | --- | --- | --- |
-| Sampul | Kain kelir | Gunungan tertancap di awan, nama pasangan di bawahnya |
-| Buka kelir | | Gunungan bergetar, berputar, lalu terangkat; awan menyibak |
-| Pembuka | Pendopo, malam | Rama dan Shinta masuk dari kiri dan kanan, lalu saling memberi salam |
+| Sampul | Panggung kayu berukir | Gunungan di atas awan, kijang dan merak di sampingnya, nama pasangan di bawahnya |
+| Buka kelir | | Gunungan bergetar, berputar, lalu terangkat; satwa menyingkir, Garuda melintas, dan kamera masuk melewati panggung |
+| Pembuka | Pendopo, malam | Rama dan Shinta masuk dari kiri dan kanan, lalu saling memberi salam; dua burung melintas |
 | Ayat | Pendopo, malam | Gunungan turun di bawah lampu blencong |
 | Mempelai | Pendopo, malam | Potret di bingkai ukir; Shinta mendampingi mempelai wanita, Rama mempelai pria |
 | Akad, resepsi | Gunung, tengah malam | Bulan terbit di belakang tokoh; gong dipukul di resepsi |
-| Hitung mundur, cerita | Gunung, tengah malam | Bonang di depan bulan; cerita di atas kertas bertepi awan |
+| Hitung mundur, cerita | Gunung, tengah malam | Kereta kencana masuk dari kiri dan berhenti di depan bulan; cerita di atas kertas bertepi awan |
 | Galeri | Sawah, fajar | Foto di bingkai kertas dengan sudut ukiran |
 | Kehadiran, hadiah | Sawah, fajar | Rama menunjuk gulungan lontar, Shinta di samping bonang |
 | Ucapan | Sawah, fajar | Setiap ucapan menumbuhkan satu daun emas di gunungan |
-| Penutup | Kain kelir | Gunungan ditancapkan kembali (*tancep kayon*), pagelaran selesai |
+| Penutup | Panggung kayu berukir | Gunungan ditancapkan kembali (*tancep kayon*), Rama dan Shinta memberi hormat |
 
-Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lurus ke depan tanpa guncangan, dan tidak ada yang menggantung di udara. Tokoh, gunungan, dan foto selalu berdiri di atas awan. Tanaman selalu berkelompok dan tumbuh dari lautan awan di bawah layar, yang mendekat bersama setiap langkah.
+Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lurus ke depan tanpa guncangan, dan tidak ada yang menggantung di udara. Tokoh, gunungan, kereta, satwa, dan foto selalu berdiri di atas awan. Tanaman selalu berkelompok dan tumbuh dari lautan awan di bawah layar, yang mendekat bersama setiap langkah.
 
 ## Tokoh wayang
 
@@ -28,9 +28,16 @@ Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lur
 - Saat jauh dari layar, tokoh dan bayangannya buram; saat menempel, keduanya tajam.
 - Tokoh dipilih dari kolom **Keluarga**: yang diawali "Putri" didampingi Shinta, yang diawali "Putra" didampingi Rama. Kalau tidak diawali keduanya, orang pertama didampingi Shinta.
 
+## Panggung, awan, dan satwa
+
+- Panggung digambar dari dua belahan yang dicerminkan. Tiangnya terdiri dari petak ukiran yang diulang, jadi tingginya mengikuti layar dan palang bawahnya selalu berada di bawah tombol, sepanjang apa pun nama pasangannya.
+- Sayap Garuda, sayap burung, dan roda kereta adalah potongan terpisah: sayap terlipat di bahunya, roda berputar sejauh kereta berjalan.
+- Lautan awan memakai tiga jajaran: cokelat di depan, emas di tengah, gading di belakang. Pada malam hari dua jajaran belakang berubah menjadi kabut sesuai warna tempatnya, supaya tidak menyilaukan.
+- Pada HP yang dimiringkan tidak ada ruang di atas teks, jadi gunungan dan satwanya tidak ditampilkan di sampul.
+
 ## Mengisi undangan
 
-- **Foto sampul (opsional)**: kalau diisi, foto itu menggantikan gunungan di sampul dan memudar ke kain. Kalau kosong, gunungan yang tampil.
+- **Foto sampul (opsional)**: kalau diisi, foto itu tampil di dalam panggung, menggantikan gunungan dan satwa, lalu memudar ke kain. Kalau kosong, gunungan yang tampil.
 - **Foto & dekorasi**: potret setiap mempelai tampil di bingkai lonjong dengan warna asli. Tanpa potret, tokohnya berdiri sendiri di tengah.
 - Lima daun emas sudah tumbuh sejak awal, lalu bertambah satu untuk setiap ucapan, paling banyak 39.
 - Desain ini tidak memakai nama Arab atau dekorasi bunga unggahan.

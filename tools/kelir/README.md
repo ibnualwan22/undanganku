@@ -2,7 +2,7 @@
 
 Hanya dipakai saat mengembangkan. Undangan tidak memerlukan folder ini.
 
-- **Memotong gambar:** `cut.py` membaca sepuluh gambar (`1.jpg` sampai `10.jpg`, urutan dan prompt-nya ada di `docs/assets.md`), lalu menulis `public/assets/kelir/*.webp` dan `src/kelir-atlas.js`. Awan, tanaman kertas, dan kertas bertepi awan digambar oleh `kertas.py`, yang dipanggil dari sini. Bagian yang sama dengan desain lukisan lain ada di `tools/cutout.py`. Butuh sekitar setengah menit.
+- **Memotong gambar:** `cut.py` membaca lima belas gambar (`1.jpg` sampai `15.jpg`, urutan dan prompt-nya ada di `docs/assets.md`), lalu menulis `public/assets/kelir/*.webp` dan `src/kelir-atlas.js`. Panggung, awan, bunga, dan satwa dipotong oleh `panggung.py`; tanaman kertas dan kertas bertepi awan digambar oleh `kertas.py`. Keduanya dipanggil dari sini. Bagian yang sama dengan desain lukisan lain ada di `tools/cutout.py`. Butuh sekitar setengah menit.
 
   ```sh
   pip install numpy pillow scipy scikit-image shapely

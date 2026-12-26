@@ -37,7 +37,7 @@ body[data-template=kelir][data-night],[data-template=kelir] [data-night]{--panel
 .im[data-ready] .im-slide:not([data-here]) [data-kertas=awan]::before{opacity:0;transform:translateY(46px) scale(.86,.9);transition:none}
 
 /* Portrait: a carved oval, set aside so that the puppet can stand next to it. */
-[data-template=kelir] .gd-photo[data-kertas=bingkai]{width:min(68vw,284px,41svh);aspect-ratio:.736;margin-bottom:44px}
+[data-template=kelir] .gd-photo[data-kertas=bingkai]{width:min(68vw,284px,41svh);aspect-ratio:.736;margin-bottom:54px}
 [data-kertas=bingkai] .gd-pane{inset:20.4% 20.8% 21.2% 21.2%;border-radius:50%}
 .kl-bingkai{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 6px 9px #1a0f0870)}
 [data-kertas=bingkai] .kl-bingkai{background:url('/assets/kelir/bingkai.webp') 0 0/100% 100%}
@@ -69,16 +69,16 @@ body[data-template=kelir][data-night],[data-template=kelir] [data-night]{--panel
 
 /* Cover and closing: names on the lit screen, under the gunungan. */
 [data-template=kelir] :is(.im-cover,[data-stop=penutup]){z-index:1}
-[data-template=kelir] .im .im-cover .cover-content{height:auto;display:block;padding:47svh 0 0}
+[data-template=kelir] .im .im-cover .cover-content{height:auto;display:block;padding:min(52svh,calc(100svh - 322px)) 0 0}
 [data-template=kelir] .im .gd-title{position:relative;width:min(calc(100vw - 48px),350px);margin:0 auto;color:var(--text)}
-[data-template=kelir] .im .gd-title p{font-size:18px;line-height:1.35}
-[data-template=kelir] .im .gd-title h1{--besar:clamp(54px,17.4vw,76px);--ruang:min(100vw - 60px,350px);font-size:min(var(--besar),calc(var(--ruang)/var(--kata)/.56));line-height:.92;margin:8px 0 14px;overflow-wrap:normal}
+[data-template=kelir] .im .gd-title p{font-size:18px;line-height:1.35;max-width:calc(100vw - 92px);margin-inline:auto}
+[data-template=kelir] .im .gd-title h1{--besar:clamp(50px,16.4vw,72px);--ruang:min(100vw - 96px,330px);font-size:min(var(--besar),calc(var(--ruang)/var(--kata)/.56));line-height:.92;margin:8px 0 14px;overflow-wrap:normal}
 [data-template=kelir] .im .gd-title h1 i{font-style:normal}
 [data-template=kelir] .im[data-open] #open-invitation{opacity:0;pointer-events:none;transition:opacity .4s}
 [data-template=kelir] .im-garden #open-invitation{filter:drop-shadow(0 6px 12px #4a2c1560)}
 .kl-foto{position:absolute;left:0;right:0;top:0;height:54svh;-webkit-mask-image:linear-gradient(#000 54%,transparent 94%);mask-image:linear-gradient(#000 54%,transparent 94%);overflow:hidden}
 .kl-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
-[data-template=kelir] .im .im-slide[data-stop=penutup]{justify-content:flex-start;padding:47svh 0 calc(190px + env(safe-area-inset-bottom))}
+[data-template=kelir] .im .im-slide[data-stop=penutup]{justify-content:flex-start;padding:50svh 0 calc(190px + env(safe-area-inset-bottom))}
 [data-template=kelir] .im [data-stop=penutup] .im-panel{min-height:0;padding:0;display:block;width:min(calc(100vw - 56px),350px)}
 
 body[data-template=kelir] .preview-banner{left:50%;right:auto;top:10px;translate:-50% 0;width:max-content;max-width:calc(100vw - 150px);padding:5px 12px;background:#fbf1dde6;color:#4a3527;font-size:12px;border-radius:99px}

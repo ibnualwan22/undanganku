@@ -39,7 +39,7 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Taman Melati:** taman cat air; pintu gebyok terbuka, tanaman tumbuh satu per satu, dan setiap ucapan menambah satu melati.
 - **Hanami:** sakura dan rumah teh Jepang; pintu kertas bergeser, pagi berganti malam berlampion, dan setiap ucapan menambah satu bangau kertas.
 - **Sungai Nil:** perahu di Sungai Nil; papirus terurai, nama pasangan ditulis dalam hieroglif, dan setiap ucapan menyalakan satu fanus.
-- **Kelir:** pagelaran wayang di atas awan; gunungan berputar membuka kelir, Rama dan Shinta menggerakkan tangannya, dan setiap ucapan menumbuhkan satu daun emas.
+- **Kelir:** pagelaran wayang di panggung kayu berukir; gunungan berputar dan Garuda melintas saat dibuka, Rama dan Shinta menggerakkan tangannya, kereta kencana berjalan di atas awan, dan setiap ucapan menumbuhkan satu daun emas.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
 Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
@@ -221,7 +221,7 @@ tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama
 tools/nil/                              Alat pemotong gambar dan font Sungai Nil
-tools/kelir/                            Alat pemotong gambar, awan kertas, dan font Kelir
+tools/kelir/                            Alat pemotong gambar, tanaman kertas, dan font Kelir
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 
