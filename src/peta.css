@@ -1,25 +1,25 @@
-/* Kampung Hajatan: paper, wood and maroon cloth around a pixel map. One step (--p) is one drawn pixel of the frames. */
+/* Pixel maps (Kampung Hajatan, Pesta Istana): the page around the map, first in paper, wood and maroon cloth. One step (--p) is one drawn pixel of the frames. */
 @font-face { font-family: 'Jersey 10'; src: url('../assets/fonts/jersey-10.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Jersey 15'; src: url('../assets/fonts/jersey-15.woff2') format('woff2'); font-display: block; }
 
-.kampung {
+.dunia {
   --tinta: #3a1c2c; --kertas: #f8ebcd; --kertas-2: #ecd7a9; --genteng: #b04a2c; --marun: #8a2c3c; --emas: #e3a83f; --daun: #55722a; --p: 3px;
   --bingkai: 0 calc(-1 * var(--p)) 0 0 var(--tinta), 0 var(--p) 0 0 var(--tinta), calc(-1 * var(--p)) 0 0 0 var(--tinta), var(--p) 0 0 0 var(--tinta);
   --kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 16 16' shape-rendering='crispEdges' fill='%23a8404c'%3E%3Cpath d='M2 1h2v1h1v2H4v1H3V4H2V3H1V2h1zM12 1h2v1h1v1h-1v1h-1v1h-1V4h-1V2h1zM3 11h1v1h1v2H4v1H2v-1H1v-1h1v-1h1zM12 11h1v1h1v1h1v1h-1v1h-2v-1h-1v-2h1zM7 7h2v2H7z'/%3E%3C/svg%3E");
   position: fixed; inset: 0; overflow: hidden; background: #4c6a28; color: var(--tinta); font: 400 20px/1.3 'Jersey 15', ui-monospace, monospace; letter-spacing: .01em; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: none;
 }
-.kampung *, .kampung *::before, .kampung *::after { box-sizing: border-box; }
-.kampung [hidden] { display: none !important; }
-.kampung :where(h1, h2, h3, p, ul, ol, figure, blockquote, fieldset) { margin: 0; padding: 0; border: 0; }
-.kampung :where(h1, h2, h3, strong) { font-family: 'Jersey 10', 'Jersey 15', monospace; font-weight: 400; line-height: 1; text-wrap: balance; color: inherit; letter-spacing: .01em; }
-.kampung canvas { image-rendering: pixelated; }
-.kampung :where(svg) { width: 24px; height: 22px; fill: currentColor; display: block; flex: none; }
-.kampung :where(button) { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0; border-radius: 0; padding: 0; touch-action: manipulation; }
-.kampung :focus-visible { outline: 3px solid #fff6e0; outline-offset: 5px; }
-.kampung dialog :focus-visible, .kp-kartu :focus-visible, .kp-bicara :focus-visible { outline-color: var(--marun); }
-.kampung h2:focus-visible { outline: 0; }
+.dunia *, .dunia *::before, .dunia *::after { box-sizing: border-box; }
+.dunia [hidden] { display: none !important; }
+.dunia :where(h1, h2, h3, p, ul, ol, figure, blockquote, fieldset) { margin: 0; padding: 0; border: 0; }
+.dunia :where(h1, h2, h3, strong) { font-family: 'Jersey 10', 'Jersey 15', monospace; font-weight: 400; line-height: 1; text-wrap: balance; color: inherit; letter-spacing: .01em; }
+.dunia canvas { image-rendering: pixelated; }
+.dunia :where(svg) { width: 24px; height: 22px; fill: currentColor; display: block; flex: none; }
+.dunia :where(button) { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; background: none; border: 0; border-radius: 0; padding: 0; touch-action: manipulation; }
+.dunia :focus-visible { outline: 3px solid #fff6e0; outline-offset: 5px; }
+.dunia dialog :focus-visible, .kp-kartu :focus-visible, .kp-bicara :focus-visible { outline-color: var(--marun); }
+.dunia h2:focus-visible { outline: 0; }
 .kp-peta { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; opacity: 0; transition: opacity .5s steps(6); }
-.kampung:not([data-tahap=muat]) .kp-peta { opacity: 1; }
+.dunia:not([data-tahap=muat]) .kp-peta { opacity: 1; }
 
 /* Buttons */
 .kp-tombol { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 18px 10px; margin: var(--p); background: var(--kertas-2); color: var(--tinta); font: 400 24px/1 'Jersey 10', monospace; text-align: center; text-decoration: none; box-shadow: var(--bingkai), inset 0 -5px 0 0 #cfae72, inset 0 3px 0 0 #fff5da; }
@@ -31,11 +31,12 @@
 
 /* Title */
 .kp-muka { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px; padding: max(26px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); overflow-y: auto; transition: opacity .45s steps(5), visibility 0s .45s; }
-.kampung[data-tahap=main] .kp-muka { opacity: 0; visibility: hidden; pointer-events: none; }
+.dunia[data-tahap=main] .kp-muka { opacity: 0; visibility: hidden; pointer-events: none; }
 .kp-judul { text-align: center; color: #fff3d0; font-size: 22px; --g: 3px; text-shadow: var(--g) 0 var(--tinta), calc(-1 * var(--g)) 0 var(--tinta), 0 var(--g) var(--tinta), 0 calc(-1 * var(--g)) var(--tinta), var(--g) var(--g) var(--tinta), calc(-1 * var(--g)) var(--g) var(--tinta), var(--g) calc(-1 * var(--g)) var(--tinta), calc(-1 * var(--g)) calc(-1 * var(--g)) var(--tinta), 0 6px var(--tinta); }
 .kp-judul h1 { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .22em; margin: 4px 0 8px; font-size: clamp(52px, 17vw, 92px); line-height: .82; color: #ffd873; --g: 4px; overflow-wrap: anywhere; }
 .kp-judul h1 i { font-style: normal; color: #fff3d0; }
 .kp-judul h1 span { white-space: nowrap; }
+.kp-judul h1.kp-patah span { white-space: normal; }
 .kp-kartu h2 { font-size: 30px; }
 .kp-undang { gap: 10px; padding-top: 16px; }
 .kp-undang .kp-tautan { margin-top: -6px; }
@@ -44,8 +45,8 @@
 .kp-pemilih .kp-untuk { margin-top: 10px; }
 .kp-untuk strong { display: block; font-size: 32px; overflow-wrap: anywhere; }
 .kp-untuk label { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-align: left; }
-.kampung :where(input:not([type=radio], [type=checkbox]), textarea) { width: 100%; min-height: 46px; padding: 8px 12px; font: inherit; color: inherit; background: #fffaf0; border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px #c9a468; appearance: none; }
-.kampung input:focus, .kampung textarea:focus { outline: 0; box-shadow: inset 0 0 0 3px var(--marun); }
+.dunia :where(input:not([type=radio], [type=checkbox]), textarea) { width: 100%; min-height: 46px; padding: 8px 12px; font: inherit; color: inherit; background: #fffaf0; border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px #c9a468; appearance: none; }
+.dunia input:focus, .dunia textarea:focus { outline: 0; box-shadow: inset 0 0 0 3px var(--marun); }
 .kp-cermin { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 0; }
 .kp-cermin > div { width: 176px; }
 .kp-cermin canvas { width: 112px; height: 176px; display: block; margin: 0 auto; }
@@ -88,15 +89,16 @@
 .kp-bicara { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(calc(100% - 30px), 600px); display: flex; align-items: flex-end; gap: 14px; padding: 16px 18px 12px; background: var(--kertas); box-shadow: var(--bingkai), inset 0 0 0 3px var(--kertas), inset 0 0 0 6px #dcbf86; animation: kp-naik .22s steps(4); }
 .kp-bicara canvas { position: absolute; left: 14px; bottom: 100%; width: 110px; height: 110px; }
 .kp-bicara > div { flex: 1; min-width: 0; }
-.kp-bicara h2 { position: absolute; left: 0; top: -30px; padding: 4px 14px 7px; font-size: 24px; background: var(--marun); color: #fff0cf; box-shadow: var(--bingkai); }
+.kp-bicara h2 { position: absolute; left: 0; bottom: calc(100% - 10px); padding: 4px 14px 7px; font-size: 24px; background: var(--marun); color: #fff0cf; box-shadow: var(--bingkai); }
 .kp-bicara canvas:not([hidden]) + div h2 { left: 134px; }
+.kp-belum { visibility: hidden; }
 .kp-bicara p { min-height: 2.6em; font-size: 22px; line-height: 1.22; padding-top: 4px; }
 .kp-jawab { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .kp-jawab .kp-tombol { flex: 1 1 130px; padding-inline: 8px; }
 
 /* Boards */
-.kampung dialog { color: var(--tinta); border: 0; }
-.kampung dialog::backdrop { background: rgba(40, 18, 34, .42); }
+.dunia dialog { color: var(--tinta); border: 0; }
+.dunia dialog::backdrop { background: rgba(40, 18, 34, .42); }
 .kp-panel { position: fixed; inset: auto 0 0; width: min(100%, 620px); max-width: none; max-height: min(82dvh, 760px); margin: 0 auto; padding: 0; background: var(--kertas); box-shadow: 0 0 0 var(--p) var(--tinta); overflow: hidden; }
 .kp-panel[open] { display: flex; flex-direction: column; animation: kp-naik .26s steps(5); }
 .kp-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px 14px 20px; background: var(--marun) var(--kawung) 0 0 / 48px; color: #fff0cf; box-shadow: inset 0 -3px 0 0 var(--tinta), inset 0 -6px 0 0 var(--emas); }
@@ -197,4 +199,4 @@
   .kp-judul h1 { flex-direction: column; font-size: clamp(44px, 8vw, 64px); } .kp-kartu { width: min(36vw, 300px); padding: 10px 16px 4px; } .kp-cermin canvas { width: 56px; height: 88px; } .kp-warna { margin: 0; } .kp-warna button { height: 38px; }
   .kp-bicara canvas { width: 88px; height: 88px; } .kp-bicara canvas:not([hidden]) + div h2 { left: 112px; }
 }
-@media (prefers-reduced-motion: reduce) { .kampung *, .kampung *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dunia *, .dunia *::before { animation: none !important; transition: none !important; } }

@@ -45,10 +45,17 @@ Sisanya untuk suasana: panggung rebana (musik), bakso, es dawet, prasmanan, dapu
 
 ## Cara kerja
 
-- `src/kampung-awal.js` menyambungkan data undangan dan server; `src/kampung.js` mengurus sampul, tombol, percakapan, papan, dan formulir.
-- `src/kampung-gim.js` menggambar peta dan menggerakkan tokoh. Tidak memakai pustaka luar.
+Mesinnya dipakai bersama dengan [Pesta Istana](istana-design.md):
+
+- `src/peta-awal.js` menyambungkan data undangan dan server, lalu memuat dunia sesuai desainnya; `src/peta-halaman.js` mengurus sampul, tombol, percakapan, papan, dan formulir; `src/peta-isi.js` membentuk isi setiap papan.
+- `src/peta-gim.js` menggambar peta dan menggerakkan tokoh. Tidak memakai pustaka luar. `src/peta-alat.js` mencari jalan dan melukis tanah, `src/peta-tokoh.js` mengganti warna baju, `src/peta-suara.js` membunyikan musik.
+- `src/peta.css` adalah gaya bersama.
+
+Yang khusus Kampung:
+
+- `src/kampung.js` mengumpulkan warna, musik, lampu, hiasan, dan tulisan di papan.
 - `src/kampung-peta.js` mengatur letak semua benda, tempat duduk, dan jalan. **Ubah berkas ini untuk menata ulang.** Tes memeriksa bahwa semua tempat masih bisa dicapai.
-- `src/kampung-isi.js` berisi kalimat para tokoh dan bentuk setiap papan.
+- `src/kampung-isi.js` berisi kalimat para tokoh dan kata-kata di tombol.
 - `src/kampung-atlas.js` dihasilkan oleh `tools/kampung/potong.py`; jangan diubah dengan tangan.
 - Jawaban RSVP menyimpan `figure` (tokoh dan warna). Kolomnya ditambahkan di PostgreSQL saat aplikasi pertama kali terhubung, tanpa menaikkan nomor migrasi, supaya versi aplikasi yang lebih lama tetap bisa memakai database yang sama.
 - `GET /api/invitations/:slug/guests` mengembalikan tamu yang boleh tampil.
