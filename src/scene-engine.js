@@ -63,7 +63,7 @@ export class Walk {
     this.stops = []; const n = used.length - 1, fine = 60, lengths = [0]; let last = this.curve.getPoint(0);
     for (let i = 1; i <= n * fine; i++) { const p = this.curve.getPoint(i / (n * fine)); lengths.push(lengths.at(-1) + p.distanceTo(last)); last = p; }
     this.lengths = lengths;
-    used.forEach((p, i) => { if (p.stop) this.stops.push({ key: p.stop, at: lengths[i * fine], p: new T.Vector3(...p.p), look: new T.Vector3(...p.look).sub(new T.Vector3(...p.p)).normalize(), drift: p.drift ?? .7, shift: p.shift ?? null }); });
+    used.forEach((p, i) => { if (p.stop) this.stops.push({ key: p.stop, at: lengths[i * fine], p: new T.Vector3(...p.p), look: new T.Vector3(...p.look).sub(new T.Vector3(...p.p)).normalize(), drift: p.drift ?? .7, shift: p.shift ?? null, gaze: p.gaze ?? null }); });
     this.stops.sort((a, b) => a.at - b.at); this.out = { p: new T.Vector3(), turn: 0, tilt: 0, shift: 1 }; this.ahead = new T.Vector3(); this.pace();
   }
   // How long every bit of the route takes: long corridors are walked briskly and turns are taken slowly.
@@ -80,7 +80,9 @@ export class Walk {
   valueAt(time) { const c = this.clock; let a = 0, b = c.length - 1; if (time >= c[b]) return b / this.steps; while (b - a > 1) { const m = a + b >> 1; c[m] <= time ? a = m : b = m; } return (a + clamp((time - c[a]) / (c[b] - c[a] || 1))) / this.steps; }
   point(l, target) { let a = 0, b = this.lengths.length - 1; while (b - a > 1) { const m = a + b >> 1; this.lengths[m] <= l ? a = m : b = m; } const f = (l - this.lengths[a]) / (this.lengths[b] - this.lengths[a] || 1); return this.curve.getPoint((a + clamp(f)) / (this.lengths.length - 1), target); }
   distance(i) { return this.stops[Math.min(i + 1, this.stops.length - 1)].at - this.stops[i].at; }
-  // `read[i]` is how far the guest has read slide i; the camera leans in with it.
+  // `read[i]` is how far the guest has read slide i; the camera leans in with it. A stop with `gaze` is
+  // reached without looking down the route, as from a seat that carries the guest; the number tells after
+  // which part of the way the head starts to turn.
   pose(value, read) {
     const n = this.stops.length - 1, i = Math.min(n, Math.floor(clamp(value, 0, n))), f = i === n ? 0 : clamp(value - i), a = this.stops[i], b = this.stops[Math.min(n, i + 1)], l = mix(a.at, b.at, f), { p } = this.out;
     this.point(l, p); this.point(Math.min(this.lengths.at(-1), l + 2.4), this.ahead); this.ahead.sub(p);
@@ -89,7 +91,7 @@ export class Walk {
     const leave = smooth(0, .52, f), arrive = smooth(.42, 1, f), far = Math.hypot(this.ahead.x, this.ahead.z), beside = a.look.dot(b.look) > .8 && b.at - a.at < 6 ? .16 : 1;
     const trust = smooth(.8, 2, far) * (1 - smooth(.3, .7, Math.abs(this.ahead.y) / (far + .01))) * beside, yaw = v => Math.atan2(v.x, -v.z), pitch = v => Math.asin(clamp(v.y, -1, 1));
     const middle = [mix(mix(yaw(a.look), yaw(b.look), f), Math.atan2(this.ahead.x * .4, Math.max(.6, -this.ahead.z)), trust), mix(mix(pitch(a.look), pitch(b.look), f), clamp(this.ahead.y / (far + .01) * .5 - .05, -.3, .3), trust)];
-    const [turn, tilt] = [yaw, pitch].map((angle, k) => mix(mix(angle(a.look), middle[k], leave), angle(b.look), arrive));
+    const [turn, tilt] = [yaw, pitch].map((angle, k) => b.gaze !== null && b !== a ? mix(angle(a.look), angle(b.look), smooth(b.gaze, 1, f)) : mix(mix(angle(a.look), middle[k], leave), angle(b.look), arrive));
     if (read) { p.addScaledVector(a.look, a.drift * (read[i] || 0) * (1 - leave)); if (b !== a) p.addScaledVector(b.look, b.drift * (read[i + 1] || 0) * arrive); } this.out.turn = turn; this.out.tilt = tilt; this.out.shift = (a.shift ?? 1) * (1 - leave) + (b.shift ?? 1) * arrive; return this.out;
   }
 }
