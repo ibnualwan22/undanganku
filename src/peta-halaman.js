@@ -96,8 +96,9 @@ export async function mulaiPeta({ dunia, wadah, data, mode, guest = '', ambilTam
   async function bicara({ siapa, nama: n, teks }, jawaban) {
     const nomor = ++ketikan, p = kotakBicara.querySelector('p'), pilihan = $('.kp-jawab'); kotakBicara.hidden = false; $('.kp-aksi').hidden = true; kotakBicara.setAttribute('aria-label', n); kotakBicara.querySelector('h2').textContent = n; gambarWajah(kotakBicara.querySelector('canvas'), siapa); gim.jeda(true, .1); $('.kp-tongkat').hidden = true;
     pilihan.innerHTML = jawaban.map((j, i) => `<button type="button" class="kp-tombol ${i ? '' : 'kp-tombol-utama'}">${esc(j.teks)}</button>`).join(''); [...pilihan.children].forEach((b, i) => { b.onclick = () => { tutupBicara(); jawaban[i].aksi?.(); }; }); pilihan.firstElementChild.focus({ preventScroll: true }); akhirBicara = null;
-    if (kurangGerak.matches) { p.textContent = teks; return; } p.textContent = ''; p.style.minHeight = ''; akhirBicara = () => { ketikan++; p.textContent = teks; akhirBicara = null; };
-    for (let i = 1; i <= teks.length; i++) { if (nomor !== ketikan) return; p.textContent = teks.slice(0, i); if (i % 3 === 0) suara.ketik(); await tunggu(/[.,!?]/.test(teks[i - 1]) ? 130 : 22); } akhirBicara = null;
+    if (kurangGerak.matches) { p.textContent = teks; return; } const sudah = document.createElement('span'), belum = document.createElement('span'); belum.className = 'kp-belum'; p.replaceChildren(sudah, belum); // the unwritten rest keeps its place, so the box never grows
+    akhirBicara = () => { ketikan++; p.textContent = teks; akhirBicara = null; };
+    for (let i = 1; i <= teks.length; i++) { if (nomor !== ketikan) return; sudah.textContent = teks.slice(0, i); belum.textContent = teks.slice(i); if (i % 3 === 0) suara.ketik(); await tunggu(/[.,!?]/.test(teks[i - 1]) ? 130 : 22); } akhirBicara = null;
   }
   function tutupBicara() { ketikan++; kotakBicara.hidden = true; akhirBicara = null; lepas(); }
   kotakBicara.addEventListener('click', e => { if (!e.target.closest('button')) akhirBicara?.(); });
