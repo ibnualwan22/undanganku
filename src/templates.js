@@ -88,6 +88,12 @@ export const templates = [
     preview: '/demo/istana', brideChoice: true,
   },
   {
+    id: 'photobox', name: 'Photobox', layout: 'immersive', status: 'ready', category: 'Galeri foto', sheets: true,
+    description: 'Tirai studio terbuka, hitungan 3-2-1, lalu foto kalian keluar tercetak lembar demi lembar. Grid-nya selalu rapi untuk 8 sampai 30 foto, dan setiap doa ditempel dengan bingkai pilihan tamunya.',
+    palette: ['#d8362a', '#f4c64e', '#4f8fd8'], decoration: '', poster: '/assets/photobox/sampul.webp',
+    preview: '/demo/photobox',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

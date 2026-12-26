@@ -39,9 +39,11 @@ const flick=async distance=>{const touch=(type,y)=>send('Input.dispatchTouchEven
 const motion=value=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
 const drawn=()=>evaluate("(()=>{const box=document.querySelector('.im-stage');return document.querySelector('.im').dataset.ready!==undefined&&box.querySelector('canvas')?.width>0;})()");
 // Optional: name one design to test it alone, e.g. node tests/immersive-browser.mjs tirai-maroon
-const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati','hanami','taman-riyadh','sungai-nil','kelir'];
-// The painted garden walks through a flat painting, so it has no 3D camera and one slide more: the quote.
-const garden=design=>['taman-melati','hanami','taman-riyadh','sungai-nil','kelir'].includes(design);
+const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati','hanami','taman-riyadh','sungai-nil','kelir','photobox'];
+// A painting or a cloth is flat, so these designs have no 3D camera and one slide more: the quote.
+const garden=design=>['taman-melati','hanami','taman-riyadh','sungai-nil','kelir','photobox'].includes(design);
+// Photobox puts its photos on sheets, so the number of gallery slides follows its package.
+const sheets=design=>Array.from({length:design==='photobox'?5:3},(_,i)=>'galeri-'+i);
 // ?scene=manual draws one picture per slide instead of a film, which keeps this quick without a GPU.
 const draw=()=>evaluate("(()=>{const s=window.invitationStage;for(let i=0;i<2;i++)s.step(.05,window.clock=(window.clock||0)+.05);return true;})()");
 try{
@@ -67,10 +69,10 @@ try{
   // The camera is held steady: no hops between two pictures and no whip pans, even with uneven frame times.
   await navigate('demo/'+design+'?scene=manual');await until("window.invitationStage");await click('#open-invitation');
   if(garden(design)){
-   const rough=await evaluate(`(()=>{const s=window.invitationStage;s.painter.draw=s.scene.draw=()=>{};const found=[];let t=1,k=0;
-    for(let stop=1;stop<s.sets.length;stop++){s.goTo(stop);let p=s.held,v=0,hop=0;
-     for(let i=0;i<300;i++){const dt=[.0167,.02,.014,.024,.012,.0175][k++%6];s.step(dt,t+=dt);const speed=(s.held-p)/dt;hop=Math.max(hop,Math.abs(speed-v)*dt);p=s.held;v=speed;}
-     if(hop>.004||Math.abs(s.held-stop)>.002||s.sets[stop].t<1.5)found.push([s.sets[stop].key,hop.toFixed(4),s.held,s.sets[stop].t]);}
+   const rough=await evaluate(`(()=>{const s=window.invitationStage;for(const part of [s.painter,s.scene,s.cloth])if(part)part.draw=()=>{};const found=[],place=()=>s.held??s.value;let t=1,k=0;
+    for(let stop=1;stop<s.marks.length;stop++){s.goTo(stop);let p=place(),v=0,hop=0;
+     for(let i=0;i<300;i++){const dt=[.0167,.02,.014,.024,.012,.0175][k++%6];s.step(dt,t+=dt);const speed=(place()-p)/dt;hop=Math.max(hop,Math.abs(speed-v)*dt);p=place();v=speed;}
+     if(hop>.004||Math.abs(place()-stop)>.002||s.sets&&s.sets[stop].t<1.5)found.push([stop,hop.toFixed(4),place(),s.sets?.[stop].t]);}
     return found;})()`);
    assert.deepEqual(rough,[]);console.log('PASS: steady walk, every slide planted · '+design);continue;
   }
@@ -87,7 +89,7 @@ try{
  for(const design of designs){
   for(const [width,height,mobile] of [[320,568,true],[390,844,true],[768,1024,true],[1440,900,false]]){
    await viewport(width,height,mobile);await navigate('demo/'+design+'?scene=manual');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');await draw();await noOverflow(width);
-   const keys=await evaluate("[...document.querySelectorAll('.im-slide')].map(el=>el.dataset.stop)");assert.deepEqual(keys,['sampul','salam',...(garden(design)?['ayat']:[]),'mempelai-0','mempelai-1','acara-0','hitung','acara-1','cerita','galeri-0','galeri-1','galeri-2','hadir','ucapan','hadiah','penutup']);
+   const keys=await evaluate("[...document.querySelectorAll('.im-slide')].map(el=>el.dataset.stop)");assert.deepEqual(keys,['sampul','salam',...(garden(design)?['ayat']:[]),'mempelai-0','mempelai-1','acara-0','hitung','acara-1','cerita',...sheets(design),'hadir','ucapan','hadiah','penutup']);
    const outside=await evaluate(`[...document.querySelectorAll('.im-panel :is(h2,h3,p,a,button,input,select,textarea,dd)')].filter(el=>{const r=el.getBoundingClientRect();return r.width>1&&!el.closest('.rsvp-trap')&&(r.left<-1||r.right>${width}+1);}).map(el=>el.textContent.slice(0,30))`);assert.deepEqual(outside,[]);
    for(const key of keys.slice(2)){await click('#im-next');await at(key);await draw();}
    assert.equal(await evaluate("document.querySelector('#im-next').hidden"),true);

@@ -10,7 +10,7 @@ import { getTemplate } from '../src/templates.js';
 const draftFor = id => { const draft = newInvitation('uji', id); return validateInvitation(draft, draft.id); };
 
 test('every walk-through design can be saved and centres each portrait in its frame', () => {
-  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil', 'kelir']) {
+  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil', 'kelir', 'photobox']) {
     const draft = draftFor(id);
     assert.equal(draft.templateId, id);
     assert.equal(getTemplate(id).layout, 'immersive');
@@ -100,10 +100,10 @@ test('the 3D files are only requested by the 3D designs, and every asset they na
   const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   assert.ok(!(await read('invitation.html')).includes('immersive'));
   assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
-  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/hanami.css', 'src/riyadh.css', 'src/nil.css', 'src/nil-papers.js', 'src/kelir.css', 'src/kelir-papers.js', 'src/templates.js'])
-    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|hanami|riyadh|nil|kelir|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/hanami.css', 'src/riyadh.css', 'src/nil.css', 'src/nil-papers.js', 'src/kelir.css', 'src/kelir-papers.js', 'src/photobox.css', 'src/photobox-isi.js', 'src/photobox-contoh.js', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|hanami|riyadh|nil|kelir|photobox|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
   // The painted gardens stay light: they never ask for the 3D library.
-  for (const file of ['src/garden.js', 'src/garden-gl.js', 'src/taman.js', 'src/taman-sets.js', 'src/hanami.js', 'src/hanami-sets.js', 'src/riyadh.js', 'src/riyadh-sets.js', 'src/nil.js', 'src/nil-sets.js', 'src/nil-papers.js', 'src/nil-names.js', 'src/kelir.js', 'src/kelir-sets.js', 'src/kelir-papers.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
+  for (const file of ['src/garden.js', 'src/garden-gl.js', 'src/taman.js', 'src/taman-sets.js', 'src/hanami.js', 'src/hanami-sets.js', 'src/riyadh.js', 'src/riyadh-sets.js', 'src/nil.js', 'src/nil-sets.js', 'src/nil-papers.js', 'src/nil-names.js', 'src/kelir.js', 'src/kelir-sets.js', 'src/kelir-papers.js', 'src/photobox.js', 'src/photobox-tirai.js', 'src/photobox-bingkai.js', 'src/photobox-susunan.js', 'src/photobox-isi.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
 });
 
 test('names are spelled by sound in hieroglyphs, and the couple can switch them off', async () => {

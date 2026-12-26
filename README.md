@@ -42,9 +42,10 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Kelir:** pagelaran wayang di panggung kayu berukir; gunungan berputar dan Garuda melintas saat dibuka, Rama dan Shinta menggerakkan tangannya, kereta kencana berjalan di atas awan, dan setiap ucapan menumbuhkan satu daun emas.
 - **Kampung Hajatan:** undangan yang dijelajahi seperti gim pixel; tamu memilih tokoh, berjalan di kampung Jawa, membuka isi undangan di setiap tempat, dan yang akan hadir ikut muncul di peta bersama nama serta ucapannya.
 - **Pesta Istana:** dongeng kerajaan dengan mesin yang sama; gerbang kastel terangkat, tamu menghadap putri dan pangeran di singgasana, dan naga kecil terbang menemani. Putrinya bisa berhijab atau tidak, dipilih di **Pasangan & teks → Putri di singgasana**.
+- **Photobox:** studio foto mandiri; tirai terbuka setelah hitungan 3-2-1, foto pasangan tampil sebagai lembar cetak dengan paket 8, 12, 18, 24, atau 30 foto, dan setiap ucapan memakai bingkai pilihan tamunya.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`; Photobox di `/demo/photobox`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`; Photobox di `docs/photobox-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -52,7 +53,7 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/
 
 - **Pasangan & teks:** identitas, keluarga, sapaan tamu, tanggal utama, zona waktu, kota, kata pembuka, dan penutup.
 - **Acara & peta:** beberapa acara, waktu, tempat, alamat, tombol lokasi, dan peta embed.
-- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto.
+- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
 - **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.
@@ -179,6 +180,7 @@ node tests/monochrome-browser.mjs
 node tests/champagne-browser.mjs
 node tests/peta-browser.mjs kampung
 node tests/peta-browser.mjs istana
+node tests/photobox-browser.mjs
 node tests/immersive-browser.mjs   # desain 3D, Taman Melati, dan Hanami; bisa diuji satu: tambahkan karpet-sadu
 ```
 
@@ -209,6 +211,7 @@ src/kelir*.js, src/kelir.css              Kelir: wayang, gunungan, awan, dan gay
 src/peta-*.js, src/peta.css               Mesin undangan yang bisa dijelajahi (Kampung Hajatan dan Pesta Istana)
 src/kampung*.js                           Kampung Hajatan: letak benda, tokoh, percakapan, dan musik
 src/istana*.js, src/istana.css            Pesta Istana: letak benda, tokoh, percakapan, musik, dan gaya
+src/photobox*.js, src/photobox.css        Photobox: tirai, lembar foto, susunan, dan editor di admin
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
@@ -227,6 +230,7 @@ docs/nil-design.md                      Keputusan desain Sungai Nil
 docs/kelir-design.md                    Keputusan desain Kelir
 docs/kampung-design.md                  Keputusan desain Kampung Hajatan
 docs/istana-design.md                   Keputusan desain Pesta Istana
+docs/photobox-design.md                 Keputusan desain Photobox dan panduan jumlah foto
 tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama

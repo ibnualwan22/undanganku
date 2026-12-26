@@ -430,3 +430,11 @@ Latarnya magenta, bukan biru, karena atap kastelnya biru. Gambar pria berbatik d
 17. **Motif tanah (tanpa latar magenta)**
 
    > Same pixel art style, pixel size and colors as the attached pictures. Six ground textures seen straight from above, arranged as six equal squares in 3 columns and 2 rows, separated by white lines: short lush green lawn with tiny white flowers; pale sandstone garden gravel with a few small stones; light ivory cobblestone street with a little grass in the gaps; polished marble palace tiles in cream and soft grey; calm blue moat water with gentle ripples and a few lily pads; red royal carpet with a gold border pattern. Each texture fills its whole square evenly from edge to edge, no objects, no shadows, no perspective, even light, suitable for seamless tiling. No text. Square image, high resolution.
+
+## Photobox
+
+Tirai digambar dengan shader di browser, sedangkan bingkai dan stiker berupa CSS dan SVG yang ditulis untuk proyek ini. Tidak ada gambar dari luar.
+
+- `public/assets/photobox/tirai.webp` dan `sampul.webp` dipotret dari desainnya sendiri.
+- Foto di demo adalah potongan dari foto contoh dan dua potret yang sudah ada di proyek (`src/photobox-contoh.js`).
+- Huruf: **Gasoek One**, **Yusei Magic**, **Familjen Grotesk**, dan **DSEG7**, semuanya berlisensi SIL Open Font License dan dipangkas ke huruf Latin. Teks lisensinya ada di samping setiap font (`*-OFL.txt`).

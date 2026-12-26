@@ -32,6 +32,10 @@ export async function loadInvitation(){
       data.sections={gifts:true};data.giftIntro='Contoh tampilan rekening. Nomor di bawah hanya simulasi, bukan untuk pembayaran.';
       data.accounts=[{bank:'BSI',number:'0000000000',holder:'CONTOH REKENING',qr:''}];
     }
+    if(template.sheets){
+      const {fotoContoh,ucapanContoh}=await import('./photobox-contoh.js');
+      Object.assign(data,{gallery:fotoContoh,sampleWishes:ucapanContoh,galleryPlan:fotoContoh.length,couplePhoto:'/assets/wedding-details.jpg',quote:'Di antara begitu banyak foto, yang paling kutunggu adalah yang ada kamu di dalamnya.'});
+    }
     if(template.layout==='portrait'){
       data.couple[0].name='Alya';data.couple[0].fullName='Alya Putri';data.couple[1].name='Raka';data.couple[1].fullName='Raka Pratama';
       data.couple[0].portrait={src:portraitDemoAssets[0],x:8,y:42,zoom:1.05};

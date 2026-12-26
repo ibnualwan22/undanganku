@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { AppError, newInvitation, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { findRecord, checkRevision } from './store.mjs';
 import { hashPassword, verifyPassword, createAuth } from './auth.mjs';
+import { isFrame } from '../src/photobox-bingkai.js';
+import { findTemplate } from '../src/templates.js';
 import { storageStatus, uploadMedia } from './uploads.mjs';
 import { signDirectUpload, completeDirectUpload } from './direct-uploads.mjs';
 
@@ -93,7 +95,7 @@ export async function createAPI({store,env,directory}) {
         const record={id,slug:`undangan-${id.slice(0,8)}`,revision:1,createdAt:now,updatedAt:now,publishedAt:null,draft:newInvitation(id,input.templateId),published:null,responses:[]};
         const issued=await issueAccess();record.access=issued.access;
         record.draft.couple=[{name:'Mempelai Wanita',fullName:'Nama lengkap mempelai wanita',family:''},{name:'Mempelai Pria',fullName:'Nama lengkap mempelai pria',family:''}];
-        record.draft.gallery=[];record.draft.couplePhoto='';record.draft.story=[];record.draft.sections.story=false;record.draft.sections.gallery=false;
+        record.draft.gallery=[];record.draft.couplePhoto='';record.draft.story=[];record.draft.sections.story=false;record.draft.sections.gallery=Boolean(findTemplate(record.draft.templateId)?.sheets);
         await store.change(state=>{if(state.invitations.length>=1000)throw new AppError('Batas 1.000 undangan tercapai.');state.invitations.push(record);});
         json(res,201,{...editorRecord(record),credentials:issued.credentials});return;
       }
@@ -182,7 +184,7 @@ export async function createAPI({store,env,directory}) {
       const record=(await store.read()).invitations.find(item=>item.slug===slug&&item.published);
       if(!record)throw new AppError('Undangan belum diterbitkan atau tidak ditemukan.',404);
       if(method==='GET'&&!action){json(res,200,{...publicInvitation(record.published),slug});return;}
-      if(method==='GET'&&action==='wishes') {json(res,200,{wishes:record.published.sections.wishes?record.responses.filter(item=>item.visible&&item.message).slice(-100).reverse().map(({name,message})=>({name,message})):[]});return;}
+      if(method==='GET'&&action==='wishes') {json(res,200,{wishes:record.published.sections.wishes?record.responses.filter(item=>item.visible&&item.message).slice(-100).reverse().map(({name,message,figure})=>({name,message,...(isFrame(figure?.kind)?{frame:figure.kind}:{})})):[]});return;}
       if(method==='GET'&&action==='guests') {json(res,200,mapGuests(record));return;}
       if(method==='POST'&&action==='rsvp') {
         throttle(`rsvp:${record.id}:${req.socket.remoteAddress}`,30);
