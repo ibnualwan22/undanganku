@@ -21,6 +21,17 @@ export async function loadInvitation(){
       data.sections={gifts:true};data.giftIntro='Contoh tampilan rekening. Nomor di bawah adalah data simulasi, bukan untuk pembayaran.';
       data.accounts=[{bank:'BCA',number:'0000000000',holder:'CONTOH REKENING',qr:''},{bank:'Mandiri',number:'0000000000',holder:'CONTOH REKENING',qr:''}];
     }
+    if(template.layout==='immersive'){
+      Object.assign(data.couple[0],{name:'Salma',nameArabic:'سلمى',fullName:'Salma Azzahra',family:'Putri pertama\nBapak Yusuf Hidayat & Ibu Halimah',portrait:{src:portraitDemoAssets[0],x:50,y:36,zoom:1}});
+      Object.assign(data.couple[1],{name:'Faris',nameArabic:'فارس',fullName:'Faris Ramadhan',family:'Putra kedua\nBapak Hasan Basri & Ibu Aminah',portrait:{src:portraitDemoAssets[1],x:50,y:36,zoom:1}});
+      data.gallery.forEach((photo,index)=>{photo.caption=['Buket yang ia rangkai sendiri.','Taman, sebelum tamu datang.','Sore itu, semua orang ikut merayakan.'][index]||photo.caption;});
+      Object.assign(data.events[1],{start:'2027-06-20T18:30:00+07:00',end:'2027-06-20T21:00:00+07:00'});
+      data.quote='Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. (QS. Ar-Rum: 21)';
+      data.introduction='Dengan memohon rahmat Allah, kami mengundangmu hadir di hari pernikahan kami.';
+      data.closingText='Kehadiran dan doamu sudah lebih dari cukup bagi kami. Sampai jumpa di hari itu.';
+      data.sections={gifts:true};data.giftIntro='Contoh tampilan rekening. Nomor di bawah hanya simulasi, bukan untuk pembayaran.';
+      data.accounts=[{bank:'BSI',number:'0000000000',holder:'CONTOH REKENING',qr:''}];
+    }
     if(template.layout==='portrait'){
       data.couple[0].name='Alya';data.couple[0].fullName='Alya Putri';data.couple[1].name='Raka';data.couple[1].fullName='Raka Pratama';
       data.couple[0].portrait={src:portraitDemoAssets[0],x:8,y:42,zoom:1.05};

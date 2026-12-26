@@ -34,6 +34,24 @@ export const templates = [
     preview: '/demo/champagne-vows',
   },
   {
+    id: 'karpet-sadu', name: 'Karpet Sadu', layout: 'immersive', status: 'ready', category: 'Arab 3D', arabic: true,
+    description: 'Karpet tenun digelar menyusuri kota merah, dari pagi sampai malam. Kamera berjalan di setiap slide.',
+    palette: ['#ea6147', '#b4161c', '#1f8f86'], decoration: '', poster: '/assets/scenes/karpet-art.webp',
+    preview: '/demo/karpet-sadu',
+  },
+  {
+    id: 'tirai-maroon', name: 'Tirai Maroon', layout: 'immersive', status: 'ready', category: 'Arab 3D', arabic: true,
+    description: 'Tirai beludru terbuka satu per satu: pelaminan, ruang akad, jamuan, dan ratusan lilin.',
+    palette: ['#4d0817', '#f0d3bb', '#c9a274'], decoration: '', poster: '/assets/scenes/tirai-art.webp',
+    preview: '/demo/tirai-maroon',
+  },
+  {
+    id: 'taman-melati', name: 'Taman Melati', layout: 'immersive', status: 'ready', category: 'Floral',
+    description: 'Pintu gebyok terbuka ke taman tropis. Tangkai tumbuh, bunga mekar satu per satu, dan setiap doa menambah satu melati.',
+    palette: ['#f6eedc', '#24483a', '#e0a94a'], decoration: '', poster: '/assets/taman/sampul.webp',
+    preview: '/demo/taman-melati',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

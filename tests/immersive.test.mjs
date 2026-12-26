@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newInvitation, validateInvitation } from '../server/schema.mjs';
+import { coupleArabic, isArabic, stretch, withWaw } from '../src/arabic.js';
+import { hourOf, hoursFor, isNight } from '../src/day-hours.js';
+import { markup, slideKeys } from '../src/immersive.js';
+import { recropPortraits } from '../src/portraits.js';
+import { getTemplate } from '../src/templates.js';
+
+const draftFor = id => { const draft = newInvitation('uji', id); return validateInvitation(draft, draft.id); };
+
+test('every walk-through design can be saved and centres each portrait in its frame', () => {
+  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati']) {
+    const draft = draftFor(id);
+    assert.equal(draft.templateId, id);
+    assert.equal(getTemplate(id).layout, 'immersive');
+    assert.deepEqual(draft.couple.map(person => person.portrait.x), [50, 50]);
+  }
+  assert.deepEqual(draftFor('monochrome-vows').couple.map(person => person.portrait.x), [8, 92]);
+});
+
+test('Arabic names are kept as typed and anything else is refused', () => {
+  const draft = newInvitation('uji', 'karpet-sadu');
+  draft.couple[0].nameArabic = ' سلمى '; draft.couple[1].nameArabic = 'فارس';
+  assert.deepEqual(validateInvitation(draft, draft.id).couple.map(person => person.nameArabic), ['سلمى', 'فارس']);
+  for (const wrong of ['Salma', 'سلمى <b>', 'سلمى1']) { draft.couple[0].nameArabic = wrong; assert.throws(() => validateInvitation(draft, draft.id), /huruf Arab/); }
+  draft.couple[0].nameArabic = ''; assert.equal(validateInvitation(draft, draft.id).couple[0].nameArabic, '');
+});
+
+test('Arabic lettering needs both names and only lengthens letters that join', () => {
+  assert.equal(coupleArabic([{ nameArabic: 'سلمى' }, { nameArabic: '' }]), null);
+  assert.deepEqual(coupleArabic([{ nameArabic: 'سلمى' }, { nameArabic: 'فارس' }]), ['سلمى', 'وفارس']);
+  assert.equal(withWaw('أحمد'), 'وأحمد');
+  assert.ok(stretch('سلمى').includes('ـ'));
+  for (const name of ['سلمى', 'فارس', 'عبد الله', 'نور']) assert.equal(stretch(name).replaceAll('ـ', ''), name);
+  assert.equal(stretch('دارا'), 'دارا');
+  assert.equal(isArabic('Salma'), false);
+});
+
+test('the day follows the schedule, never runs backwards, and ends at night', () => {
+  const at = time => ({ start: `2027-06-20T${time}:00+07:00` });
+  const keys = ['sampul', 'salam', 'mempelai-0', 'mempelai-1', 'acara-0', 'hitung', 'acara-1', 'cerita', 'galeri-0', 'hadir', 'ucapan', 'hadiah', 'penutup'];
+  assert.equal(hourOf('2027-06-20T18:30:00+07:00', 'Asia/Jakarta'), 18.5);
+  assert.equal(hourOf('2027-06-20T18:30:00+07:00', 'Asia/Jayapura'), 20.5);
+  for (const events of [[at('09:00'), at('18:30')], [at('19:00'), at('10:00')], [at('00:30')], [at('13:00'), at('13:00')]]) {
+    const list = events.length > 1 ? keys : keys.filter(key => key !== 'acara-1'), hours = hoursFor(list, events, 'Asia/Jakarta');
+    assert.equal(hours.length, list.length);
+    hours.forEach((hour, i) => assert.ok(Number.isFinite(hour) && (!i || hour >= hours[i - 1]), `${list[i]} ${hour}`));
+    assert.ok(!isNight(hours[0]) && isNight(hours.at(-1)));
+  }
+});
+
+test('disabled sections leave no slide behind and guest text is escaped', () => {
+  const draft = draftFor('karpet-sadu'), context = { template: getTemplate('karpet-sadu'), icon: () => '', guest: '<img src=x onerror=alert(1)>', demo: false };
+  draft.couple[0].fullName = 'Salma <script>';
+  Object.keys(draft.sections).forEach(key => { draft.sections[key] = false; });
+  assert.deepEqual(slideKeys(draft), ['sampul', 'salam', 'mempelai-0', 'mempelai-1', 'acara-0', ...draft.events.slice(1).map((_, i) => `acara-${i + 1}`)]);
+  const html = markup({ data: draft, ...context });
+  assert.ok(!html.includes('<img src=x') && !html.includes('Salma <script>'));
+  for (const id of ['rsvp-form', 'wishes-list', 'save-calendar', 'countdown-ended', 'gift-title']) assert.ok(!html.includes(`id="${id}"`), id);
+});
+
+test('the garden gives the quote its own slide, frames the photos, and needs no Arabic names', () => {
+  const draft = draftFor('taman-melati'), context = { template: getTemplate('taman-melati'), icon: () => '', guest: 'Tamu', demo: false };
+  draft.quote = 'Agar kamu merasa tenteram kepadanya. (QS. Ar-Rum: 21)'; draft.sections.gallery = true; draft.gallery = [{ src: '/a.webp', alt: 'Kami "berdua"', caption: '' }]; draft.couple[0].portrait.src = '/b.webp';
+  assert.deepEqual(slideKeys(draft, 'taman-melati').slice(0, 4), ['sampul', 'salam', 'ayat', 'mempelai-0']); assert.ok(!slideKeys(draft, 'karpet-sadu').includes('ayat'));
+  const html = markup({ data: draft, ...context });
+  assert.match(html, /<blockquote>Agar kamu merasa tenteram kepadanya\.<\/blockquote><cite>QS\. Ar-Rum: 21<\/cite>/); assert.equal(html.match(/class="tm-photo"/g).length, 2); assert.ok(html.includes('data-gallery="0" aria-label="Perbesar foto 1: Kami &quot;berdua&quot;"'));
+  draft.quote = ''; assert.ok(!slideKeys(draft, 'taman-melati').includes('ayat')); assert.ok(!getTemplate('taman-melati').arabic && getTemplate('karpet-sadu').arabic);
+});
+
+test('every plant on the garden stage exists in the painted sheets', async () => {
+  const { FLOWERS, GATE } = await import('../src/taman-atlas.js'), { gatePlants, passing, plant, shadows } = await import('../src/taman-sets.js'), known = { ...FLOWERS.parts, ...GATE.parts };
+  for (const { size, parts } of [FLOWERS, GATE]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
+  const box = { x: 26, y: 200, w: 338, h: 340 }, place = { w: 390, h: 844, floor: 844, paper: box, photo: box, chapters: [{ x: 195, y: 300 }] };
+  for (const wide of [false, true]) for (const key of ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah']) {
+    const items = plant(key, { ...place, wide }); assert.ok(items.length > 4, key); for (const item of items) assert.ok((item.kind === 'garland' || known[item.s]) && [item.x, item.y, item.w, item.at].every(Number.isFinite), `${key} ${item.s}`);
+  }
+  for (const item of [...gatePlants({ w: 390, u: 1, wide: true, gate: { x: 195, y: 300, w: 350, h: 440 } }), ...shadows(390, 1)]) assert.ok(known[item.s], item.s);
+  // Along the path no plant stands alone, and both sides are planted the whole way.
+  for (let gap = 0; gap < 16; gap++) { const groups = passing(gap); for (const { pieces } of groups) { assert.ok(pieces.length >= 5, `gap ${gap}`); for (const [s, ...numbers] of pieces) assert.ok(known[s] && numbers.every(Number.isFinite), s); } assert.deepEqual([...new Set(groups.map(g => Math.sign(g.side)))].sort(), [-1, 1]); }
+});
+
+test('switching design recentres only an untouched crop', () => {
+  const couple = [{ portrait: { x: 8 } }, { portrait: { x: 70 } }];
+  recropPortraits(couple, 'portrait', 'immersive'); assert.deepEqual(couple.map(p => p.portrait.x), [50, 70]);
+  recropPortraits(couple, 'immersive', 'portrait'); assert.deepEqual(couple.map(p => p.portrait.x), [8, 70]);
+});
+
+test('the 3D files are only requested by the 3D designs, and every asset they name exists', async () => {
+  const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+  assert.ok(!(await read('invitation.html')).includes('immersive'));
+  assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  // The painted garden stays light: it never asks for the 3D library.
+  for (const file of ['src/taman.js', 'src/taman-gl.js', 'src/taman-sets.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
+});
