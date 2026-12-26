@@ -1,0 +1,105 @@
+/* Kelir: words on the night sky above a sea of paper clouds, cloud-edged paper for what is long. */
+@font-face{font-family:Kelir;src:url('/assets/fonts/kelir.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Quattrocento;src:url('/assets/fonts/quattrocento-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Quattrocento;src:url('/assets/fonts/quattrocento-bold.woff2') format('woff2');font-weight:600 700;font-display:swap}
+body[data-template=kelir]{--back:#e9d5ae;--panel:#fbf1dd;--text:#4a3527;--strong:#574334;--on-strong:#fbf1dd;--line:#4a352740;--gold:#8a5a22;--sky:#fdf0da;--head:Kelir,Quattrocento,Georgia,serif;--copy:Quattrocento,Georgia,serif;--head-weight:400}
+body[data-template=kelir][data-night]{--back:#3d2d23}
+body[data-template=kelir][data-night],[data-template=kelir] [data-night]{--panel:#3c2b20;--text:#f7ead2;--strong:#f3dfb8;--on-strong:#45311f;--line:#f7ead238;--gold:#ecc88a;--sky:#2f2119}
+
+[data-template=kelir] .im{line-height:1.5;overflow-x:clip} /* figures may reach past the edge, the page never does */
+[data-template=kelir] .im h2{font-size:clamp(36px,10.6vw,46px);line-height:1.04}
+[data-template=kelir] .im h3{font-size:27px;line-height:1.12}
+[data-template=kelir] .im-date{font-weight:700}
+[data-template=kelir] .im blockquote{font:400 19px/1.52 var(--copy);opacity:1;text-wrap:pretty}
+[data-template=kelir] .im cite{display:block;font-style:normal;font-weight:700;color:var(--gold)}
+
+/* The stage is above, the words stand below it, the clouds roll underneath. */
+[data-template=kelir] .im .im-slide:not(.im-cover,[data-stop=penutup]){--panggung:250px;--awan:204px;justify-content:flex-end;padding:var(--panggung) 0 calc(var(--awan) + env(safe-area-inset-bottom))}
+[data-template=kelir] .im .im-slide.im-tall:not([data-stop=penutup]){justify-content:flex-start}
+[data-template=kelir] .im .im-slide.im-slide[data-stop=cerita]{--panggung:104px}
+[data-template=kelir] .im .im-slide.im-slide[data-stop=hadir]{--panggung:272px}
+[data-template=kelir] .im .im-slide.im-slide[data-stop=ucapan]{--panggung:min(372px,44svh)}
+[data-template=kelir] .im .im-slide.im-slide[data-stop=hadiah]{--panggung:300px}
+[data-template=kelir] .im .im-slide.im-slide:is([data-stop^=mempelai],[data-stop^=galeri]):has(.gd-photo){--panggung:56px;justify-content:center}
+[data-template=kelir] .im .im-slide.im-slide[data-stop^=mempelai]:not(:has(.gd-photo)){--panggung:280px}
+[data-template=kelir] .im .im-slide.im-slide[data-stop=ayat]{--panggung:300px}
+
+/* Words straight on the sky: a soft veil of the same sky keeps what is behind them quiet. */
+[data-template=kelir] .im [data-kertas=langit]{width:min(calc(100vw - 44px),360px)}
+[data-kertas=langit]::before{content:'';position:absolute!important;z-index:-1;inset:-26px -60px -40px;margin:0!important;background:radial-gradient(closest-side,var(--sky) 38%,transparent);opacity:.72;pointer-events:none;transition:opacity .9s .1s}
+[data-template=kelir] .gd-paper{isolation:isolate}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=langit]::before{opacity:0;transition:none}
+
+/* Paper with a cloud edge: nine parts, the puffs repeat a whole number of times. */
+[data-template=kelir] .im [data-kertas=awan]{width:min(calc(100vw - 44px),380px);padding:46px 34px 48px}
+[data-kertas=awan]::before{content:'';position:absolute!important;z-index:-1;inset:-13px;margin:0!important;border:solid transparent;border-width:66px;border-image:url('/assets/kelir/kertas-pagi.webp') 157.33 fill / 66px round;pointer-events:none;transform-origin:50% 30%;transition:opacity .5s .05s,transform .9s .05s cubic-bezier(.2,1.1,.4,1)}
+[data-night] [data-kertas=awan]::before{border-image-source:url('/assets/kelir/kertas-malam.webp')}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=awan]::before{opacity:0;transform:translateY(46px) scale(.86,.9);transition:none}
+
+/* Portrait: a carved oval, set aside so that the puppet can stand next to it. */
+[data-template=kelir] .gd-photo[data-kertas=bingkai]{width:min(68vw,284px,41svh);aspect-ratio:.736;margin-bottom:44px}
+[data-kertas=bingkai] .gd-pane{inset:20.4% 20.8% 21.2% 21.2%;border-radius:50%}
+.kl-bingkai{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 6px 9px #1a0f0870)}
+[data-kertas=bingkai] .kl-bingkai{background:url('/assets/kelir/bingkai.webp') 0 0/100% 100%}
+[data-template=kelir] .gd-photo[data-sisi=kiri]{margin-right:min(25vw,104px)}[data-template=kelir] .gd-photo[data-sisi=kanan]{margin-left:min(25vw,104px)}
+[data-kertas=bingkai] :is(.gd-pane,.kl-bingkai){transition:opacity .7s,transform 1.2s cubic-bezier(.2,.9,.3,1)}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=bingkai] :is(.gd-pane,.kl-bingkai){opacity:0;transform:scale(.8) rotate(-7deg);transition:none}
+
+/* Gallery: a mat of thick paper with a carved corner at two ends. */
+[data-template=kelir] button.gd-photo{width:min(74vw,308px,45svh);aspect-ratio:.76;margin-bottom:44px;background:#fbf1dd;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 0 2px #c9a57a66,0 2px 3px #4a2c1540,0 18px 34px -6px #4a2c157a}
+[data-kertas=pasepartu] .gd-pane{inset:15px;box-shadow:0 0 0 1px #b98e5e}
+[data-kertas=pasepartu] :is(.kl-bingkai,.kl-bingkai::after){background:url('/assets/kelir/sudut.webp') 0 100%/100% auto no-repeat}
+[data-kertas=pasepartu] .kl-bingkai{inset:auto auto -17px -17px;width:46%;aspect-ratio:.955;background-size:100% 100%;filter:drop-shadow(0 3px 4px #3a21106e)}
+[data-kertas=pasepartu]::after{content:'';position:absolute;right:-17px;top:-17px;width:46%;aspect-ratio:.955;rotate:180deg;background:url('/assets/kelir/sudut.webp') 0 0/100% 100%;filter:drop-shadow(0 -3px 4px #3a21106e)}
+[data-kertas=pasepartu] .kl-bingkai,[data-kertas=pasepartu]::after{transition:opacity .7s .5s,translate .9s .5s cubic-bezier(.2,.8,.2,1)}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=pasepartu] .kl-bingkai{opacity:0;translate:-22px 22px;transition:none}
+.im[data-ready] .im-slide:not([data-here]) [data-kertas=pasepartu]::after{opacity:0;translate:22px -22px;transition:none}
+[data-template=kelir] .im [data-stop^=galeri] h2{font-size:33px}
+
+[data-template=kelir] .im-button{border-radius:999px;font-weight:700;min-height:50px;padding:12px 26px}
+[data-template=kelir] .im :is(.field label,.wish h3,.empty-wishes p,.im-number,.im-link,.im-map summary){font-weight:700}
+[data-template=kelir] .im .field :is(input,select,textarea){background-color:#fffaf0;border-radius:12px;color:#4a3527}
+[data-template=kelir] .im .field select{background-color:#fffaf0}
+[data-template=kelir] .im .im-count{gap:9px;margin-top:18px}
+[data-template=kelir] .im .im-count>div{flex:1 1 0;min-width:58px;max-width:78px;padding:12px 0 10px;border-radius:14px;background:var(--strong);color:var(--on-strong);box-shadow:0 5px 12px #1a0f0866}
+[data-template=kelir] .im .im-count span{font:400 clamp(27px,8.2vw,35px)/1.05 var(--copy)}
+[data-template=kelir] .im .im-story li{border:0;margin:0;padding:0}
+[data-template=kelir] .im .im-story li+li{margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
+[data-template=kelir] .im-story span{color:var(--gold);font:700 17px/1.3 var(--copy)}
+
+/* Cover and closing: names on the lit screen, under the gunungan. */
+[data-template=kelir] :is(.im-cover,[data-stop=penutup]){z-index:1}
+[data-template=kelir] .im .im-cover .cover-content{height:auto;display:block;padding:47svh 0 0}
+[data-template=kelir] .im .gd-title{position:relative;width:min(calc(100vw - 48px),350px);margin:0 auto;color:var(--text)}
+[data-template=kelir] .im .gd-title p{font-size:18px;line-height:1.35}
+[data-template=kelir] .im .gd-title h1{--besar:clamp(54px,17.4vw,76px);--ruang:min(100vw - 60px,350px);font-size:min(var(--besar),calc(var(--ruang)/var(--kata)/.56));line-height:.92;margin:8px 0 14px;overflow-wrap:normal}
+[data-template=kelir] .im .gd-title h1 i{font-style:normal}
+[data-template=kelir] .im[data-open] #open-invitation{opacity:0;pointer-events:none;transition:opacity .4s}
+[data-template=kelir] .im-garden #open-invitation{filter:drop-shadow(0 6px 12px #4a2c1560)}
+.kl-foto{position:absolute;left:0;right:0;top:0;height:54svh;-webkit-mask-image:linear-gradient(#000 54%,transparent 94%);mask-image:linear-gradient(#000 54%,transparent 94%);overflow:hidden}
+.kl-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+[data-template=kelir] .im .im-slide[data-stop=penutup]{justify-content:flex-start;padding:47svh 0 calc(190px + env(safe-area-inset-bottom))}
+[data-template=kelir] .im [data-stop=penutup] .im-panel{min-height:0;padding:0;display:block;width:min(calc(100vw - 56px),350px)}
+
+body[data-template=kelir] .preview-banner{left:50%;right:auto;top:10px;translate:-50% 0;width:max-content;max-width:calc(100vw - 150px);padding:5px 12px;background:#fbf1dde6;color:#4a3527;font-size:12px;border-radius:99px}
+body[data-template=kelir] .gallery-dialog::backdrop{background:#1d130df2}
+body[data-template=kelir] .mobile-nav a.active{font-weight:700}
+
+@media (min-aspect-ratio:1/1){
+  [data-template=kelir] .im .im-slide.im-slide{--awan:200px}
+  [data-template=kelir] .im [data-kertas=langit]{width:min(520px,60vw)}
+  [data-template=kelir] .im [data-kertas=awan]{width:min(500px,60vw);padding:52px 48px 54px}
+  [data-template=kelir] .im .gd-title{width:min(760px,80vw)}
+  [data-template=kelir] .im .gd-title h1{--besar:clamp(44px,10svh,92px);--ruang:min(740px,78vw)}
+  [data-template=kelir] .im .gd-title h1 br{display:none}
+}
+@media (max-height:690px) and (max-aspect-ratio:1/1){
+  [data-template=kelir] .im h2{font-size:34px}
+  [data-template=kelir] .im .im-slide.im-slide:not(.im-cover,[data-stop=penutup]){--panggung:170px;--awan:128px}
+  [data-template=kelir] .im .im-slide.im-slide:is([data-stop^=mempelai],[data-stop^=galeri]):has(.gd-photo){--panggung:34px}
+  [data-template=kelir] .gd-photo[data-kertas=bingkai]{width:min(60vw,34svh);margin-bottom:36px}
+  [data-template=kelir] .im [data-kertas=awan]{padding:38px 26px 40px}
+  [data-template=kelir] .im .gd-title p{font-size:16px}
+  [data-template=kelir] .im .gd-title h1{--besar:50px;margin:4px 0 8px}
+}
+@media (prefers-reduced-motion:reduce){.im .gd-paper::before,.im .gd-photo,.im .gd-photo::after,.im .gd-photo *{transition:none!important}}

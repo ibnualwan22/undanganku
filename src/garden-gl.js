@@ -1,5 +1,5 @@
 // Draws the painted designs: a living background and, above the text, every plant as its own piece.
-// The pictures and the two theme-specific bits of shader come from the theme (taman.js, hanami.js, nil.js).
+// The pictures and the two theme-specific bits of shader come from the theme (taman.js, hanami.js, nil.js, kelir.js).
 const NOISE = `float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float cloud(vec2 p){return noise(p)*.55+noise(p*2.13+7.)*.3+noise(p*4.4+3.)*.15;}`;
@@ -22,8 +22,9 @@ function context(canvas, alpha) { const gl = canvas.getContext('webgl2', { alpha
 // The paintings: one place, or several that dissolve into each other. Leaves stir, water ripples and mist
 // drifts, all by moving where the paint is read. `paint` is the theme's own `vec3 garden(art, p, place, still)`
 // and `vec3 air(c, s)`: the haze, which hangs in front of the screen and so never moves with the painting.
-export async function createBackdrop(canvas, { folder, places, paint }) {
-  const gl = context(canvas, false), images = [await picture(folder + places[0].picture)], size = [images[0].naturalWidth, images[0].naturalHeight], art = []; let shader;
+// `beyond`: how much sky and ground the theme paints itself above and below a picture, as shares of its height.
+export async function createBackdrop(canvas, { folder, places, paint, beyond = [0, 0] }) {
+  const gl = context(canvas, false), images = [await picture(folder + places[0].picture)], size = [images[0].naturalWidth, images[0].naturalHeight * (1 + beyond[0] + beyond[1])], art = []; let shader;
   const setup = () => {
     shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt,uOther;uniform vec4 uView,uNext;uniform vec3 uDusk;uniform vec2 uScreen,uPlace;uniform float uTime,uMist,uWarm,uMix,uLamp,uBlur;uniform vec3 uGo;out vec4 o;${NOISE}${paint}
       void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen-.5;float still=1.-clamp(uBlur*.65,0.,1.);
@@ -59,7 +60,7 @@ export async function createPainter(canvas, { folder, plants, growth, building, 
         vec2 g=p/uScreen*2.-1.;gl_Position=vec4(g.x*w,-g.y*w,0.,w);vUv=mix(aUv.xy,aUv.zw,aQ);vTint=aTint;vLife=vec4(aLife.zw,aMore.yz);vMore=vec2(aMore.w,0.);}`,
       `uniform sampler2D uArt,uGrow;uniform vec3 uShade;in vec2 vUv;in vec4 vTint;in vec4 vLife;in vec2 vMore;out vec4 o;
       void main(){vec4 c=texture(uArt,vUv,min(vLife.z,1.2)-.35);float t=texture(uGrow,vUv).r;float a=smoothstep(0.,.07,vLife.x*1.09-t)*vLife.y;
-        float kind=floor(vLife.w+.5),own=clamp((vLife.w-kind)/.4,0.,1.);if(kind>.5)c=vec4(vTint.rgb,1.)*c.a;if(kind<1.5)c.rgb*=mix(uShade,vec3(1.),own);if(kind<.5)c.rgb=mix(c.rgb,vTint.rgb*c.a,vTint.a);c.rgb*=1.+vMore.x;if(kind>1.5)c.a=0.;o=c*a;}`);
+        float kind=floor(vLife.w+.5),own=clamp((vLife.w-kind)/.4,0.,1.);if(kind>2.5)c.rgb=vTint.rgb*c.a*pow(clamp(c.rgb/max(c.a,.001),0.,1.),vec3(.78,1.06,1.42));else if(kind>.5)c=vec4(vTint.rgb,1.)*c.a;if(kind<1.5)c.rgb*=mix(uShade,vec3(1.),own);if(kind<.5)c.rgb=mix(c.rgb,vTint.rgb*c.a,vTint.a);c.rgb*=1.+vMore.x;if(kind>1.5&&kind<2.5)c.a=0.;o=c*a;}`);
     wall = program(gl, `uniform vec2 uScreen;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
       `uniform vec2 uScreen,uEye;uniform vec4 uDoor;uniform vec3 uSun;uniform float uScale,uFloor,uLight,uAlpha,uPixel,uTime,uNight;out vec4 o;${NOISE}${scenery}`);
     [art, grow, wood] = images.map(image => texture(gl, image));
@@ -79,7 +80,8 @@ export async function createPainter(canvas, { folder, plants, growth, building, 
     gl, canvas, parts, setup, eye, shade,
     begin(w, h) { width = w; height = h; used = 0; runs = []; },
     // One piece, in CSS pixels. Order is depth: later pieces lie on top. `shade` is the light of the hour for
-    // every piece; `own` is how much a piece keeps its own (a lit lantern). `flat` 1 is one colour, 2 adds light.
+    // every piece; `own` is how much a piece keeps its own (a lit lantern). `flat` 1 is one colour, 2 adds light,
+    // 3 dyes grey paper in `tint`, with warm shadows, whatever the hour.
     add(name, { x, y, w, h = w * parts[name].ratio, pivot = parts[name].pivot, uv = parts[name].uv, turn = 0, spin = 0, bend = 0, flutter = 0, grow = 1, alpha = 1, tint = [1, 1, 1], fog = 0, flip = 1, blur = 0, flat = 0, light = 0, own = 0 }) {
       if (used >= ROOM || alpha <= .003 || grow <= 0) return; const { sheet } = parts[name], reach = Math.hypot(w, h);
       if (x < -reach || x > width + reach || y < -reach || y > height + reach) return;

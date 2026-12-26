@@ -70,6 +70,12 @@ export const templates = [
     preview: '/demo/sungai-nil',
   },
   {
+    id: 'kelir', name: 'Kelir', layout: 'immersive', status: 'ready', category: 'Wayang',
+    description: 'Gunungan berputar dan kelir terbuka: Rama dan Shinta berlakon di atas awan, dari malam di pendopo sampai fajar di sawah. Setiap doa menumbuhkan satu daun emas di gunungan.',
+    palette: ['#f3e3bf', '#574334', '#c98f4a'], decoration: '', poster: '/assets/kelir/sampul.webp',
+    preview: '/demo/kelir',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

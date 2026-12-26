@@ -203,3 +203,54 @@ Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang
 10. **Burung (persegi)**
 
    > Same style, light and palette as the first image. Five separate items: the same white egret flying to the right seen from the side, once with wings raised high and once with wings lowered; the same hoopoe bird with an orange crest and black and white wings flying to the right seen from the side, once with wings raised high and once with wings lowered; one hoopoe standing, seen from the side, with its crest open. Nothing in their beaks. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no gradient, no shadows. No blue or turquoise in the birds. No text. Square image, high resolution.
+
+## Kelir
+
+Sepuluh gambar dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/kelir/cut.py` menjadi badan dan lengan wayang, gunungan, gong, bonang, lampu blencong, lontar, melati, bingkai, dan tiga latar (`public/assets/kelir/`, sekitar 1,5 MB). Gambar aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+Yang diubah saat memotong: garis tebal di atas bibir Shinta menjadi bibir, mahkota Shinta menjadi jamang rendah karena aslinya sama dengan mahkota Rama, tongkat yang menutupi pintu gunungan dihapus, dan bulan dipisahkan dari gambar gunung supaya bisa terbit di belakang tokoh.
+
+Awan, tanaman kertas, kertas bertepi awan, dan kain kelir dibuat dari kode (`tools/kelir/kertas.py`).
+
+- **Kelir** (`kelir.woff2`) untuk judul digambar khusus untuk proyek ini (`tools/kelir/bentuk.py`); bukan turunan font lain. Isinya huruf Latin tanpa tanda aksen dan sedikit tanda baca. Angka dan tanda lain memakai Quattrocento.
+- **Quattrocento** untuk teks (`quattrocento-OFL.txt`).
+
+1. **Tokoh pria (tegak 9:16)**
+
+   > Authentic Javanese wayang kulit leather shadow puppet, finely carved and perforated buffalo hide, in the classic Surakarta style. Only a few colors: ivory, antique gold, sogan brown and dark brown. One refined noble male knight: very slender body, exact flat side profile facing right, head slightly bowed, long narrow eye, thin pointed nose. [He wears a tall ornate crown with a garuda ornament at the back of the head.] Batik cloth around the waist, bracelets. Both long thin arms hang down, held clearly away from the body so they do not overlap it. Hundreds of fine cut-out holes through which the background is visible. The whole puppet is visible from crown to feet, not cropped. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the puppet. No text. Portrait 9:16, high resolution.
+
+2. **Tokoh wanita, Shinta (tegak 9:16)**
+
+   > Same wayang kulit style, carving and colors as the first image. One refined noble female puppet, Dewi Shinta: slender body, exact flat side profile facing left, head gently bowed, long narrow eye, thin pointed nose, golden diadem, long dark hair falling down her back. She wears a covered bodice with a long decorated shawl and a long batik skirt with a trailing end. Both long thin arms hang down, held clearly away from the body so they do not overlap it. Fine cut-out holes through which the background is visible. The whole puppet is visible from head to feet, not cropped. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the puppet. No text. Portrait 9:16, high resolution.
+
+3. **Bagian tokoh pria (persegi)**
+
+   > The same male puppet as in the first image, taken apart into separate pieces for animation, same style, colors and size. Five separate pieces: the complete body with head and legs but without any arms; two upper arms; two forearms with hands, one hand with fingers pointing down, one hand with the thumb raised politely. Each arm piece is straight and vertical, with a small round joint at each end. Each one complete, not cropped, not touching another, wide empty space around it. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the pieces. No text. Square image, high resolution.
+
+4. **Bagian tokoh wanita (persegi)**
+
+   > The same female puppet as in the second image, taken apart into separate pieces for animation, same style, colors and size. Five separate pieces: the complete body with head, bodice, shawl and skirt but without any arms; two upper arms; two forearms with hands, one hand with fingers pointing down, one hand gently raised. Each arm piece is straight and vertical, with a small round joint at each end. Each one complete, not cropped, not touching another, wide empty space around it. No control rods. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the pieces. No text. Square image, high resolution.
+
+5. **Gunungan (tegak 9:16)**
+
+   > Same wayang kulit style, carving and colors as the first image. One Javanese gunungan (kayon), tall pointed leaf shape, perfectly symmetrical, exact front view: a tree of life with many branches and leaves, two small birds, and a small Javanese joglo house with closed doors and steps at the bottom. No giants, no faces, no monsters, no human figures. Very fine cut-out holes through which the background is visible. One straight handle at the bottom. The whole piece is visible, not cropped. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the piece. No text. Portrait 9:16, high resolution.
+
+6. **Ukiran sudut dan hiasan (persegi)**
+
+   > Same carved leather style and colors as the first image. Five separate ornaments made of Javanese curling leaves and vines: one large corner ornament for the bottom left corner, one long horizontal border strip, one small symmetrical crest, one empty upright oval frame, one single golden leaf. No animals, no faces. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the ornaments. No text. Square image, high resolution.
+
+7. **Benda pertunjukan (persegi)**
+
+   > Same style and colors as the first image. Five separate items seen from the front: one hanging brass oil lamp for a shadow play (blencong), not lit; one large bronze gong hanging in a carved wooden stand; one pair of small bronze gamelan kettles on a carved wooden frame; one hanging string of white jasmine buds; one small rolled palm-leaf letter tied with a brown ribbon. No writing, no faces, no figures on any item. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue in the items. No text. Square image, high resolution.
+
+8. **Pendopo, malam (tegak 9:16)**
+
+   > Layered paper-cut landscape in warm sogan brown, dark brown, ivory and antique gold, fine paper texture, soft depth between the layers. A Javanese village at night: one open joglo pavilion with warm lamp light in the middle distance, coconut palms and banana trees on both sides, a path leading from the bottom center, deep brown sky with small stars. The horizon is a little below the middle. The upper center is dark and calm, with empty space for text. The picture fills the whole image. No people, no animals, no temples, no clouds, no text. Portrait 9:16, high resolution.
+
+9. **Gunung, tengah malam (tegak 9:16)**
+
+   > Same layered paper-cut style, colors and horizon height as the previous picture. One large quiet volcano under a big pale full moon, misty forest hills in several layers, a calm river from the bottom center into the distance, bamboo on both sides. Deep brown and muted gold. The upper center is calm, with empty space for text. The picture fills the whole image. No people, no animals, no buildings, no clouds, no text. Portrait 9:16, high resolution.
+
+10. **Sawah, fajar (tegak 9:16)**
+
+   > Same layered paper-cut style and horizon height as the previous picture. Terraced rice fields at sunrise with two distant mountains, a low warm sun, a path from the bottom center, coconut palms on both sides. Light ivory, soft peach and warm brown. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no animals, no buildings, no clouds, no text. Portrait 9:16, high resolution.

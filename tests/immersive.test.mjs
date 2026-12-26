@@ -10,7 +10,7 @@ import { getTemplate } from '../src/templates.js';
 const draftFor = id => { const draft = newInvitation('uji', id); return validateInvitation(draft, draft.id); };
 
 test('every walk-through design can be saved and centres each portrait in its frame', () => {
-  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil']) {
+  for (const id of ['karpet-sadu', 'tirai-maroon', 'taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil', 'kelir']) {
     const draft = draftFor(id);
     assert.equal(draft.templateId, id);
     assert.equal(getTemplate(id).layout, 'immersive');
@@ -60,7 +60,7 @@ test('disabled sections leave no slide behind and guest text is escaped', () => 
   for (const id of ['rsvp-form', 'wishes-list', 'save-calendar', 'countdown-ended', 'gift-title']) assert.ok(!html.includes(`id="${id}"`), id);
 });
 
-for (const id of ['taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil']) test(`${id} gives the quote its own slide, frames the photos, and needs no Arabic names`, () => {
+for (const id of ['taman-melati', 'hanami', 'taman-riyadh', 'sungai-nil', 'kelir']) test(`${id} gives the quote its own slide, frames the photos, and needs no Arabic names`, () => {
   const draft = draftFor(id), context = { template: getTemplate(id), icon: () => '', guest: 'Tamu', demo: false };
   draft.quote = 'Agar kamu merasa tenteram kepadanya. (QS. Ar-Rum: 21)'; draft.sections.gallery = true; draft.gallery = [{ src: '/a.webp', alt: 'Kami "berdua"', caption: '' }]; draft.couple[0].portrait.src = '/b.webp';
   assert.deepEqual(slideKeys(draft, id).slice(0, 4), ['sampul', 'salam', 'ayat', 'mempelai-0']); assert.ok(!slideKeys(draft, 'karpet-sadu').includes('ayat'));
@@ -100,10 +100,10 @@ test('the 3D files are only requested by the 3D designs, and every asset they na
   const { readFile, stat } = await import('node:fs/promises'), read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
   assert.ok(!(await read('invitation.html')).includes('immersive'));
   assert.match(await read('src/main.js'), /layout === 'immersive' \? await import\('\.\/immersive\.js'\)/);
-  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/hanami.css', 'src/riyadh.css', 'src/nil.css', 'src/nil-papers.js', 'src/templates.js'])
-    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|hanami|riyadh|nil|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
+  for (const file of ['src/immersive.css', 'src/immersive.js', 'src/scene-karpet.js', 'src/scene-tirai.js', 'src/scene-engine.js', 'src/taman.css', 'src/hanami.css', 'src/riyadh.css', 'src/nil.css', 'src/nil-papers.js', 'src/kelir.css', 'src/kelir-papers.js', 'src/templates.js'])
+    for (const [, asset] of (await read(file)).matchAll(/\/(assets\/(?:fonts|scenes|taman|hanami|riyadh|nil|kelir|vendor)\/[\w.-]+)/g)) await stat(new URL('../public/' + asset, import.meta.url));
   // The painted gardens stay light: they never ask for the 3D library.
-  for (const file of ['src/garden.js', 'src/garden-gl.js', 'src/taman.js', 'src/taman-sets.js', 'src/hanami.js', 'src/hanami-sets.js', 'src/riyadh.js', 'src/riyadh-sets.js', 'src/nil.js', 'src/nil-sets.js', 'src/nil-papers.js', 'src/nil-names.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
+  for (const file of ['src/garden.js', 'src/garden-gl.js', 'src/taman.js', 'src/taman-sets.js', 'src/hanami.js', 'src/hanami-sets.js', 'src/riyadh.js', 'src/riyadh-sets.js', 'src/nil.js', 'src/nil-sets.js', 'src/nil-papers.js', 'src/nil-names.js', 'src/kelir.js', 'src/kelir-sets.js', 'src/kelir-papers.js', 'src/slide-walk.js']) assert.ok(!/three|scene-engine/.test(await read(file)), file);
 });
 
 test('names are spelled by sound in hieroglyphs, and the couple can switch them off', async () => {
@@ -114,4 +114,20 @@ test('names are spelled by sound in hieroglyphs, and the couple can switch them 
   for (const name of ['Salma', 'Faris', 'Muhammad', 'Zzz', 'Abdurrahman']) for (const upright of [true, false]) { const { w, h, items } = arrange(soundsOf(name), upright, 1450); for (const s of items) assert.ok(s.x >= -1 && s.y >= -1 && s.x + s.w <= w + 1 && s.y + s.h <= h + 1, `${name} ${s.sound}`); }
   for (const [bird, wings] of Object.entries(RIG)) for (const wing of Object.keys(wings)) assert.ok(BANKS.parts[bird] && BANKS.parts[`${bird}-${wing}`], `${bird}-${wing}`);
   const draft = draftFor('sungai-nil'); assert.equal(draft.sections.hieroglyphs, true); delete draft.sections.hieroglyphs; assert.equal(validateInvitation(draft, draft.id).sections.hieroglyphs, true); draft.sections.hieroglyphs = false; assert.equal(validateInvitation(draft, draft.id).sections.hieroglyphs, false);
+});
+
+test('the puppets of Kelir are whole, the couple is cast by family, and plants never stand alone', async () => {
+  const { PIECES, RIG, SHADOWS } = await import('../src/kelir-atlas.js'), { PLANTS, cast, gatePlants, placeOf, plant, viewOf } = await import('../src/kelir-sets.js'), known = PIECES.parts, finite = numbers => numbers.every(Number.isFinite);
+  for (const { size, parts } of [PIECES, SHADOWS]) for (const [name, [x, y, w, h]] of Object.entries(parts)) assert.ok(x >= 0 && y >= 0 && x + w <= size[0] && y + h <= size[1], name);
+  for (const [who, { bahu, lengan }] of Object.entries(RIG)) { for (const side of ['b', 'd']) assert.ok(known[`${who}-atas-${side}`] && finite(bahu[side]), `${who} ${side}`); for (const arm of ['bawah', ...Object.keys(lengan)]) assert.ok(known[`${who}-${arm}`] && SHADOWS.parts[`${who}-${arm}-bayang`] && lengan[arm] > 0, `${who} ${arm}`); }
+  const box = { x: 26, y: 380, w: 338, h: 260 }, keys = ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah'];
+  for (const wide of [false, true]) for (const photo of [{ ...box, y: 60 }, null]) for (const key of keys) {
+    const items = plant(key, { w: wide ? 1280 : 390, h: 844, floor: 844, paper: box, photo: key.startsWith('galeri') ? box : photo, wide }); assert.ok(items.length > 1 && finite(viewOf(key, wide)) && placeOf(key) < 4, key);
+    for (const item of items) assert.ok(known[item.s] && item.w > 0 && finite([item.x, item.y, item.w, item.at, item.for]), `${key} ${item.s}`);
+    // Whoever stands on the clouds has clouds to stand on.
+    if (items.some(item => ['wayang', 'kayon', 'naik'].includes(item.kind))) assert.ok(items.filter(item => item.kind === 'tumpu').length > 2, key);
+  }
+  for (const wide of [false, true]) for (const cover of [false, true]) for (const item of gatePlants({ w: 390, u: 1, wide, cover, gate: { x: 195, base: 340, tall: 280 } })) assert.ok(known[item.s] && finite([item.x, item.y, item.w]), item.s);
+  for (const groups of PLANTS.slice(1)) { assert.equal(groups.length, 2); for (const group of groups) { assert.ok(group.length > 2); for (const [s, ...numbers] of group) assert.ok(known[s] && finite(numbers), s); } }
+  assert.deepEqual(cast, ['shinta', 'rama']);
 });

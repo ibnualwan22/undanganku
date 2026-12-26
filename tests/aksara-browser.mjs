@@ -33,7 +33,7 @@ const request=async(path,method='GET',body)=>evaluate(`(async()=>{const session=
 try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.clearBrowserCookies');
  await viewport(1440,1000);await navigate();
- await until("document.querySelectorAll('.design-card').length===10");
+ await until("document.querySelectorAll('.design-card').length===11");
  assert.equal(await evaluate('document.title'),'Aksara Invitation — Cerita bahagia, sampai ke siapa saja.');
  assert.ok(await evaluate("[...document.querySelectorAll('[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));
  await noOverflow(1440);await screenshot('aksara-home-desktop');

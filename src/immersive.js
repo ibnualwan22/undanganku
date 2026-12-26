@@ -38,6 +38,11 @@ const WORLDS = {
     open: 'Naik perahu', cover: titled,
     welcome: 'Selamat datang di tepi Nil', count: 'Menuju hari itu', story: 'Dari hulu ke muara', gallery: 'Dari album kami', rsvp: ['Naik perahu bersama kami?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu fanus', 'Setiap ucapan menyalakan satu lampion di tepi sungai ini.'], gifts: 'Tanda kasih', closing: 'Terima kasih',
   },
+  kelir: {
+    garden: () => import('./kelir.js'), style: '/src/kelir.css', poster: '/assets/kelir/kelir.webp', night: key => !/^(sampul|galeri|hadir|ucapan|hadiah|penutup)/.test(key),
+    open: 'Buka kelir', cover: titled,
+    welcome: 'Sugeng rawuh', count: 'Menuju hari itu', story: 'Lakon kami', gallery: 'Dari album kami', rsvp: ['Duduk di barisan depan?', 'Kabari kami, supaya tempatmu siap.'], wishes: ['Satu doa, satu daun emas', 'Setiap ucapan menumbuhkan satu daun emas di gunungan ini.'], gifts: 'Tanda kasih', closing: 'Matur nuwun',
+  },
 };
 const WALL = 6; // photos that fit on the gallery wall
 

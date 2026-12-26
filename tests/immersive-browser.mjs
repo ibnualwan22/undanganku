@@ -39,9 +39,9 @@ const flick=async distance=>{const touch=(type,y)=>send('Input.dispatchTouchEven
 const motion=value=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
 const drawn=()=>evaluate("(()=>{const box=document.querySelector('.im-stage');return document.querySelector('.im').dataset.ready!==undefined&&box.querySelector('canvas')?.width>0;})()");
 // Optional: name one design to test it alone, e.g. node tests/immersive-browser.mjs tirai-maroon
-const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati','hanami','taman-riyadh','sungai-nil'];
+const designs=process.argv[2]?[process.argv[2]]:['karpet-sadu','tirai-maroon','taman-melati','hanami','taman-riyadh','sungai-nil','kelir'];
 // The painted garden walks through a flat painting, so it has no 3D camera and one slide more: the quote.
-const garden=design=>['taman-melati','hanami','taman-riyadh','sungai-nil'].includes(design);
+const garden=design=>['taman-melati','hanami','taman-riyadh','sungai-nil','kelir'].includes(design);
 // ?scene=manual draws one picture per slide instead of a film, which keeps this quick without a GPU.
 const draw=()=>evaluate("(()=>{const s=window.invitationStage;for(let i=0;i<2;i++)s.step(.05,window.clock=(window.clock||0)+.05);return true;})()");
 try{

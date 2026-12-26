@@ -1,6 +1,6 @@
 // The painted designs: a garden behind a door. The page keeps ordinary HTML for every text and photo;
 // this file grows the plants around them, opens the door and walks between slides. What is painted,
-// where it stands and how the door moves belongs to the theme (taman.js, hanami.js, nil.js).
+// where it stands and how the door moves belongs to the theme (taman.js, hanami.js, nil.js, kelir.js).
 import { Steady, clamp, createGuide, mix, smooth } from './slide-walk.js';
 import { createBackdrop, createPainter } from './garden-gl.js';
 
@@ -12,7 +12,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
   const canvases = [document.createElement('canvas'), document.createElement('canvas')]; const [scene, painter] = await Promise.all([createBackdrop(canvases[0], theme), createPainter(canvases[1], theme)]);
   host.append(canvases[0]); front.append(canvases[1]);
   const keys = slides.map(s => s.key), last = slides.length - 1, stage = createGuide({ host, slides, reduced, timeOf: value => clamp(value, 0, last) * WALK, valueAt: time => time / WALK, even: true, onStop: stop => onStop?.(stop, keys[stop]) });
-  const steady = new Steady(2, 14), sets = keys.map(key => ({ key, items: [], t: 0, open: 0, on: false })), gates = {}, petals = [], { look } = stage; let W = 0, H = 0, tall = 0, floor = 0, floorAt = 0, opening = 0, wishes = 0, shown = 0, gust = 0, closing = 0, lamps = 0, night = 0, blown = false, mist = places[0].mist, empty = false, sharpen = false, clock = 0, tip = 1;
+  const steady = new Steady(2, 14), sets = keys.map(key => ({ key, items: [], t: 0, open: 0, on: false })), gates = {}, petals = [], { look } = stage; let W = 0, H = 0, tall = 0, floor = 0, floorAt = 0, opening = 0, wishes = 0, shown = 0, gust = 0, closing = 0, lamps = 0, night = 0, blown = false, mist = places[0].mist, empty = false, sharpen = false, clock = 0, tip = 1, hour = [0, 0, 0];
 
   // Where the paper of a slide is while the slide rests, measured from the top of the slide.
   const resting = (slide, el) => { if (!el) return null; let x = 0, y = 0; for (let at = el; at && at !== slide; at = at.offsetParent) { x += at.offsetLeft; y += at.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
@@ -151,7 +151,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     shown += clamp(wishes - shown, -1, Math.min(1, real * 1.6) * (sets.find(s => s.key === 'ucapan')?.t > 1.2 ? 1 : 0)); if (still) shown = wishes;
     onFrame?.(value, opening);
     // The hour: the light of this place, turning into the light of the next one on the way there.
-    { const k = Math.min(last, Math.floor(value)), from = places[placeOf(keys[k])], to = places[placeOf(keys[Math.min(last, k + 1)])], m = smooth(.3, .66, value - k), blend = (x, y) => x.map((v, c) => mix(v, y[c], m)); mist = blend(from.mist, to.mist); night = mix(from.night || 0, to.night || 0, m); painter.shade.splice(0, 3, ...blend(from.shade, to.shade)); lamps = still ? night : clamp(lamps + (night > .6 ? real / 4.5 : -real)); }
+    { const k = Math.min(last, Math.floor(value)), m = smooth(.3, .66, value - k); hour = [placeOf(keys[k]), placeOf(keys[Math.min(last, k + 1)]), m]; const from = places[hour[0]], to = places[hour[1]], blend = (x, y) => x.map((v, c) => mix(v, y[c], m)); mist = blend(from.mist, to.mist); night = mix(from.night || 0, to.night || 0, m); painter.shade.splice(0, 3, ...blend(from.shade, to.shade)); lamps = still ? night : clamp(lamps + (night > .6 ? real / 4.5 : -real)); }
 
     // The painting. Inside the garden the guest only ever moves straight ahead: this place comes closer
     // while the next one appears behind it. Nothing slides sideways.
@@ -195,7 +195,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     } }
     if (gate && value < 1) { drawGate(gate, sets[0], pushIn, still ? Number(stage.opened) : smooth(0, .82, opening), time); if (loose.burst && !blown && opening > .16 && !still) { blown = true; burst(gate); } }
     if (closingGate && value > last - 1) { const here = last - value < .1; closing = still ? 1 : clamp(closing + (here ? real / 2.8 : -real * 2)); drawGate(closingGate, sets[last], pushOut, 1 - closing, time); }
-    if (theme.front) tip = theme.front({ ...kit(time), real, value, f, speed: steady.speed[0], foot: Math.abs(value - i) < .12 && (stage.opened ? i : !i) ? sets[i].foot - (i ? reading(i) : 0) : 0 });
+    if (theme.front) tip = theme.front({ ...kit(time), real, value, f, hour, places: keys.map(placeOf), opening, speed: steady.speed[0], foot: Math.abs(value - i) < .12 && (stage.opened ? i : !i) ? sets[i].foot - (i ? reading(i) : 0) : 0 });
     const { most, rate } = theme.rain(keys[i], sets[i].t); if (!still && petals.length < most && Math.random() < dt * rate) petal(petals.length + (Math.random() * 9 | 0), i || !loose.drift ? {} : { x: Math.random() * W * 1.2 });
     petalsFall(still ? 9 : dt, time, steady.speed[0]); painter.eye.splice(0, 2, W / 2, H * .44); painter.draw(still ? 0 : time);
     // Papers unfold as the guest arrives, and come closer with everything else as the guest walks on.
