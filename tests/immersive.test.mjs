@@ -76,7 +76,9 @@ test('every plant on the garden stage exists in the painted sheets', async () =>
   for (const wide of [false, true]) for (const key of ['salam', 'ayat', 'mempelai-0', 'mempelai-1', 'acara-0', 'acara-1', 'hitung', 'cerita', 'galeri-0', 'galeri-1', 'galeri-2', 'hadir', 'ucapan', 'hadiah']) {
     const items = plant(key, { ...place, wide }); assert.ok(items.length > 4, key); for (const item of items) assert.ok((item.kind === 'garland' || known[item.s]) && [item.x, item.y, item.w, item.at].every(Number.isFinite), `${key} ${item.s}`);
   }
-  for (const item of [...gatePlants({ w: 390, u: 1, wide: true, gate: { x: 195, y: 300, w: 350, h: 440 } }), ...shadows(390, 1), ...passing(3, 1)]) assert.ok(known[item.s], item.s);
+  for (const item of [...gatePlants({ w: 390, u: 1, wide: true, gate: { x: 195, y: 300, w: 350, h: 440 } }), ...shadows(390, 1)]) assert.ok(known[item.s], item.s);
+  // Along the path no plant stands alone, and both sides are planted the whole way.
+  for (let gap = 0; gap < 16; gap++) { const groups = passing(gap); for (const { pieces } of groups) { assert.ok(pieces.length >= 5, `gap ${gap}`); for (const [s, ...numbers] of pieces) assert.ok(known[s] && numbers.every(Number.isFinite), s); } assert.deepEqual([...new Set(groups.map(g => Math.sign(g.side)))].sort(), [-1, 1]); }
 });
 
 test('switching design recentres only an untouched crop', () => {

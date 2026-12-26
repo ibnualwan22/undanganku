@@ -36,7 +36,7 @@ export async function loadStyle(templateId) {
 
 export function markup({ data, template, icon, guest, demo }) {
   const w = WORLDS[template.id], names = data.couple.map(p => esc(p.name)).join(' &amp; '), keys = slideKeys(data, template.id), { garden } = w, hours = hoursFor(keys, data.events, data.timeZone), zone = data.timeZone;
-  const slide = (key, body, { id = '', label = '', tall = false, before = '' } = {}) => `<section class="im-slide${tall ? ' im-tall' : ''}" data-stop="${key}"${template.id === 'karpet-sadu' && isNight(hours[keys.indexOf(key)]) ? ' data-night' : ''}${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}>${before}<div class="im-panel${garden && key !== 'penutup' ? ' tm-paper' : ''}">${body}</div></section>`;
+  const slide = (key, body, { id = '', label = '', tall = false, before = '' } = {}) => `<section class="im-slide${tall ? ' im-tall' : ''}" data-stop="${key}"${template.id === 'karpet-sadu' && isNight(hours[keys.indexOf(key)]) ? ' data-night' : ''}${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}>${before}<div class="im-panel${garden && key !== 'penutup' ? ' tm-paper' : ''}">${body}</div></section>`, way = html => garden ? `<div class="tm-way">${html}</div>` : html;
   // The garden shows photos inside the outline of its gate.
   const framed = (src, { alt, style = '', index }) => { const pane = `<span class="tm-pane"${style ? ` style="${style}"` : ''}><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"/></span>`; return index === undefined ? `<div class="tm-photo">${pane}</div>` : `<button type="button" class="tm-photo" data-gallery="${index}" aria-label="Perbesar foto ${index + 1}: ${esc(alt)}">${pane}</button>`; };
   const paragraph = value => esc(value).replace(/\n/g, '<br>');
@@ -58,21 +58,21 @@ export function markup({ data, template, icon, guest, demo }) {
     hadiah: () => slide('hadiah', `<h2 id="gift-title">${esc(w.gifts)}</h2>${data.giftIntro ? `<p>${paragraph(data.giftIntro)}</p>` : ''}<div class="im-accounts">${data.accounts.map(a => `<article>${bankLogo(a.bank)}<div><h3>${esc(a.bank)}</h3><p class="im-number">${esc(a.number)}</p><p>a.n. ${esc(a.holder)}</p></div>${a.qr ? `<img class="im-qr" src="${esc(a.qr)}" alt="QR rekening ${esc(a.holder)}" loading="lazy" width="165" height="165"/>` : ''}<button type="button" class="im-button" data-copy-account="${esc(a.number)}">${icon('copy')}Salin nomor</button></article>`).join('')}</div>`, { id: 'hadiah', label: 'gift-title', tall: data.accounts.length > 1 }),
     penutup: () => slide('penutup', `<h2 id="im-closing">${esc(w.closing)}</h2>${data.closingText ? `<p>${paragraph(data.closingText)}</p>` : ''}<p class="im-date">${names}<br>${esc(formatDate(data.date, zone))}</p><a class="im-link" href="#cover">Ulangi dari awal</a>`, { label: 'im-closing' }),
   };
-  const body = keys.slice(1).map(key => { const [name, i] = key.split('-'); return parts[name](Number(i || 0)); }).join('');
+  const body = keys.slice(1).map(key => { const [name, i] = key.split('-'); return way(parts[name](Number(i || 0))); }).join('');
   return `<main class="im"><div class="im-stage" aria-hidden="true"><img src="${w.poster}" alt=""/></div>
-    <section class="im-slide im-cover cover" id="cover" data-stop="sampul" aria-labelledby="cover-title"><div class="cover-content">${w.cover({ guest: esc(guest), names, couple: data.couple.map(p => esc(p.name)) })}<button type="button" class="im-button" id="open-invitation"><span>${w.open}</span></button></div></div></section>
+    ${way(`<section class="im-slide im-cover cover" id="cover" data-stop="sampul" aria-labelledby="cover-title"><div class="cover-content">${w.cover({ guest: esc(guest), names, couple: data.couple.map(p => esc(p.name)) })}<button type="button" class="im-button" id="open-invitation"><span>${w.open}</span></button></div></div></section>`)}
     <div id="invitation-content" hidden>${body}</div>${garden ? '<div class="im-front" aria-hidden="true"></div>' : ''}</main><button type="button" class="im-next" id="im-next" hidden aria-label="Jalan ke slide berikutnya">${icon('down')}</button>`;
 }
 
 export function start({ data, template, reduced }) {
-  const page = document.querySelector('.im'), host = page.querySelector('.im-stage'), content = document.querySelector('#invitation-content'), next = document.querySelector('#im-next'), slides = [...page.querySelectorAll('.im-slide')].map(el => ({ key: el.dataset.stop, el })), links = [...document.querySelectorAll('.mobile-nav a')];
+  const page = document.querySelector('.im'), host = page.querySelector('.im-stage'), content = document.querySelector('#invitation-content'), next = document.querySelector('#im-next'), slides = [...page.querySelectorAll('.im-slide')].map(el => ({ key: el.dataset.stop, el, way: el.closest('.tm-way') })), links = [...document.querySelectorAll('.mobile-nav a')];
   let stage = null, opened = false, wishes = 0, current = 0;
   document.body.dataset.immersive = coupleArabic(data.couple) ? 'arabic' : 'latin';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--back').trim());
 
   const mark = i => { current = i; next.hidden = !opened || i >= slides.length - 1; const key = slides[i].key.replace(/-\d+$/, ''), id = { mempelai: 'mempelai', acara: 'acara', hitung: 'acara', galeri: 'galeri', hadir: 'rsvp', ucapan: 'rsvp' }[key]; links.forEach(a => { const on = a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }); document.body.toggleAttribute('data-night', slides[i].el.hasAttribute('data-night')); };
   // Text steps aside while the camera walks and returns on arrival.
-  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.setProperty('--shown', o); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
+  const fade = (value, opening) => { slides.forEach(({ el }, i) => { const far = Math.abs(value - i), shown = i === 0 ? 1 - Math.min(1, opening * 3 + far * 5) : 1 - Math.min(1, Math.max(0, (far - .05) / .2)), o = shown.toFixed(2); if (el.dataset.o !== o) { el.dataset.o = o; el.style.opacity = o; el.toggleAttribute('data-off', shown < .1); el.inert = shown < .02 && Math.abs(i - value) > 1.2; } }); };
 
   const garden = WORLDS[template.id].garden && import('./taman.js').then(module => { module.framePapers(page); return module; });
   const ready = (async () => {

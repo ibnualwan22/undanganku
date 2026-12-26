@@ -25,20 +25,23 @@ function context(canvas, alpha) { const gl = canvas.getContext('webgl2', { alpha
 export async function createBackdrop(canvas) {
   const gl = context(canvas, false), image = await picture('taman.webp'), size = [image.naturalWidth, image.naturalHeight]; let shader, tex;
   const setup = () => {
-    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt;uniform vec4 uView;uniform vec2 uScreen,uSize;uniform float uTime,uMist,uWarm,uBlur;out vec4 o;${NOISE}
-      void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen;vec2 p=uView.xy+(s-.5)*uView.zw;
+    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt;uniform vec4 uView,uNext;uniform vec2 uScreen;uniform float uTime,uMist,uWarm,uMix;out vec4 o;${NOISE}
+      vec3 garden(vec2 p){
         float pond=smoothstep(.715,.745,p.y)*(1.-smoothstep(.86,.9,p.y))*smoothstep(.42,.56,p.x-(p.y-.72)*-.35);
         float crown=(1.-smoothstep(.34,.6,p.y))*(1.-smoothstep(.12,.34,abs(p.x-.5)*-1.+.5));
         vec2 q=p;q.x+=(sin(p.y*210.+uTime*1.3)+sin(p.y*97.-uTime*.9))*.0011*pond;q.y+=sin(p.x*40.+uTime*1.1)*.0006*pond;
         q+=(vec2(noise(p*14.+uTime*.35),noise(p*14.+9.-uTime*.3))-.5)*.0052*crown;
-        vec3 c=texture(uArt,clamp(q,.002,.998),uBlur).rgb;
+        vec3 c=texture(uArt,clamp(q,.002,.998)).rgb;
         float mist=cloud(vec2(p.x*2.2-uTime*.018,p.y*3.4))*smoothstep(.25,.52,p.y)*(1.-smoothstep(.6,.86,p.y));
-        c=mix(c,vec3(.965,.95,.89),clamp(mist*.5+uMist,0.,1.));c*=mix(vec3(1.),vec3(1.03,.985,.9),uWarm);c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.008;o=vec4(c,1.);}`);
+        return mix(c,vec3(.965,.95,.89),clamp(mist*.5+uMist,0.,1.));}
+      void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen-.5;vec3 c=uMix<1.?garden(uView.xy+s*uView.zw):vec3(0.);if(uMix>0.)c=mix(c,garden(uNext.xy+s*uNext.zw),uMix);
+        c*=mix(vec3(1.),vec3(1.03,.985,.9),uWarm);c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.008;o=vec4(c,1.);}`);
     tex = texture(gl, image);
   };
   setup();
   // `view`: centre x, centre y, width and height of the visible part, all as shares of the painting.
-  const draw = ({ view, time, mist, warm, blur }) => { const { at, made } = shader; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(made); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(at.uView, ...view); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.uniform1f(at.uBlur, blur); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  // `next` is a second place, blended in by `blend` while the guest walks there.
+  const draw = ({ view, next = view, blend = 0, time, mist, warm }) => { const { at, made } = shader; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(made); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(at.uView, ...view); gl.uniform4f(at.uNext, ...next); gl.uniform1f(at.uMix, blend); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   return { gl, canvas, size, draw, setup };
 }
 

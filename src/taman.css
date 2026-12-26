@@ -9,10 +9,19 @@ body[data-template=taman-melati]{--back:#f3ead7;--panel:#fbf5e6;--text:#23372b;-
 [data-template=taman-melati] .im-stage img{opacity:0}
 [data-template=taman-melati] .im[data-still] .im-stage img{opacity:1}
 [data-template=taman-melati] .im-stage[data-cut]{background:var(--back)}
-[data-template=taman-melati] .im-slide{justify-content:center;align-items:center;margin-bottom:62vh;padding:34px 0 calc(88px + env(safe-area-inset-bottom))}
+[data-template=taman-melati] .im-slide{justify-content:center;align-items:center;margin-bottom:0;padding:34px 0 calc(88px + env(safe-area-inset-bottom))}
 [data-template=taman-melati] .im-slide::before{content:none}
 [data-template=taman-melati] .im-tall{justify-content:flex-start;padding-top:92px}
-[data-template=taman-melati] .im-slide:last-child{margin-bottom:0}
+/* Every slide holds still in the middle of its own stretch of page, so the paper never travels: the
+   scroll only decides how far the guest has walked. Slides taller than the screen scroll, then hold. */
+.tm-way{margin-top:-62vh;pointer-events:none}
+.tm-way::before,.tm-way::after{content:'';display:block;height:62vh}
+.im>.tm-way{margin-top:0}
+.im>.tm-way::before,.im:not([data-open])>.tm-way::after,#invitation-content>.tm-way:last-child::after{content:none}
+[data-template=taman-melati] .im:not([data-still]) .im-slide{position:sticky;top:min(0px,calc(100vh - var(--h,100vh)));top:min(0px,calc(100dvh - var(--h,100svh)));bottom:calc(100vh - var(--h,100vh));bottom:calc(100dvh - var(--h,100svh))}
+.im[data-ready] .im-slide[data-near]{will-change:transform,opacity}
+.im[data-still] .tm-way{margin:0 0 20vh}
+.im[data-still] .tm-way::before,.im[data-still] .tm-way::after{content:none!important}
 [data-template=taman-melati] .im h1,[data-template=taman-melati] .im h2,[data-template=taman-melati] .im h3{letter-spacing:-.005em}
 [data-template=taman-melati] .im h2{font-size:clamp(33px,9.4vw,40px);line-height:1.04;color:var(--strong)}
 [data-template=taman-melati] .im h3{font-size:23px;line-height:1.15;color:var(--strong)}
@@ -24,18 +33,21 @@ body[data-template=taman-melati]{--back:#f3ead7;--panel:#fbf5e6;--text:#23372b;-
 [data-template=taman-melati] .im cite{display:block;font-style:normal;font-weight:700}
 
 /* The paper's outline is drawn first, then the paper opens from the middle like the two doors, then the text arrives line by line. */
-.tm-paper{filter:drop-shadow(0 14px 26px #22352640)}
+/* A plain box shadow behind the outline: a filter would be painted again for every frame of the drawing. */
+.tm-paper,.tm-photo{isolation:isolate}
+.tm-paper::before,.tm-photo::before{content:'';position:absolute!important;z-index:-1;inset:44px 12px 14px;margin:0!important;border-radius:14px;box-shadow:0 16px 42px 6px #2235264d;transition:opacity .9s .25s}
+.im[data-ready] .im-slide:not([data-here]) :is(.tm-paper,.tm-photo)::before{opacity:0;transition:none}
 .tm-paper>.tm-frame,.tm-photo>.tm-frame{position:absolute!important;inset:0;width:100%;height:100%;margin:0!important;overflow:visible;pointer-events:none}
 .tm-frame path{fill:none}
 .tm-frame .tm-fill{fill:var(--panel);transform-box:fill-box;transform-origin:center;transition:transform .95s cubic-bezier(.3,.1,.1,1),opacity .3s}
-.tm-frame .tm-line{stroke:var(--wood);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.3s cubic-bezier(.5,0,.2,1)}
-.tm-frame .tm-thin{stroke:var(--wood);stroke-width:.8;opacity:.6;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s .15s cubic-bezier(.5,0,.2,1)}
+.tm-frame .tm-line{stroke:var(--wood);stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.2s .4s cubic-bezier(.5,0,.2,1)}
+.tm-frame .tm-thin{stroke:var(--wood);stroke-width:.8;opacity:.6;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.4s .5s cubic-bezier(.5,0,.2,1)}
 .im[data-ready] .im-slide:not([data-here]) .tm-line,.im[data-ready] .im-slide:not([data-here]) .tm-thin{stroke-dashoffset:1;transition:none}
 .im[data-ready] .im-slide:not([data-here]) .tm-fill{opacity:0;transform:scaleX(.04);transition:none}
 .im[data-ready] .im-slide .tm-paper>:not(svg),.im[data-ready] .im-slide[data-stop=penutup] .im-panel>*{transition:opacity .8s,translate .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.35s + var(--i,0)*.13s)}
 .im[data-ready] .im-slide:not([data-here]) .tm-paper>:not(svg),.im[data-ready] .im-slide[data-stop=penutup]:not([data-here]) .im-panel>*{opacity:0;translate:0 16px;transition:none}
 
-.tm-photo{position:relative;display:block;width:min(66vw,280px,36svh);aspect-ratio:.76;padding:0;border:0;background:none;pointer-events:auto;filter:drop-shadow(0 14px 26px #22352640)}
+.tm-photo{position:relative;display:block;width:min(66vw,280px,36svh);aspect-ratio:.76;padding:0;border:0;background:none;pointer-events:auto}
 button.tm-photo{cursor:pointer;width:min(76vw,330px,47svh)}
 .tm-photo .tm-pane{position:absolute;inset:0;display:block;overflow:hidden}
 .tm-photo img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--portrait-x,50%) var(--portrait-y,50%);scale:var(--portrait-zoom,1);transition:scale 2.4s cubic-bezier(.2,.6,.2,1),opacity .9s .25s}
@@ -64,8 +76,7 @@ button.tm-photo{cursor:pointer;width:min(76vw,330px,47svh)}
 
 /* Cover: names on the lime wall, the button on the closed doors */
 [data-template=taman-melati] .im-cover,[data-template=taman-melati] [data-stop=penutup]{z-index:3}
-[data-template=taman-melati] .im .im-cover{padding:0;justify-content:flex-start;margin-bottom:62vh}
-[data-template=taman-melati] .im:not([data-open]) .im-cover{margin-bottom:0}
+[data-template=taman-melati] .im .im-cover{padding:0;justify-content:flex-start;margin-bottom:0}
 [data-template=taman-melati] .im .cover-content{width:100%;margin:0;min-height:0;height:var(--top,46svh);padding:calc(30px + env(safe-area-inset-top)) 24px 0;text-align:center;align-items:center;justify-content:center;background:none}
 [data-template=taman-melati] .preview-banner+.im .cover-content{padding-top:62px}
 [data-template=taman-melati] .im .tm-title{color:var(--strong);max-width:100%}

@@ -16,7 +16,13 @@ Desain cat air: pintu gebyok terbuka, tamu berjalan masuk ke taman tropis, dan s
 | Ucapan | Roncean bertambah satu melati untuk setiap ucapan; kelopak berjatuhan saat ucapan baru masuk |
 | Penutup | Kamera mundur keluar lewat gebyok, lalu pintunya menutup |
 
-Di antara dua slide, tanaman di tepi jalan setapak membesar dan lewat di kiri-kanan, sehingga terasa berjalan, bukan berganti halaman.
+Di antara dua slide, rumpun tanaman di tepi jalan setapak membesar dan lewat di kiri-kanan, sehingga terasa berjalan, bukan berganti halaman. Tanaman selalu berkelompok (daun tinggi di belakang, semak di depan, pakis mengisi tepi), tidak pernah satu batang sendirian.
+
+Aturan gerak, dari masukan pengguna setelah mencoba di HP:
+
+- **Satu geseran, satu slide**, sekeras apa pun jentikannya. Slide yang lebih tinggi dari layar dibaca sampai ujung dulu.
+- **Kamera hanya lurus ke depan.** Kertas tetap di tengah layar dan ikut mendekat; lukisan tidak digeser ke samping. Tempat berikutnya muncul dari balik kabut.
+- **Tidak ada yang menggantung di udara.** Ronce di pintu menempel pada kayunya sampai keluar layar, dan ronce lain selalu turun dari tepi atas layar.
 
 ## Mengisi undangan
 

@@ -31,7 +31,11 @@ async function upload(selector,path){const {root}=await send('DOM.getDocument');
 async function noOverflow(width){const actual=await evaluate('document.documentElement.scrollWidth');assert.ok(actual<=width,`overflow ${actual} > ${width}`);}
 const request=async(path,method='GET',body)=>evaluate(`(async()=>{const session=await(await fetch('/api/session')).json();const response=await fetch(${JSON.stringify(path)},{method:${JSON.stringify(method)},headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrf||''},${body===undefined?'':`body:JSON.stringify(${JSON.stringify(body)}),`}});return {status:response.status,data:await response.json()};})()`);
 const slide="(()=>{const all=[...document.querySelectorAll('.im-slide')],top=all.map(el=>Math.abs(el.getBoundingClientRect().top));return all[top.indexOf(Math.min(...top))].dataset.stop;})()";
-const at=async key=>{await until(`${slide}===${JSON.stringify(key)}&&Math.abs(document.querySelector('[data-stop=${JSON.stringify(key)}]').getBoundingClientRect().top)<2`);};
+const at=async key=>{await until(`${slide}===${JSON.stringify(key)}&&Math.abs(document.querySelector('[data-stop=${JSON.stringify(key)}]').getBoundingClientRect().top)<2`);
+ // Paper that holds still on screen says nothing yet: the walk is over once the page itself rests.
+ for(let last=-1,same=0;same<3;await wait(80)){const y=await evaluate('scrollY');same=y===last?same+1:0;last=y;}};
+// A real finger: down, a few quick moves, up. The browser may add its own momentum, as on a phone.
+const flick=async distance=>{const touch=(type,y)=>send('Input.dispatchTouchEvent',{type,touchPoints:y===undefined?[]:[{x:160,y}]}),from=distance>0?500:60;await touch('touchStart',from);for(let i=1;i<=4;i++){await touch('touchMove',from-distance*i/4);await wait(12);}await touch('touchEnd');};
 const motion=value=>send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
 const drawn=()=>evaluate("(()=>{const box=document.querySelector('.im-stage');return document.querySelector('.im').dataset.ready!==undefined&&box.querySelector('canvas')?.width>0;})()");
 // Optional: name one design to test it alone, e.g. node tests/immersive-browser.mjs tirai-maroon
@@ -53,6 +57,13 @@ try{
   await wait(900);await evaluate("(()=>{const el=document.querySelector('[data-stop=\"mempelai-0\"]');scrollBy({top:el.offsetHeight-innerHeight+60,behavior:'instant'});})()");await at('mempelai-1');
   await click('.mobile-nav a[href="#acara"]');await at('acara-0');assert.equal(await evaluate("document.querySelector('.mobile-nav a.active').getAttribute('href')"),'#acara');
   console.log('PASS: camera walk, flick and menu · '+design);
+  // One swipe is one slide, however hard; a slide taller than the screen is read to its end first.
+  await viewport(390,844,true);await send('Emulation.setTouchEmulationEnabled',{enabled:true});await wait(400);const stops=await evaluate("[...document.querySelectorAll('.im-slide')].map(el=>[el.dataset.stop,el.offsetHeight-innerHeight])"),first=stops.findIndex(([key])=>key==='mempelai-0');
+  await click('.mobile-nav a[href="#mempelai"]');await at('mempelai-0');await wait(900);
+  for(const [index,distance] of [[first+1,440],[first+2,440],[first+1,-440]]){assert.ok(stops[index][1]<8,stops[index][0]);await flick(distance);await at(stops[index][0]);await wait(1500);await at(stops[index][0]);}
+  await click('.mobile-nav a[href="#rsvp"]');await at('hadir');await wait(900);const long=await evaluate("document.querySelector('[data-stop=hadir]').offsetHeight-innerHeight");
+  if(long>40){await flick(440);await wait(1500);assert.equal(await evaluate("(()=>{const box=document.querySelector('[data-stop=hadir]').getBoundingClientRect();return Math.abs(box.bottom-innerHeight)<3;})()"),true);await flick(440);await at('ucapan');}
+  await send('Emulation.setTouchEmulationEnabled',{enabled:false});console.log('PASS: one swipe, one slide · '+design);
   // The camera is held steady: no hops between two pictures and no whip pans, even with uneven frame times.
   await navigate('demo/'+design+'?scene=manual');await until("window.invitationStage");await click('#open-invitation');
   if(garden(design)){

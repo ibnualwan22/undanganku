@@ -25,7 +25,7 @@ export const viewOf = key => VIEWS[key] || VIEWS[key.replace(/\d+$/, n => n % (k
 // `chapters`: the gaps between story chapters. `w`,`h`: screen. `floor`: where the ground is. `paper`: the slide's panel. `photo`: its picture, if any.
 export function plant(key, { w, h, floor, paper, photo, wide, chapters }) {
   const u = wide ? 1.18 : Math.min(1.12, Math.max(.8, w / 390)), mid = w / 2, L = wide ? mid - 330 * u : 0, R = wide ? mid + 330 * u : w, [name, count] = key.split('-'), n = Number(count || 0);
-  const P = paper, F = photo || { ...paper, h: paper.h + 24 * u }, top = -14; // without a photo the flowers sit a little lower, clear of the text
+  const P = paper, F = photo || { ...paper, h: paper.h + 24 * u }, top = -34 * u; // without a photo the flowers sit a little lower, clear of the text
   const butterflies = (a, b) => [fly('kupu-krem', a[0], a[1], 46 * u, { at: 1.1 }), fly('kupu-merah', b[0], b[1], 40 * u, { at: 1.6, way: -1 })];
   switch (name) {
     case 'salam': return [
@@ -62,8 +62,8 @@ export function plant(key, { w, h, floor, paper, photo, wide, chapters }) {
       ]),
     ];
     case 'hitung': return [
-      stem('monstera', L + 30 * u, floor + 26, 120 * u, { turn: -.2, at: .1 }), stem('daun', L + 88 * u, floor + 40, 104 * u, { turn: .16, at: .25 }), stem('monstera', R - 18 * u, floor + 40, 128 * u, { turn: .16, flip: -1, at: .2 }), stem('pakis', R - 84 * u, floor + 34, 92 * u, { turn: -.12, at: .35 }),
-      ground('semak', mid, floor + 56, 230 * u, { at: .5, depth: .6 }), bloom('anggrek', P.x + P.w - 14 * u, P.y + 20 * u, 82 * u, { at: 1, spin: .3 }), bloom('melati', P.x + P.w - 56 * u, P.y + 6 * u, 42 * u, { at: 1.25 }), bloom('kuncup-miring', P.x + P.w - 6 * u, P.y + 60 * u, 30 * u, { at: 1.4, spin: 1.9, depth: .2 }),
+      stem('monstera', L + 62 * u, floor + 26, 112 * u, { turn: .04, at: .1 }), stem('daun', L + 20 * u, floor + 26, 96 * u, { turn: -.12, at: .2 }), stem('pakis', L + 104 * u, floor + 34, 72 * u, { turn: .34, at: .35 }), stem('monstera', R - 34 * u, floor + 30, 118 * u, { turn: .1, flip: -1, at: .15 }), stem('daun', R - 84 * u, floor + 34, 84 * u, { turn: -.1, flip: -1, at: .28 }), stem('pakis', R - 122 * u, floor + 34, 70 * u, { turn: -.36, flip: -1, at: .4 }),
+      ground('semak', L + 56 * u, floor + 14, 200 * u, { at: .5, depth: .6 }), ground('semak', R - 50 * u, floor + 16, 210 * u, { at: .62, depth: .6, flip: -1 }), bloom('anggrek', P.x + P.w - 14 * u, P.y + 20 * u, 82 * u, { at: 1, spin: .3 }), bloom('melati', P.x + P.w - 56 * u, P.y + 6 * u, 42 * u, { at: 1.25 }), bloom('kuncup-miring', P.x + P.w - 6 * u, P.y + 60 * u, 30 * u, { at: 1.4, spin: 1.9, depth: .2 }),
       ...butterflies([P.x + 34 * u, P.y - 16 * u], [mid + 70 * u, P.y + P.h + 44 * u]),
     ];
     case 'cerita': return [
@@ -84,7 +84,7 @@ export function plant(key, { w, h, floor, paper, photo, wide, chapters }) {
       ...bouquet(P.x + 2, P.y + 30 * u, u, 1, -1, ['anggrek', 'melati', 'melati-samping'], .2).map(i => i.s === 'pakis' ? { ...i, turn: -.8 } : i), bloom('cempaka', P.x + P.w - 12 * u, P.y + 20 * u, 58 * u, { at: .9, spin: .4 }), bloom('melati', P.x + P.w - 46 * u, P.y + 6 * u, 34 * u, { at: 1.1 }),
     ];
     case 'ucapan': return [
-      { kind: 'garland', x: P.x - 6, y: P.y - 36 * u, w: P.w + 12, sag: 78 * u, u, at: .2, for: 1.6 }, hang('ronce-pendek', P.x - 4, P.y - 40 * u, 26 * u, { at: .7, short: .55 }), hang('ronce-pendek', P.x + P.w + 4, P.y - 40 * u, 26 * u, { at: .85, short: .55 }),
+      { kind: 'garland', x: P.x - 6, y: P.y - 36 * u, w: P.w + 12, sag: 78 * u, u, at: 1, for: 1.5 }, hang('ronce', P.x - 4, Math.min(top, P.y - 226 * u), 32 * u, { at: .1 }), hang('ronce', P.x + P.w + 4, Math.min(top, P.y - 226 * u), 32 * u, { at: .2 }),
       ground('semak', L + 10 * u, floor + 44, 170 * u, { at: .4 }), ground('semak', R - 10 * u, floor + 44, 170 * u, { at: .55, flip: -1 }), fly('kupu-krem', mid + 90 * u, P.y - 60 * u, 40 * u, { at: 1.3 }),
     ];
     case 'hadiah': return [
@@ -95,9 +95,16 @@ export function plant(key, { w, h, floor, paper, photo, wide, chapters }) {
   }
 }
 
-// Plants along the path between two slides. `p` is when the guest passes them, `side` how far beside the path.
-const PATH = ['semak', 'pisang', 'monstera', 'pohon-kamboja', 'daun', 'pakis', 'semak', 'zaitun'], WIDE = { semak: 300, pisang: 330, monstera: 180, 'pohon-kamboja': 250, daun: 150, pakis: 170, zaitun: 150 };
-export const passing = (gap, u) => Array.from({ length: 9 }, (_, i) => { const k = gap * 5 + i * 3, s = PATH[(k + (i >> 1)) % PATH.length], d = (i + gap) % 2 ? 1 : -1; return { s, w: WIDE[s] * u, p: .28 + i * .056, side: d * (.6 + (k * 37 % 10) * .022), flip: d, lean: ['monstera', 'daun', 'pakis', 'zaitun'].includes(s) ? d * -.12 : 0 }; });
+// Plants along the path between two slides, always in groups: tall leaves behind, a shrub in front, small
+// ones filling the edges. Each piece: part, how far outward, how far down, width, lean, flip.
+const GROUPS = [
+  [['monstera', 84, -10, 150, .2], ['daun', -30, -4, 112, -.1], ['pisang', 52, -6, 290], ['pisang', 220, -2, 330, 0, -1], ['pakis', -66, 8, 84, -.22, -1], ['semak', -4, 26, 210], ['semak', 178, 34, 290, 0, -1]],
+  [['daun', 104, -14, 136, .22], ['ranting', -26, -4, 92, -.1, -1], ['pisang', 190, -8, 320, 0, -1], ['pohon-kamboja', 44, 0, 240], ['pakis', -60, 10, 84, -.24, -1], ['pakis', 128, 10, 110, .4], ['semak', 16, 32, 230], ['semak', 218, 36, 280, 0, -1]],
+  [['zaitun', -34, -6, 88, -.12, -1], ['monstera', 126, -10, 170, .26], ['monstera', 6, -2, 134, -.06, -1], ['daun', 66, 0, 126, .1], ['ranting', 210, -6, 112, .3], ['pakis', -64, 10, 88, -.26, -1], ['semak', 6, 28, 220], ['semak', 184, 34, 290, 0, -1]],
+  [['ranting', 70, -8, 112, .14], ['zaitun', 2, -4, 100, -.06, -1], ['sulur', 138, -6, 118, .24], ['pisang', 214, -6, 310], ['pakis', -62, 8, 86, -.2, -1], ['pakis', 96, 10, 104, .38], ['semak', 0, 28, 236, 0, -1], ['semak', 198, 36, 280]],
+];
+// `p` is when the guest passes a group, `side` how far beside the path. Farthest first, so nearer ones cover them.
+export const passing = gap => Array.from({ length: 9 }, (_, i) => { const n = 8 - i, side = (n + gap) % 2 ? 1 : -1; return { p: .3 + n * .06, side: side * (.6 + (n * 5 + gap * 3) % 4 * .03), pieces: GROUPS[(n + gap * 3 + (n >> 1)) % GROUPS.length] }; });
 
 // The gate of the cover and the closing: a carved wall, two doors, and the plants at its foot.
 export function gatePlants({ w, gate, u, wide }) {

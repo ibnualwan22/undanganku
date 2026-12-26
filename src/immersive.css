@@ -17,6 +17,9 @@ body[data-immersive]::after{content:none}
 html:has(body[data-immersive]){scroll-behavior:auto;scroll-padding:0;scrollbar-width:none}
 html:has(body[data-immersive])::-webkit-scrollbar{display:none}
 
+/* Swipes are handled in slide-walk.js, one slide at a time; two fingers still zoom. */
+html[data-walk],html[data-walk] body{touch-action:pinch-zoom;overscroll-behavior:none}
+
 .im-stage{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;overflow:hidden;background:var(--back)}
 .im-stage canvas,.im-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;max-width:none}
 .im-stage canvas{opacity:0;transition:opacity .25s}
@@ -28,7 +31,8 @@ html:has(body[data-immersive])::-webkit-scrollbar{display:none}
 /* A far jump from the menu is a film cut: down to dark, then walk in. */
 .im-stage[data-cut]~*{opacity:0;transition:opacity .25s}
 .im{position:relative}
-.im-slide{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;pointer-events:none;margin-bottom:45vh;opacity:var(--shown,1)}
+.im-slide{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;pointer-events:none;margin-bottom:45vh}
+.im .im-slide[data-off] *{pointer-events:none!important}
 .im-slide::before{content:'';flex:1 0 40vh;flex-basis:40svh}
 .im-cover::before{content:none}
 .im-slide:last-child{margin-bottom:0}

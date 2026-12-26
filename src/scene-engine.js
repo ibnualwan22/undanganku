@@ -110,7 +110,7 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
   let world; try { world = await build({ scene, renderer, camera, data, keys }); } catch (error) { renderer.dispose(); renderer.domElement.remove(); throw error; }
   const walk = new Walk(world.rail, keys), stage = createGuide({ host, slides, reduced, timeOf: value => walk.timeOf(value), valueAt: time => walk.valueAt(time), onStop: stop => onStop?.(stop, walk.stops[stop]?.key) });
   Object.assign(stage, { walk, world, camera, renderer, rise: .3, aside: .34, hours: world.hours });
-  const steady = new Steady(6, 10), { look } = stage; let width = 0, height = 0, opening = 0, dirty = true;
+  const steady = new Steady(6, 10), { look } = stage; let width = 0, height = 0, opening = 0, dirty = true, sharpen = false;
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
@@ -127,8 +127,10 @@ export async function createStage({ host, build, data, slides, reduced, onStop, 
     const moving = stage.moving = Math.hypot(...steady.speed) > .002 || stage.looking;
     onFrame?.(stage.value, opening);
     const refresh = world.update({ dt, time, value: stage.value, stop: walk.stops[Math.min(walk.stops.length - 1, Math.floor(stage.value + .5))]?.key, opening, opened: stage.opened, camera, moving, reduced: reduced.matches });
+    // A new size empties the canvas, so it is applied just before drawing and only while standing still.
+    if (sharpen && !moving) { sharpen = false; renderer.setPixelRatio(stage.ratio); renderer.setSize(width, height, false); if (stage.ratio < 1.3) world.simplify?.(); }
     if (refresh || dirty) renderer.shadowMap.needsUpdate = true; dirty = false; renderer.render(scene, camera);
-    if (stage.pace(moving, moving || opening > 0 && opening < 1, real)) { renderer.setPixelRatio(stage.ratio); renderer.setSize(width, height, false); if (stage.ratio < 1.3) world.simplify?.(); }
+    if (stage.pace(moving, moving || opening > 0 && opening < 1, real)) sharpen = true;
   };
   renderer.domElement.addEventListener('webglcontextlost', event => { event.preventDefault(); stage.lost = true; host.dataset.lost = ''; }); renderer.domElement.addEventListener('webglcontextrestored', () => { stage.lost = false; delete host.dataset.lost; dirty = true; });
   addEventListener('resize', resize); const watcher = new ResizeObserver(stage.measure); slides.forEach(({ el }) => watcher.observe(el)); resize();
