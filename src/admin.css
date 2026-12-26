@@ -202,5 +202,5 @@
 .lf-cadangan>p{font-size:13px;color:#616e56;margin:3px 0 12px}
 .lf-cadangan>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px}
 .lf-cadangan .lf-kotak{position:relative;aspect-ratio:1;width:100%}
-@media(max-width:620px){.lf-paket{grid-template-columns:repeat(3,1fr)}.lf-lembaran{grid-template-columns:1fr 1fr;gap:18px 13px}.lf-panel{padding:14px}.lf-panel-isi{grid-template-columns:minmax(0,1fr);gap:12px}.lf-potongan{margin:0 auto}}
+@media(max-width:620px){.lf-paket{grid-template-columns:repeat(3,1fr)}.lf-lembaran{grid-template-columns:1fr 1fr;gap:18px 13px}.lf-panel{padding:14px}.lf-panel-isi{grid-template-columns:minmax(0,1fr);gap:12px}.lf-potongan{margin:0 auto}.lf-kotak:not(.lf-kosong)>b{left:2px;top:2px;min-width:16px;padding:1px 3px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.lf-garis i{transition:none}}
