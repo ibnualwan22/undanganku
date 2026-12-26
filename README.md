@@ -40,7 +40,7 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Hanami:** sakura dan rumah teh Jepang; pintu kertas bergeser, pagi berganti malam berlampion, dan setiap ucapan menambah satu bangau kertas.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -193,11 +193,12 @@ admin.html, src/admin.js, src/admin.css   Antarmuka admin
 src/main.js, src/style.css               Tampilan dan interaksi undangan bersama
 src/sunset-bloom.css                     Desain khusus Sunset Bloom
 src/monochrome.js, src/monochrome.css     Desain dan animasi Monochrome Vows
-src/immersive.js, src/immersive.css       Halaman Karpet Sadu, Tirai Maroon, Taman Melati, dan Hanami
-src/slide-walk.js                         Perpindahan slide yang dipakai keempatnya
-src/garden.js, src/garden-gl.js, src/garden.css  Mesin taman untuk Taman Melati dan Hanami
+src/immersive.js, src/immersive.css       Halaman Karpet Sadu, Tirai Maroon, dan semua desain lukisan
+src/slide-walk.js                         Perpindahan slide yang dipakai semuanya
+src/garden.js, src/garden-gl.js, src/garden.css  Mesin desain lukisan (Taman Melati, Hanami, Sungai Nil, dan lainnya)
 src/taman*.js, src/taman.css              Taman Melati: tanaman, pintu, dan gaya
 src/hanami*.js, src/hanami.css            Hanami: tanaman, rumah teh, dan gaya
+src/nil*.js, src/nil.css                  Sungai Nil: perahu, papirus, nama hieroglif, dan gaya
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
 src/load-invitation.js                   Pemilihan demo, preview, atau undangan terbit
@@ -211,9 +212,11 @@ docs/admin-design.md                    Keputusan implementasi admin
 docs/immersive-design.md                Keputusan desain 3D
 docs/taman-design.md                    Keputusan desain Taman Melati
 docs/hanami-design.md                   Keputusan desain Hanami
+docs/nil-design.md                      Keputusan desain Sungai Nil
 tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama
+tools/nil/                              Alat pemotong gambar dan font Sungai Nil
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 

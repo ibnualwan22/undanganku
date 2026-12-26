@@ -3,7 +3,7 @@ import { ARABIC_NAME } from '../src/arabic.js';
 import { invitation } from '../src/invitation.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate } from '../src/templates.js';
 
-export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true };
+export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true };
 export class AppError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const text = (value, max = 2000) => String(value ?? '').trim().slice(0, max);
 const required = (value, label, max) => { const result = text(value, max); if (!result) throw new AppError(`${label} wajib diisi.`); return result; };

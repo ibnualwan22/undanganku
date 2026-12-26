@@ -151,3 +151,55 @@ Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang
 10. **Bangau kertas dan koi (persegi)**
 
    > Same style, light and palette as the first image. Six separate items: three origami paper cranes seen from the side, one pink, one cream, one vermilion; three koi fish seen from directly above, bodies straight, heads pointing straight up, white with orange-red patches. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no shadows, no gradient. No blue in the items. No text. Square image, high resolution.
+
+## Sungai Nil
+
+Sepuluh lukisan dibuat pengguna dengan aplikasi AI pembuat gambar dari prompt di bawah, lalu dipotong dengan `tools/nil/cut.py` menjadi teratai, papirus, kurma, perahu, burung, lampion, dan tiga latar (`public/assets/nil/`, sekitar 1,8 MB; tamu mengunduh latar senja dan malam setelah halaman tampil). Lukisan aslinya disimpan pengguna, tidak di repo. Sebelum menjual undangan, pastikan aplikasi yang dipakai mengizinkan penggunaan komersial.
+
+Kain layar, tongkat kayu, bingkai cincin nama, jendela kisi, pita teratai, ubin hitung mundur, tali, serta riak dan pantulan air dibuat dari kode.
+
+Font dari Google Fonts, berlisensi SIL Open Font License, dipotong ke huruf yang diperlukan dan disimpan di `public/assets/fonts/`:
+
+- **Nil Pahat** (`nil-pahat.woff2`) adalah Metamorphous dengan bentuk huruf "u" yang diganti, karena aslinya terbaca seperti "v". Namanya diubah karena nama aslinya dilindungi lisensi (`metamorphous-OFL.txt`).
+- **Quattrocento** untuk teks (`quattrocento-OFL.txt`).
+- Tanda hieroglif di `src/nil-glyphs.js` diambil dari Noto Sans Egyptian Hieroglyphs (`noto-hieroglyphs-OFL.txt`).
+
+1. **Teratai (persegi)**
+
+   > Hand-painted watercolor and gouache with fine sepia ink outlines, like a page from an old Nile travel sketchbook. Warm soft light from the upper left. Palette: papyrus gold, warm sand, reed green, soft lotus pink, ivory white, terracotta. Six separate items in two rows: one fully open pink water lily seen from the front, one fully open white water lily seen from the front, one half-open pink water lily, one closed pink bud on a short stem, one round floating lily leaf seen at a low angle, one group of three overlapping lily leaves seen at a low angle. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no gradient, no shadows. No blue or turquoise in the items. No text, no border. Square image, high resolution.
+
+2. **Papirus dan alang-alang (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: one tall single papyrus stem with a full feathery round head, one tall single papyrus stem leaning to the right, one dense clump of seven papyrus stems of different heights, one dense low clump of green river reeds, one clump of cattails. Stems grow straight up from the bottom. Each one complete from base to tip, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no water, no ground, no gradient, no shadows. No blue or turquoise in the plants. No text. Square image, high resolution.
+
+3. **Kurma dan tanaman tepi sungai (persegi)**
+
+   > Same style, light and palette as the first image. Six separate plants seen from the front at eye level: one tall date palm with hanging clusters of dates, one shorter date palm leaning slightly to the left, one group of two young palms growing together, one long palm frond curving to the right, one flowering pink oleander bush, one acacia branch with small yellow flowers growing from left to right. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no gradient, no shadows. No blue or turquoise in the plants. No text. Square image, high resolution.
+
+4. **Lembar papirus kosong (tegak 9:16)**
+
+   > Same style and light as the first image. One blank sheet of ancient papyrus paper, tall portrait shape, light golden color, visible woven horizontal and vertical fibers, slightly frayed uneven edges, a little darker near the edges, light and clean in the middle. Exact front view, perfectly flat, not rolled, not tilted. The whole sheet is visible and not cropped. Completely empty: no writing, no drawings, no symbols. Flat solid pure blue background (#0047FF) around it, no gradient, no shadows. Portrait 9:16, high resolution.
+
+5. **Perahu (persegi)**
+
+   > Same style, light and palette as the first image. Three separate items: one traditional Nile felucca seen exactly from the side, sailing to the right, with one tall triangular ivory sail; the same felucca seen from the side with its sail rolled up; and the empty front end of a wooden boat as seen by a passenger sitting inside it, the pointed bow in the center pointing away and upward, symmetrical, with two short wooden sides and a coil of rope. No people, no water. Each one complete, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue or turquoise in the items. No text. Square image, high resolution.
+
+6. **Sungai pagi (tegak 9:16)**
+
+   > Same style as the first image. The Nile river in soft early morning light, seen from a small boat: calm pale green water from the bottom center into the distance, papyrus and palm groves on both banks, light mist, pale gold sky. The horizon is a little below the middle of the picture. Soft, low contrast. The upper center is light and calm open sky, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no text, no symbols. Portrait 9:16, high resolution.
+
+7. **Piramida saat matahari terbenam (tegak 9:16)**
+
+   > Same style as the first image. The Nile river at sunset, seen from a small boat: golden reflections on calm water from the bottom center into the distance, three pyramids far away beyond the desert bank, date palms on both sides, warm apricot and terracotta sky with a low sun. The horizon is a little below the middle of the picture, at the same height as in the previous picture. Low contrast. The upper center is light and calm, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no text, no symbols. Portrait 9:16, high resolution.
+
+8. **Kairo lama, malam (tegak 9:16)**
+
+   > Same style as the first image. The riverside of old Cairo at night, seen from a small boat: dark calm water from the bottom center leading to wide stone steps in the middle distance, old sand-colored houses with carved wooden lattice bay windows on both sides, warm light in the windows and golden reflections on the water, deep indigo sky with many stars and a thin crescent moon. The horizon is a little below the middle of the picture, at the same height as in the previous picture. The upper center is dark and calm, with empty space for text. The picture fills the whole image. No people, no boats, no animals, no hanging lanterns, no text, no symbols. Portrait 9:16, high resolution.
+
+9. **Lampion fanus (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: three different traditional Egyptian fanous lanterns made of pierced brass with colored glass panels in amber, ruby red and green, each with a ring on top for hanging; one small clay oil lamp without a flame; one small letter rolled up and tied with a terracotta ribbon. The lanterns are not lit. No writing or symbols on any item. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no gradient, no shadows. No blue or turquoise in the items. No text. Square image, high resolution.
+
+10. **Burung (persegi)**
+
+   > Same style, light and palette as the first image. Five separate items: the same white egret flying to the right seen from the side, once with wings raised high and once with wings lowered; the same hoopoe bird with an orange crest and black and white wings flying to the right seen from the side, once with wings raised high and once with wings lowered; one hoopoe standing, seen from the side, with its crest open. Nothing in their beaks. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure blue background (#0047FF), no ground, no gradient, no shadows. No blue or turquoise in the birds. No text. Square image, high resolution.

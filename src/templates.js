@@ -64,6 +64,12 @@ export const templates = [
     preview: '/demo/taman-riyadh',
   },
   {
+    id: 'sungai-nil', name: 'Sungai Nil', layout: 'immersive', status: 'ready', category: 'Mesir',
+    description: 'Tamu naik perahu: teratai di pagi hari, piramida saat senja, lalu tepi Kairo lama yang berlampion. Nama kalian tertulis dalam hieroglif, dan setiap doa menyalakan satu fanus.',
+    palette: ['#efd9a4', '#17404a', '#a3431a'], decoration: '', poster: '/assets/nil/sampul.webp',
+    preview: '/demo/sungai-nil',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

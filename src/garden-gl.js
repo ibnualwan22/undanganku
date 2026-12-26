@@ -1,5 +1,5 @@
 // Draws the painted designs: a living background and, above the text, every plant as its own piece.
-// The pictures and the two theme-specific bits of shader come from the theme (taman.js, hanami.js).
+// The pictures and the two theme-specific bits of shader come from the theme (taman.js, hanami.js, nil.js).
 const NOISE = `float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float cloud(vec2 p){return noise(p)*.55+noise(p*2.13+7.)*.3+noise(p*4.4+3.)*.15;}`;
@@ -25,7 +25,7 @@ function context(canvas, alpha) { const gl = canvas.getContext('webgl2', { alpha
 export async function createBackdrop(canvas, { folder, places, paint }) {
   const gl = context(canvas, false), images = [await picture(folder + places[0].picture)], size = [images[0].naturalWidth, images[0].naturalHeight], art = []; let shader;
   const setup = () => {
-    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt,uOther;uniform vec4 uView,uNext;uniform vec3 uDusk;uniform vec2 uScreen,uPlace;uniform float uTime,uMist,uWarm,uMix,uLamp,uBlur;out vec4 o;${NOISE}${paint}
+    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt,uOther;uniform vec4 uView,uNext;uniform vec3 uDusk;uniform vec2 uScreen,uPlace;uniform float uTime,uMist,uWarm,uMix,uLamp,uBlur;uniform vec3 uGo;out vec4 o;${NOISE}${paint}
       void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen-.5;float still=1.-clamp(uBlur*.65,0.,1.);
         vec3 c=uMix<1.?garden(uArt,uView.xy+s*uView.zw,uPlace.x,still)*uDusk:vec3(0.);if(uMix>0.)c=mix(c,garden(uOther,uNext.xy+s*uNext.zw,uPlace.y,still),uMix);
         c=air(c,s+.5);c*=mix(vec3(1.),vec3(1.03,.985,.9),uWarm);c+=(hash(gl_FragCoord.xy)-.5)*.006;o=vec4(c,1.);}`);
@@ -35,10 +35,11 @@ export async function createBackdrop(canvas, { folder, places, paint }) {
   // The other places are far off; they arrive while the guest is still reading the cover.
   const rest = Promise.all(places.slice(1).map(async ({ picture: name }, i) => { const image = await picture(folder + name); images[i + 1] = image; if (!gl.isContextLost()) art[i + 1] = texture(gl, image); })).catch(error => console.warn('Sebagian latar belum termuat.', error));
   // `view`: centre x, centre y, width and height of the visible part, all as shares of the painting.
+  // `go`: slides travelled, how fast, and where the front of the boat is (Sungai Nil).
   // `next` is where the guest is walking to, blended in by `blend`; `place` says which painting each one is.
-  const draw = ({ view, next = view, blend = 0, place: [a, b = a] = [0], dusk = [1, 1, 1], lamp = 1, blur = 0, time, mist, warm }) => {
+  const draw = ({ view, next = view, blend = 0, place: [a, b = a] = [0], dusk = [1, 1, 1], lamp = 1, blur = 0, go = [0, 0, 1], time, mist, warm }) => {
     const { at, made } = shader; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(made); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, art[b] || art[0]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art[a] || art[0]); gl.uniform1i(at.uArt, 0); gl.uniform1i(at.uOther, 1);
-    gl.uniform4f(at.uView, ...view); gl.uniform4f(at.uNext, ...next); gl.uniform2f(at.uPlace, art[a] ? a : 0, art[b] ? b : 0); gl.uniform3f(at.uDusk, ...dusk); gl.uniform1f(at.uLamp, lamp); gl.uniform1f(at.uMix, blend); gl.uniform1f(at.uBlur, blur); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform4f(at.uView, ...view); gl.uniform4f(at.uNext, ...next); gl.uniform2f(at.uPlace, art[a] ? a : 0, art[b] ? b : 0); gl.uniform3f(at.uDusk, ...dusk); gl.uniform1f(at.uLamp, lamp); gl.uniform1f(at.uMix, blend); gl.uniform1f(at.uBlur, blur); gl.uniform3f(at.uGo, ...go); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   return { gl, canvas, size, draw, setup, rest };
 }

@@ -1,6 +1,6 @@
 // The painted designs: a garden behind a door. The page keeps ordinary HTML for every text and photo;
 // this file grows the plants around them, opens the door and walks between slides. What is painted,
-// where it stands and how the door moves belongs to the theme (taman.js, hanami.js).
+// where it stands and how the door moves belongs to the theme (taman.js, hanami.js, nil.js).
 import { Steady, clamp, createGuide, mix, smooth } from './slide-walk.js';
 import { createBackdrop, createPainter } from './garden-gl.js';
 
@@ -12,12 +12,12 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
   const canvases = [document.createElement('canvas'), document.createElement('canvas')]; const [scene, painter] = await Promise.all([createBackdrop(canvases[0], theme), createPainter(canvases[1], theme)]);
   host.append(canvases[0]); front.append(canvases[1]);
   const keys = slides.map(s => s.key), last = slides.length - 1, stage = createGuide({ host, slides, reduced, timeOf: value => clamp(value, 0, last) * WALK, valueAt: time => time / WALK, even: true, onStop: stop => onStop?.(stop, keys[stop]) });
-  const steady = new Steady(2, 14), sets = keys.map(key => ({ key, items: [], t: 0, open: 0, on: false })), gates = {}, petals = [], { look } = stage; let W = 0, H = 0, tall = 0, floor = 0, floorAt = 0, opening = 0, wishes = 0, shown = 0, gust = 0, closing = 0, lamps = 0, night = 0, blown = false, mist = places[0].mist, empty = false, sharpen = false, clock = 0;
+  const steady = new Steady(2, 14), sets = keys.map(key => ({ key, items: [], t: 0, open: 0, on: false })), gates = {}, petals = [], { look } = stage; let W = 0, H = 0, tall = 0, floor = 0, floorAt = 0, opening = 0, wishes = 0, shown = 0, gust = 0, closing = 0, lamps = 0, night = 0, blown = false, mist = places[0].mist, empty = false, sharpen = false, clock = 0, tip = 1;
 
   // Where the paper of a slide is while the slide rests, measured from the top of the slide.
   const resting = (slide, el) => { if (!el) return null; let x = 0, y = 0; for (let at = el; at && at !== slide; at = at.offsetParent) { x += at.offsetLeft; y += at.offsetTop; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
   function gateFor(slide, text) {
-    const wide = W / H >= 1, cover = slide.key === 'sampul', words = [...text.children].map(el => resting(slide.el, el)), { foot, h: gh, ...more } = building.fit({ W, H, wide, cover, words, text: words.at(-1).y + words.at(-1).h - words[0].y }), gw = gh / building.ratio, { door } = building, x = W / 2, y = H - foot - gh;
+    const wide = W / H >= 1, cover = slide.key === 'sampul'; if (building.draw) return { place: placeOf(slide.key), cover, ...building.fit({ W, H, wide, cover, sheet: resting(slide.el, text) }) }; const words = [...text.children].map(el => resting(slide.el, el)), { foot, h: gh, ...more } = building.fit({ W, H, wide, cover, words, text: words.at(-1).y + words.at(-1).h - words[0].y }), gw = gh / building.ratio, { door } = building, x = W / 2, y = H - foot - gh;
     return { x, y, w: gw, h: gh, door: [x - gw / 2 + door.x * gw, y + door.y * gh, door.w * gw, door.h * gh], place: placeOf(slide.key), ...more };
   }
   function layout() {
@@ -26,8 +26,8 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     slides.forEach((slide, i) => {
       slide.el.style.setProperty('--h', `${slide.el.offsetHeight}px`);
       const set = sets[i], cover = slide.key === 'sampul'; if (!cover && !slide.el.offsetHeight) return;
-      if (cover || slide.key === 'penutup') { const gate = gates[slide.key] = gateFor(slide, slide.el.querySelector(cover ? '.gd-title' : '.im-panel')); const u = wide ? 1.18 : Math.min(1.12, Math.max(.8, W / 390)); set.items = theme.gatePlants({ w: W, gate, wide, u, cover }); set.shade = theme.shadows(W, u, gate); slide.el.style.setProperty('--top', `${Math.round(gate.y + gate.h * building.title)}px`); if (cover) slide.el.style.setProperty('--door', `${Math.round(gate.y + gate.h * building.button)}px`); return; }
-      const before = set.items; set.items = theme.plant(slide.key, { w: W, h: H, floor: H, wide, paper: resting(slide.el, slide.el.querySelector('.im-panel')), photo: resting(slide.el, slide.el.querySelector('.gd-photo')), chapters: [...slide.el.querySelectorAll('.im-story li+li')].map(li => { const r = resting(slide.el, li); return { x: r.x + r.w / 2, y: r.y + 8 }; }) });
+      if (cover || slide.key === 'penutup') { const gate = gates[slide.key] = gateFor(slide, slide.el.querySelector(cover ? '.gd-title' : '.im-panel')); const u = wide ? 1.18 : Math.min(1.12, Math.max(.8, W / 390)); set.items = theme.gatePlants({ w: W, gate, wide, u, cover }); set.shade = theme.shadows(W, u, gate); set.foot = gate.foot || 0; if (!building.draw) slide.el.style.setProperty('--top', `${Math.round(gate.y + gate.h * building.title)}px`); if (cover) slide.el.style.setProperty('--door', `${Math.round(gate.button ?? gate.y + gate.h * building.button)}px`); return; }
+      const before = set.items, paper = resting(slide.el, slide.el.querySelector('.im-panel')); set.foot = paper.y + paper.h; set.items = theme.plant(slide.key, { w: W, h: H, floor: H, wide, paper, photo: resting(slide.el, slide.el.querySelector('.gd-photo')), chapters: [...slide.el.querySelectorAll('.im-story li+li')].map(li => { const r = resting(slide.el, li); return { x: r.x + r.w / 2, y: r.y + 8 }; }) });
       // These belong to the garden; everything else belongs to the paper.
       set.items.forEach((item, n) => { item.t = before[n]?.t || 0; item.loose ??= ['hang', 'ground', 'fly', 'lantern', 'koi'].includes(item.kind) || item.y > H - 60 && !stage.marks?.[i]?.long; });
     });
@@ -44,6 +44,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     // What grows in from the edge of the screen never shows where it was cut.
     if (item.edge === 'left') px = Math.min(px, item.x); else if (item.edge === 'right') px = Math.max(px, item.x); else if (item.edge === 'top') py = Math.min(py, item.y);
     const phase = item.x * .021 + item.y * .013 + (item.w % 7), blow = reduced.matches ? 0 : wind(time, phase * .5) * .5 + gust, common = { alpha, own: item.own ?? theme.own?.[kind] ?? 0, fog: f < 0 ? clamp(-f * 1.5, 0, .75) : 0, tint: mist, flip: item.flip || 1, blur: camera.gate ? camera.blur : f > .1 ? Math.min(2.6, (f - .1) * 9 * (1 + depth)) : 0 };
+    if (theme.draw?.[kind]) { theme.draw[kind](item, { ...kit(time), t, set, camera, near, x: px, y: py, w, blow, common }); return; }
     if (kind === 'stem') { const g = reduced.matches ? 1 : 1 - (1 - t) ** 2; painter.add(s, { x: px, y: py, w: w * (.86 + .14 * g), turn: item.turn || 0, bend: blow * .07 * item.sway + (1 - g) * .22 * (item.flip || 1), flutter: .012, grow: g, ...common }); return; }
     if (kind === 'ground') { const g = 1 - (1 - t) ** 2; painter.add(s, { x: px, y: py, w: w * (.9 + .1 * out(t)), bend: blow * .035 * item.sway, flutter: .007, grow: g, ...common }); if (item.lamp) stone(px, py, w, alpha, t, time, item); return; }
     if (kind === 'bloom') {
@@ -104,6 +105,8 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     for (let i = Math.ceil(count) - 1; i >= 0; i--) { const g = clamp(count - i), slot = Math.ceil(i / 2) * (i % 2 ? 1 : -1), v = .5 + slot / (ROOM + 1), [ax, ay] = at(v); const open = i % 3 !== 1, s = open ? i % 2 ? 'melati' : 'melati-miring' : 'kuncup', size = (open ? 25 : 11) * u * back(out(g)) * bloomed; painter.add(s, { x: ax, y: ay + (open ? 0 : 3 * u), w: size, pivot: [.5, open ? .5 : .9], turn: open ? i * 1.3 + (1 - g) * 2 : PI + slot * .02, ...common }); }
   }
   const { PI } = Math;
+  // What a theme needs to draw its own pieces (`theme.draw`), its own gate (`gate.draw`) or something in front of it all.
+  const kit = time => ({ painter, piece, shine, flicker, wind, still, look, time, W, H, tall, floor, night, gust, shown, lamps });
   // Loose petals: a few in the open garden, a handful when someone answers.
   const petal = (i, more) => petals.length < 60 && petals.push({ s: loose.parts[i % loose.parts.length], x: Math.random() * W, y: -30 - Math.random() * H * .5, w: loose.size[0] + Math.random() * loose.size[1], v: 42 + Math.random() * 34, a: Math.random() * 6, r: .7 + Math.random() * 1.3, c: loose.tint(i), born: 1, ...more });
   function shower(amount) { for (let i = 0; i < amount; i++) petal(i + (Math.random() * 9 | 0)); }
@@ -120,6 +123,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
 
   const REACH = building.reach || 2.35, scaleAt = push => Math.exp(push * REACH);
   function drawGate(gate, set, push, doors, time) {
+    if (building.draw) { building.draw({ ...kit(time), gate, set, push, doors, read: set === sets[0] ? 0 : reading(last) }); return; }
     const [dx, dy, dw, dh] = gate.door, scale = scaleAt(push), eye = [dx + dw / 2, dy + dh * .52]; if (scale > building.past) return; painter.eye.splice(0, 2, ...eye);
     const go = (x, y) => [eye[0] + (x - eye[0]) * scale - look.yaw * 26, eye[1] + (y - eye[1]) * scale + look.pitch * 26], blur = Math.min(2.2, push * 3), shift = [look.yaw * 26, look.pitch * 26], dark = places[gate.place].night ? 1 : 0;
     painter.eye[0] -= shift[0]; painter.eye[1] += shift[1]; painter.wall({ door: gate.door, scale, floor: gate.y + gate.h * building.floor, light: smooth(.05, .8, doors), alpha: 1, time: still() ? 0 : time, night: dark, sun: gate.sun });
@@ -151,14 +155,14 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
 
     // The painting. Inside the garden the guest only ever moves straight ahead: this place comes closer
     // while the next one appears behind it. Nothing slides sideways.
-    const a = Math.min(last, Math.floor(value)), b = Math.min(last, a + 1), f = value - a, c = Math.max(W / scene.size[0], tall / scene.size[1]), gate = gates.sampul, closingGate = gates.penutup, pushIn = smooth(.16, 1, value), pushOut = smooth(.12, .98, last - value), common = { time: still ? 0 : time, warm: theme.warm ? value / last : 0, lamp: lamps }, veil = .05 + smooth(.35, .85, value) * .05, pull = look.yaw * .05, lift = look.pitch * .05, wave = Math.sin(f * PI);
+    const a = Math.min(last, Math.floor(value)), b = Math.min(last, a + 1), f = value - a, c = Math.max(W / scene.size[0], tall / scene.size[1]), gate = gates.sampul, closingGate = gates.penutup, pushIn = smooth(.16, 1, value), pushOut = smooth(.12, .98, last - value), common = { time: still ? 0 : time, warm: theme.warm ? value / last : 0, lamp: lamps }, veil = .05 + smooth(.35, .85, value) * .05, pull = look.yaw * .05, lift = look.pitch * .05, wave = Math.sin(f * PI); if (theme.front) common.go = [value, steady.speed[0], tip];
     // Each view is approached along one line: its framing is settled for the widest view it will need, so
     // the edge of the painting never pushes the picture aside on the way.
     const place = (key, near) => {
       const [x, y, z] = theme.viewOf(key, W >= H), aim = H * .44 / tall - .5, part = size => [W / (scene.size[0] * c * size), tall / (scene.size[1] * c * size)], least = Math.max(-APPROACH, Math.log(1.012 / z)), [w0, h0] = part(z * Math.exp(least)), [vw, vh] = part(z * Math.exp(Math.max(near, least)));
       const px = clamp(x, w0 / 2, 1 - w0 / 2), py = clamp(y + aim * part(z)[1], (.5 + aim) * h0, 1 - (.5 - aim) * h0); return [clamp(px - pull, vw / 2, 1 - vw / 2), clamp(py - aim * vh + lift, vh / 2, 1 - vh / 2), vw, vh];
     };
-    const outside = gate && value < 1 ? [gate, pushIn, 1] : closingGate && value > last - 1 ? [closingGate, pushOut, last - 1] : null;
+    const outside = building.draw ? null : gate && value < 1 ? [gate, pushIn, 1] : closingGate && value > last - 1 ? [closingGate, pushOut, last - 1] : null;
     if (outside) { // through the open door
       const [door, push, within] = outside, at = placeOf(keys[within]), [ax, ay, aw] = place(keys[within], 0), start = W / (scene.size[0] * c * aw), far = building.far?.[at], see = (zoom, x, y) => { const vw = W / (scene.size[0] * c * zoom), vh = tall / (scene.size[1] * c * zoom); return [x(vw), y(vh), vw, vh]; }; let view;
       if (far) { // the whole place, small, inside the doorway; it reaches its full size before the doorway fills the screen
@@ -171,7 +175,7 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
       scene.draw({ ...common, place: [at], mist: veil + .12 * wave, blur: wave * .6, view });
     } else {
       const from = placeOf(keys[a]), to = placeOf(keys[b]), turn = from === to ? 0 : smooth(0, .62, f);
-      scene.draw({ ...common, place: [from, to], dusk: turn ? places[to].dusk.map(v => mix(1, v, turn)) : undefined, mist: veil + (turn ? .12 : .52) * wave, blur: wave * 1.45, view: place(keys[a], .32 * f), next: place(keys[b], APPROACH * (f - 1)), blend: smooth(.24, .76, f) });
+      scene.draw({ ...common, place: [from, to], dusk: turn ? places[to].dusk.map(v => mix(1, v, turn)) : undefined, mist: veil + (turn ? .12 : theme.haze ?? .52) * wave, blur: wave * 1.45, view: place(keys[a], .32 * f), next: place(keys[b], APPROACH * (f - 1)), blend: smooth(.24, .76, f) });
     }
 
     painter.begin(W, tall); painter.eye.splice(0, 2, W / 2, H * .44);
@@ -186,11 +190,12 @@ export async function createGarden({ theme, host, front, slides, reduced, onStop
     if (!outside && f > .08 && f < .98 && !still) { const u = H / 844 * (W >= H ? 1.45 : 1.22), M = Math.min(W, H); for (const { p, side, pieces, roof } of theme.passing(a, placeOf(keys[a]), placeOf(keys[b]))) {
       const near = Math.exp((f - p) * 3.6), alpha = smooth(.26, .52, near) * smooth(.1, .24, f) * (1 - smooth(2.2, 3.6, near)), out = Math.sign(side); if (alpha <= .005 || near > (roof ? 3 : 3.6)) continue;
       // Branches overhead always reach in from outside the picture.
-      const x = roof ? W / 2 + out * Math.max(W * .52, W * .5 + (near - .5) * M * .5) : W / 2 + side * M * near - pull * near * 3000, y = roof ? H * (.25 - .31 * near) : H * (W >= H ? .86 + .2 * near : .5 + .46 * near), blow = wind(time, p * 40) * .02 + gust * .05, common = { alpha, tint: mist, fog: clamp(1 - near) * .62, blur: clamp((near - 1.2) * 1.4, 0, 1.2) };
-      for (const [s, dx, dy, w, lean = 0, flip = 1] of pieces) { const px = x + dx * out * u * near, py = y + dy * u * near; painter.add(s, { x: px, y: py, w: w * u * near, turn: lean * out, bend: blow * (lean ? 1.5 : .7), flip: flip * out, ...common, own: roof ? theme.own?.stem : 0 }); if (s === 'lentera-batu') stone(px, py, w * u * near, alpha, 1, time, { lamp: 0 }); }
+      const x = roof ? W / 2 + out * Math.max(W * .52, W * .5 + (near - .5) * M * .5) : W / 2 + side * M * near - pull * near * 3000, [lane, slope] = theme.lane?.(W >= H) || (W >= H ? [.86, .2] : [.5, .46]), y = roof ? H * (.25 - .31 * near) : H * (lane + slope * near), blow = wind(time, p * 40) * .02 + gust * .05, common = { alpha, tint: mist, fog: clamp(1 - near) * .62, blur: clamp((near - 1.2) * 1.4, 0, 1.2) };
+      for (const [s, dx, dy, w, lean = 0, flip = 1] of pieces) { const px = x + dx * out * u * near, py = y + dy * u * near; painter.add(s, { x: px, y: py, w: w * u * near, turn: lean * out, bend: blow * (lean ? 1.5 : .7), flip: flip * out, ...common, own: roof ? theme.own?.stem : 0 }); theme.passed?.(s, { ...kit(time), x: px, y: py, w: w * u * near, alpha, common }); if (s === 'lentera-batu') stone(px, py, w * u * near, alpha, 1, time, { lamp: 0 }); }
     } }
     if (gate && value < 1) { drawGate(gate, sets[0], pushIn, still ? Number(stage.opened) : smooth(0, .82, opening), time); if (loose.burst && !blown && opening > .16 && !still) { blown = true; burst(gate); } }
     if (closingGate && value > last - 1) { const here = last - value < .1; closing = still ? 1 : clamp(closing + (here ? real / 2.8 : -real * 2)); drawGate(closingGate, sets[last], pushOut, 1 - closing, time); }
+    if (theme.front) tip = theme.front({ ...kit(time), real, value, f, speed: steady.speed[0], foot: Math.abs(value - i) < .12 && (stage.opened ? i : !i) ? sets[i].foot - (i ? reading(i) : 0) : 0 });
     const { most, rate } = theme.rain(keys[i], sets[i].t); if (!still && petals.length < most && Math.random() < dt * rate) petal(petals.length + (Math.random() * 9 | 0), i || !loose.drift ? {} : { x: Math.random() * W * 1.2 });
     petalsFall(still ? 9 : dt, time, steady.speed[0]); painter.eye.splice(0, 2, W / 2, H * .44); painter.draw(still ? 0 : time);
     // Papers unfold as the guest arrives, and come closer with everything else as the guest walks on.
