@@ -40,9 +40,10 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Hanami:** sakura dan rumah teh Jepang; pintu kertas bergeser, pagi berganti malam berlampion, dan setiap ucapan menambah satu bangau kertas.
 - **Sungai Nil:** perahu di Sungai Nil; papirus terurai, nama pasangan ditulis dalam hieroglif, dan setiap ucapan menyalakan satu fanus.
 - **Kelir:** pagelaran wayang di panggung kayu berukir; gunungan berputar dan Garuda melintas saat dibuka, Rama dan Shinta menggerakkan tangannya, kereta kencana berjalan di atas awan, dan setiap ucapan menumbuhkan satu daun emas.
+- **Kampung Hajatan:** undangan yang dijelajahi seperti gim pixel; tamu memilih tokoh, berjalan di kampung Jawa, membuka isi undangan di setiap tempat, dan yang akan hadir ikut muncul di peta bersama nama serta ucapannya.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -175,6 +176,7 @@ node tests/browser.mjs
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
 node tests/champagne-browser.mjs
+node tests/kampung-browser.mjs
 node tests/immersive-browser.mjs   # desain 3D, Taman Melati, dan Hanami; bisa diuji satu: tambahkan karpet-sadu
 ```
 
@@ -202,6 +204,7 @@ src/taman*.js, src/taman.css              Taman Melati: tanaman, pintu, dan gaya
 src/hanami*.js, src/hanami.css            Hanami: tanaman, rumah teh, dan gaya
 src/nil*.js, src/nil.css                  Sungai Nil: perahu, papirus, nama hieroglif, dan gaya
 src/kelir*.js, src/kelir.css              Kelir: wayang, gunungan, awan, dan gaya
+src/kampung*.js, src/kampung.css          Kampung Hajatan: peta, tokoh, percakapan, dan gaya
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
 src/load-invitation.js                   Pemilihan demo, preview, atau undangan terbit
@@ -217,11 +220,13 @@ docs/taman-design.md                    Keputusan desain Taman Melati
 docs/hanami-design.md                   Keputusan desain Hanami
 docs/nil-design.md                      Keputusan desain Sungai Nil
 docs/kelir-design.md                    Keputusan desain Kelir
+docs/kampung-design.md                  Keputusan desain Kampung Hajatan
 tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama
 tools/nil/                              Alat pemotong gambar dan font Sungai Nil
 tools/kelir/                            Alat pemotong gambar, tanaman kertas, dan font Kelir
+tools/kampung/                          Alat pemotong gambar pixel Kampung Hajatan
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 

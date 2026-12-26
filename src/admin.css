@@ -104,4 +104,5 @@
 .portrait-editor.framed .portrait-crop-preview{width:min(170px,100%);height:auto;aspect-ratio:2/3;border-radius:85px 85px 0 0;background:#7d1014;color:#fbe6d6}.portrait-editor.framed .portrait-crop-preview img{filter:none}
 .portrait-editor[data-portrait-design="hanami"] .portrait-crop-preview{aspect-ratio:1;border-radius:50%;background:#54382a}
 .portrait-editor[data-portrait-design="sungai-nil"] .portrait-crop-preview{aspect-ratio:.64;border-radius:999px;background:#17404a}
+.portrait-editor[data-portrait-design="kampung"] .portrait-crop-preview{aspect-ratio:4/5;border-radius:0;background:#8a2c3c;box-shadow:0 0 0 4px #e3a83f,0 0 0 6px #3a1c2c;margin:8px}
 .portrait-editor[data-portrait-design="kelir"] .portrait-crop-preview{aspect-ratio:.73;border-radius:50%;background:#574334}
