@@ -1,7 +1,7 @@
 /* Taman Melati: cream paper cut like the gate's doorway, in front of a painted garden. */
 @font-face{font-family:'IM Fell';src:url('/assets/fonts/im-fell-great-primer-italic.woff2') format('woff2');font-style:normal;font-display:swap}
 body[data-template=taman-melati]{--back:#f3ead7;--panel:#fbf5e6;--text:#23372b;--strong:#24483a;--on-strong:#fdf7e8;--line:#24483a45;--wood:#a8693a;--head:'IM Fell',Georgia,serif;--copy:'Alegreya Sans',sans-serif;--head-weight:400}
-.im-front{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:2;pointer-events:none;overflow:hidden}
+.im-front{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:2;pointer-events:none;overflow:hidden;transform:translate3d(0,0,0);backface-visibility:hidden;contain:layout paint size}
 .im-front canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s}
 .im[data-ready] .im-front canvas{opacity:1}
 .im-stage[data-lost]~.im-front canvas,.im-stage[data-cut]~.im-front canvas{opacity:0;transition:opacity .25s}

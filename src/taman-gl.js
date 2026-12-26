@@ -25,23 +25,23 @@ function context(canvas, alpha) { const gl = canvas.getContext('webgl2', { alpha
 export async function createBackdrop(canvas) {
   const gl = context(canvas, false), image = await picture('taman.webp'), size = [image.naturalWidth, image.naturalHeight]; let shader, tex;
   const setup = () => {
-    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt;uniform vec4 uView,uNext;uniform vec2 uScreen;uniform float uTime,uMist,uWarm,uMix;out vec4 o;${NOISE}
-      vec3 garden(vec2 p){
+    shader = program(gl, `void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`, `uniform sampler2D uArt;uniform vec4 uView,uNext;uniform vec2 uScreen;uniform float uTime,uMist,uWarm,uMix,uBlur;out vec4 o;${NOISE}
+      vec3 paint(vec2 p,float still){
         float pond=smoothstep(.715,.745,p.y)*(1.-smoothstep(.86,.9,p.y))*smoothstep(.42,.56,p.x-(p.y-.72)*-.35);
         float crown=(1.-smoothstep(.34,.6,p.y))*(1.-smoothstep(.12,.34,abs(p.x-.5)*-1.+.5));
-        vec2 q=p;q.x+=(sin(p.y*210.+uTime*1.3)+sin(p.y*97.-uTime*.9))*.0011*pond;q.y+=sin(p.x*40.+uTime*1.1)*.0006*pond;
-        q+=(vec2(noise(p*14.+uTime*.35),noise(p*14.+9.-uTime*.3))-.5)*.0052*crown;
-        vec3 c=texture(uArt,clamp(q,.002,.998)).rgb;
-        float mist=cloud(vec2(p.x*2.2-uTime*.018,p.y*3.4))*smoothstep(.25,.52,p.y)*(1.-smoothstep(.6,.86,p.y));
-        return mix(c,vec3(.965,.95,.89),clamp(mist*.5+uMist,0.,1.));}
-      void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen-.5;vec3 c=uMix<1.?garden(uView.xy+s*uView.zw):vec3(0.);if(uMix>0.)c=mix(c,garden(uNext.xy+s*uNext.zw),uMix);
-        c*=mix(vec3(1.),vec3(1.03,.985,.9),uWarm);c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.008;o=vec4(c,1.);}`);
+        vec2 q=p;q.x+=(sin(p.y*120.+uTime*1.1)+sin(p.y*62.-uTime*.8))*.0008*pond*still;q.y+=sin(p.x*36.+uTime*.9)*.0004*pond*still;
+        q+=(vec2(noise(p*10.+uTime*.28),noise(p*10.+9.-uTime*.24))-.5)*.0028*crown*still;
+        return texture(uArt,clamp(q,.002,.998),uBlur).rgb;}
+      void main(){vec2 s=vec2(gl_FragCoord.x,uScreen.y-gl_FragCoord.y)/uScreen-.5;float still=1.-clamp(uBlur*.65,0.,1.);
+        vec3 c=uMix<1.?paint(uView.xy+s*uView.zw,still):vec3(0.);if(uMix>0.)c=mix(c,paint(uNext.xy+s*uNext.zw,still),uMix);
+        float mist=cloud(vec2((s.x+.5)*2.2-uTime*.014,(s.y+.5)*3.2))*smoothstep(.22,.5,s.y+.5)*(1.-smoothstep(.6,.88,s.y+.5));
+        c=mix(c,vec3(.965,.95,.89),clamp(mist*.42+uMist,0.,1.));c*=mix(vec3(1.),vec3(1.03,.985,.9),uWarm);c+=(hash(gl_FragCoord.xy)-.5)*.006;o=vec4(c,1.);}`);
     tex = texture(gl, image);
   };
   setup();
   // `view`: centre x, centre y, width and height of the visible part, all as shares of the painting.
   // `next` is a second place, blended in by `blend` while the guest walks there.
-  const draw = ({ view, next = view, blend = 0, time, mist, warm }) => { const { at, made } = shader; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(made); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(at.uView, ...view); gl.uniform4f(at.uNext, ...next); gl.uniform1f(at.uMix, blend); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  const draw = ({ view, next = view, blend = 0, blur = 0, time, mist, warm }) => { const { at, made } = shader; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(made); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(at.uView, ...view); gl.uniform4f(at.uNext, ...next); gl.uniform1f(at.uMix, blend); gl.uniform1f(at.uBlur, blur); gl.uniform2f(at.uScreen, canvas.width, canvas.height); gl.uniform1f(at.uTime, time); gl.uniform1f(at.uMist, mist); gl.uniform1f(at.uWarm, warm); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   return { gl, canvas, size, draw, setup };
 }
 
@@ -59,7 +59,7 @@ export async function createPainter(canvas) {
         float c=cos(aTurn.z),s=sin(aTurn.z);l=mat2(c,s,-s,c)*l;vec2 p=aBox.xy+l;float w=1.-z/900.;p=uEye+(p-uEye)/w;
         vec2 g=p/uScreen*2.-1.;gl_Position=vec4(g.x*w,-g.y*w,0.,w);vUv=mix(aUv.xy,aUv.zw,aQ);vTint=aTint;vLife=vec4(aLife.zw,aMore.yz);vMore=vec2(aMore.w,0.);}`,
       `uniform sampler2D uArt,uGrow;in vec2 vUv;in vec4 vTint;in vec4 vLife;in vec2 vMore;out vec4 o;
-      void main(){vec4 c=texture(uArt,vUv,vLife.z-.35);float t=texture(uGrow,vUv).r;float a=smoothstep(0.,.07,vLife.x*1.09-t)*vLife.y;
+      void main(){vec4 c=texture(uArt,vUv,min(vLife.z,1.2)-.35);float t=texture(uGrow,vUv).r;float a=smoothstep(0.,.07,vLife.x*1.09-t)*vLife.y;
         if(vLife.w>.5)c=vec4(vTint.rgb,1.)*c.a;else c.rgb=mix(c.rgb,vTint.rgb*c.a,vTint.a);c.rgb*=1.+vMore.x;o=c*a;}`);
     wall = program(gl, `uniform vec2 uScreen;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`,
       `uniform vec2 uScreen,uEye;uniform vec4 uDoor;uniform float uScale,uFloor,uLight,uAlpha,uPixel;out vec4 o;${NOISE}

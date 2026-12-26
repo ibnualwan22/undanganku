@@ -5,7 +5,7 @@ import { createBackdrop, createPainter } from './taman-gl.js';
 import { GATE } from './taman-atlas.js';
 import { GATE_RATIO, gatePlants, passing, plant, shadows, viewOf } from './taman-sets.js';
 
-const MIST = [.95, .935, .865], WALK = 2.35, FORWARD = .55, APPROACH = .26; // seconds of walking between two slides
+const MIST = [.95, .935, .865], WALK = 2.35, FORWARD = .55, APPROACH = .18; // seconds of walking between two slides
 const out = t => 1 - (1 - t) ** 3, back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, turnOf = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 
 // The outline of the gate's doorway, drawn around any size of paper or photo.
@@ -42,7 +42,7 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
   }
   function layout() {
     W = host.clientWidth; tall = host.clientHeight; H = slides[0].el.offsetHeight || innerHeight; if (!W || !tall) return; floorAt = Math.max(H, Math.min(innerHeight, tall)); if (!floor) floor = floorAt; const wide = W / H >= 1;
-    for (const canvas of canvases) { const k = canvas === canvases[0] ? Math.min(stage.ratio, 1.5) : stage.ratio, w = Math.round(W * k), h = Math.round(tall * k); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; empty = true; } }
+    for (const canvas of canvases) { const k = canvas === canvases[0] ? Math.min(stage.ratio, 1.25) : Math.min(stage.ratio, 1.75), w = Math.round(W * k), h = Math.round(tall * k); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; empty = true; } }
     slides.forEach((slide, i) => {
       slide.el.style.setProperty('--h', `${slide.el.offsetHeight}px`);
       const set = sets[i], cover = slide.key === 'sampul'; if (!cover && !slide.el.offsetHeight) return;
@@ -95,8 +95,6 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
   function petalsFall(dt, time) { for (let i = petals.length - 1; i >= 0; i--) { const p = petals[i]; p.y += p.v * dt; p.x += (Math.sin(time * p.r + p.a) * 24 + gust * 160) * dt; if (p.y > tall + 30) { petals.splice(i, 1); continue; } painter.add(p.s, { x: p.x, y: p.y, w: p.w, turn: p.a + time * p.r * .6, spin: Math.sin(time * p.r * 1.7 + p.a) * 1.25, alpha: smooth(-30, 30, p.y), tint: p.c, fog: .5 }); } }
 
   const REACH = 2.35, scaleAt = push => Math.exp(push * REACH);
-  // The doorway on screen, a little wider than it is, cut off at the screen's edge.
-  function doorway({ door: [x, y, w, h] }, push) { const k = scaleAt(push), ex = x + w / 2, ey = y + h * .52; return [Math.max(0, ex - (ex - x) * k - 14), Math.max(0, ey - (ey - y) * k - 14), Math.min(W, ex + (x + w - ex) * k + 14), Math.min(tall, ey + (y + h - ey) * k + 14)]; }
   function drawGate(gate, set, push, doors, alpha, time, items) {
     const [dx, dy, dw, dh] = gate.door, scale = scaleAt(push), eye = [dx + dw / 2, dy + dh * .52]; if (alpha <= 0 || scale > 9.4) return; painter.eye.splice(0, 2, ...eye);
     const go = (x, y) => [eye[0] + (x - eye[0]) * scale - look.yaw * 26, eye[1] + (y - eye[1]) * scale + look.pitch * 26], blur = Math.min(2.2, push * 3), shift = [look.yaw * 26, look.pitch * 26];
@@ -113,14 +111,14 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
     if (sharpen && !stage.moving) { sharpen = false; layout(); } empty = false; clock = time;
     real = clamp(real, .001, 1); stage.advance(dt, real); const still = reduced.matches;
     if (stage.opened) opening = Math.min(1, opening + Math.min(real, .5) / (still ? .01 : 2.7));
-    const [value, bottom] = (stage.snap ? steady.set([stage.value, floorAt]) : steady.follow([stage.value, floorAt, 0, 0], real)); floor = bottom; stage.held = value; stage.snap = false;
+    const [value, bottom] = (stage.snap ? steady.set([stage.value, floorAt]) : steady.follow([stage.value, floorAt], real)); floor = bottom; stage.held = value; stage.snap = false;
     const moving = stage.moving = Math.abs(steady.speed[0]) > .0008 || stage.looking, i = Math.round(value); gust += (clamp(steady.speed[0] * -.55, -.6, .6) - gust) * (1 - Math.exp(-dt * 3.5));
     shown += clamp(wishes - shown, -1, Math.min(1, real * 1.6) * (sets.find(s => s.key === 'ucapan')?.t > 1.2 ? 1 : 0)); if (still) shown = wishes;
     onFrame?.(value, opening);
 
     // The painting. Inside the garden the guest only ever moves straight ahead: this place comes closer
     // while the next one appears behind it. Nothing slides sideways.
-    const a = Math.min(last, Math.floor(value)), b = Math.min(last, a + 1), f = value - a, c = Math.max(W / scene.size[0], tall / scene.size[1]), gate = gates.sampul, closingGate = gates.penutup, pushIn = smooth(.16, 1, value), pushOut = smooth(.12, .98, last - value), common = { time: still ? 0 : time, warm: value / last }, mist = .05 + (value < .5 ? 0 : .05), pull = look.yaw * .05, lift = look.pitch * .05;
+    const a = Math.min(last, Math.floor(value)), b = Math.min(last, a + 1), f = value - a, c = Math.max(W / scene.size[0], tall / scene.size[1]), gate = gates.sampul, closingGate = gates.penutup, pushIn = smooth(.16, 1, value), pushOut = smooth(.12, .98, last - value), common = { time: still ? 0 : time, warm: value / last }, mist = .05 + smooth(.35, .85, value) * .05, pull = look.yaw * .05, lift = look.pitch * .05, wave = Math.sin(f * PI);
     // Each place is approached along one line: its framing is settled for the widest view it will need, so
     // the edge of the painting never pushes the picture aside on the way.
     const place = (key, near) => {
@@ -128,12 +126,12 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
       const px = clamp(x, w0 / 2, 1 - w0 / 2), py = clamp(y + aim * part(z)[1], (.5 + aim) * h0, 1 - (.5 - aim) * h0); return [clamp(px - pull, vw / 2, 1 - vw / 2), clamp(py - aim * vh + lift, vh / 2, 1 - vh / 2), vw, vh];
     };
     const outside = gate && value < 1 ? [gate, pushIn, 1] : closingGate && value > last - 1 ? [closingGate, pushOut, last - 1] : null;
-    if (outside) { // seen from further back through the open doors; only the doorway has to be covered
-      const [door, push, within] = outside, hole = doorway(door, push), e = smooth(0, 1, Math.abs(value - within)), [ax, ay, aw] = place(keys[within], 0), A = [ax + pull, ay - lift, W / (scene.size[0] * c * aw)], B = [.415, .57, .5 * Math.max(.8, door.h / (tall * .5))], spot = [(door.door[0] + door.door[2] / 2) / W, (door.door[1] + door.door[3] * .56) / tall];
-      const zoom = Math.max(Math.exp(mix(Math.log(A[2]), Math.log(B[2]), e)), 1.01 * (hole[2] - hole[0]) / (scene.size[0] * c), 1.01 * (hole[3] - hole[1]) / (scene.size[1] * c)), vw = W / (scene.size[0] * c * zoom), vh = tall / (scene.size[1] * c * zoom), cover = (middle, view, from, to) => clamp(middle, (.5 - from) * view, 1 - (to - .5) * view);
-      scene.draw({ ...common, mist: mist + .1 * Math.sin(f * PI), view: [cover(mix(A[0], B[0], e) - pull + (.5 - mix(.5, spot[0], e)) * vw, vw, hole[0] / W, hole[2] / W), cover(mix(A[1], B[1], e) + lift + (.5 - mix(.5, spot[1], e)) * vh, vh, hole[1] / tall, hole[3] / tall), vw, vh] });
+    if (outside) { // monotonic zoom into the doorway without hard clamp reversals
+      const [, , within] = outside, e = smooth(0, 1, Math.abs(value - within)), [ax, ay, aw] = place(keys[within], 0), az = W / (scene.size[0] * c * aw), bz = Math.max(1.012, az * .86), bw = W / (scene.size[0] * c * bz), bh = tall / (scene.size[1] * c * bz), bx = clamp(.46, bw / 2, 1 - bw / 2), by = clamp(.52, bh / 2, 1 - bh / 2);
+      const zoom = Math.exp(mix(Math.log(az), Math.log(bz), e)), vw = W / (scene.size[0] * c * zoom), vh = tall / (scene.size[1] * c * zoom);
+      scene.draw({ ...common, mist: mist + .12 * wave, blur: wave * .6, view: [clamp(mix(ax + pull, bx, e) - pull, vw / 2, 1 - vw / 2), clamp(mix(ay - lift, by, e) + lift, vh / 2, 1 - vh / 2), vw, vh] });
     } else {
-      scene.draw({ ...common, mist: mist + .3 * Math.sin(f * PI), view: place(keys[a], .46 * f), next: place(keys[b], APPROACH * (f - 1)), blend: smooth(.26, .7, f) });
+      scene.draw({ ...common, mist: mist + .52 * wave, blur: wave * 1.45, view: place(keys[a], .32 * f), next: place(keys[b], APPROACH * (f - 1)), blend: smooth(.24, .76, f) });
     }
 
     painter.begin(W, tall); painter.eye.splice(0, 2, W / 2, H * .44);
@@ -144,8 +142,8 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
     });
     // On a wide screen the painting shows no ground, so there the roots stay below the edge.
     if (!outside && f > .08 && f < .98 && !still) { const u = H / 844 * (W >= H ? 1.45 : 1.22), M = Math.min(W, H); for (const { p, side, pieces } of passing(a)) {
-      const near = Math.exp((f - p) * 3.6), alpha = smooth(.26, .52, near) * smooth(.1, .24, f), out = Math.sign(side); if (alpha <= 0 || near > 6) continue;
-      const x = W / 2 + side * M * near - pull * near * 3000, y = H * (W >= H ? .86 + .2 * near : .5 + .46 * near), blow = wind(time, p * 40) * .02 + gust * .05, common = { alpha, tint: MIST, fog: clamp(1 - near) * .62, blur: clamp((near - 1.2) * 1.6, 0, 3) };
+      const near = Math.exp((f - p) * 3.6), alpha = smooth(.26, .52, near) * smooth(.1, .24, f) * (1 - smooth(2.2, 3.6, near)), out = Math.sign(side); if (alpha <= .005 || near > 3.6) continue;
+      const x = W / 2 + side * M * near - pull * near * 3000, y = H * (W >= H ? .86 + .2 * near : .5 + .46 * near), blow = wind(time, p * 40) * .02 + gust * .05, common = { alpha, tint: MIST, fog: clamp(1 - near) * .62, blur: clamp((near - 1.2) * 1.4, 0, 1.2) };
       for (const [s, dx, dy, w, lean = 0, flip = 1] of pieces) painter.add(s, { x: x + dx * out * u * near, y: y + dy * u * near, w: w * u * near, turn: lean * out, bend: blow * (lean ? 1.5 : .7), flip: flip * out, ...common });
     } }
     if (gate && value < 1) { drawGate(gate, sets[0], pushIn, still ? Number(stage.opened) : smooth(0, .82, opening), 1, time, true); }
@@ -161,7 +159,7 @@ export async function createGarden({ host, front, slides, reduced, onStop, onFra
     if (stage.pace(moving, moving || opening > 0 && opening < 1 || sets[i]?.t < 3 || petals.length > 9, real)) sharpen = true;
   };
   for (const [canvas, owner] of [[canvases[0], scene], [canvases[1], painter]]) { canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); stage.lost = true; host.dataset.lost = ''; }); canvas.addEventListener('webglcontextrestored', () => { owner.setup(); if (canvases.every((c, n) => ![scene, painter][n].gl.isContextLost())) { stage.lost = false; delete host.dataset.lost; } }); }
-  const refit = () => { layout(); if (empty) stage.step(.001, clock, .001); }, watcher = new ResizeObserver(refit); slides.forEach(({ el }) => watcher.observe(el)); addEventListener('resize', refit); layout(); document.fonts?.ready.then(refit);
+  const refit = () => { if (stage.moving && host.clientWidth === W && host.clientHeight === tall) { sharpen = true; return; } layout(); if (empty) stage.step(.001, clock, .001); }, watcher = new ResizeObserver(refit); slides.forEach(({ el }) => watcher.observe(el)); addEventListener('resize', refit); layout(); document.fonts?.ready.then(refit);
   const { open, jump } = stage; stage.open = () => { layout(); open(); }; stage.jump = (value, opened = 1) => { jump(value); opening = opened; sets.forEach((s, k) => { s.on = k === value; s.t = s.on ? 9 : 0; }); shown = wishes; };
   Object.assign(stage, { painter, scene, layout, sets, world: { setWishes(count) { if (count > wishes && stage.opened) shower(14); wishes = count; } } });
   stage.run(stage.step); stage.step(.016, 0); return stage;

@@ -107,7 +107,7 @@ export function createGuide({ host, slides, reduced, timeOf, valueAt, onStop, ev
     const walk = even && tween; if (tween?.t >= 1) tween = null;
     if (reduced.matches) { here = timeOf(slide + Math.round(part)); speed = 0; guide.snap = true; }
     else if (walk) { // minimum jerk: no sudden start, no sudden stop, and it takes over whatever speed there was
-      const t = clamp(walk.t), way = walk.end - walk.start, v = walk.push * walk.d, c = 10 * way - 6 * v, d = 8 * v - 15 * way, e = 6 * way - 3 * v; here = walk.start + t * (v + t * t * (c + t * (d + t * e))); speed = (v + t * t * (3 * c + t * (4 * d + t * 5 * e))) / walk.d;
+      const t = clamp(walk.t), way = walk.end - walk.start, cap = Math.abs(way), v = way ? clamp(walk.push * walk.d, way > 0 ? -.6 * cap : -1.6 * cap, way > 0 ? 1.6 * cap : .6 * cap) : 0, c = 10 * way - 6 * v, d = 8 * v - 15 * way, e = 6 * way - 3 * v; here = walk.start + t * (v + t * t * (c + t * (d + t * e))); speed = (v + t * t * (3 * c + t * (4 * d + t * 5 * e))) / walk.d;
     }
     // Small fixed steps, so a phone that draws few frames still arrives on time.
     else for (let n = Math.ceil(real * 240), h = real / n; n > 0; n--) { const gap = goal - here, limit = tween?.rate || brisk(Math.abs(gap)), want = clamp(gap * 2.2, -limit, limit); let push = (want - speed) * (1 - Math.exp(-h * 8.8)); if (want * speed >= 0 && Math.abs(want) > Math.abs(speed)) push = clamp(push, -2.4 * limit * h, 2.4 * limit * h); speed += push; here += speed * h; if (Math.abs(goal - here) < 2e-4 && Math.abs(speed) < 1e-3) { here = goal; speed = 0; } }
@@ -131,7 +131,7 @@ export function createGuide({ host, slides, reduced, timeOf, valueAt, onStop, ev
   guide.pace = (moving, busy, real) => {
     quiet = busy ? calm : 1 / 34; if (!moving || real >= .25 || forced || calm) return false;
     slow += real; if (++counted < 40) return false; const average = slow / counted, floor = average > .027 ? .9 : 1.25; slow = counted = 0; if (average <= .0215) return false;
-    if (guide.ratio <= floor) { calm = 1 / 36; return false; } guide.ratio = Math.max(floor, guide.ratio * (average > .03 ? .7 : .84)); return true;
+    if (guide.ratio <= floor) { calm = 1 / 38; return false; } guide.ratio = Math.max(floor, guide.ratio * (average > .03 ? .7 : .84)); return true;
   };
   return guide;
 }
