@@ -24,14 +24,14 @@ const room = name => { const w = SHADOWS.parts[`${name}-bayang`][2]; return w / 
 // A puppet: the body, then each arm in two pieces around its brass pins, moved by thin rods from below.
 const HAND = { bawah: [.105, .74], jempol: [.066, .71], angkat: [.04, -.526], 'shinta-bawah': [-.096, .455] };
 const POSES = { // per arm: how far the upper arm and the forearm swing forward
-  diam: [[.2, .42], [-.12, .3]], sembah: [[-.45, 2.6], [-.3, 2.2]], jempol: [[-.1, 1.5], [-.14, .5]], angkat: [[.5, .55], [-.1, .4]], dekat: [[.1, 1.16], [-.2, .5]],
+  diam: [[.2, .42], [-.12, .3]], sembah: [[-.45, 2.6], [-.5, 1.75]], jempol: [[-.1, 1.5], [-.14, .5]], angkat: [[.5, .55], [-.1, .4]], dekat: [[.1, 1.16], [-.2, .5]],
 };
 function wayang(item, kit) {
   const { painter, t, set, x, y, near, common, time, still, wind, gust, W } = kit, who = item.s, rig = RIG[who], w = item.w * near, h = w * rig.size[1] / rig.size[0], native = who === 'rama' ? 1 : -1, flip = item.flip || 1, facing = native * flip, quiet = still(), clock = quiet ? 0 : time;
   // It walks on in steps, first out of focus and far from the screen, and grows sharp as it is pressed against it.
   const come = 1 - out(t), steps = come * 9, path = item.from * come * (W * .5 + item.w) * near, bob = abs(sin(steps * 1.55)) * 7 * near * min(1, come * 3), lean = sin(steps * 1.55) * .05 * min(1, come * 3) + (quiet ? 0 : (wind(clock * .8, item.x * .05) * .009 + gust * .03));
   const beat = (clock + (who === 'rama' ? 0 : 3.4)) % 6.8 / 6.8, say = quiet || t < 1 ? 0 : smooth(.04, .16, beat) * smooth(.52, .36, beat) * (1 + .22 * sin(beat * 60)), walk = min(1, come * 2.6), swing = sin(steps * 1.55) * .34 * walk, [front, rear] = POSES[item.pose] || POSES.diam, [rest, restRear] = POSES.diam, set2 = smooth(.55, 1, t), calm = item.pose === 'sembah' ? .9 : .72;
-  const pose = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)], arms = { // `b` is the arm behind, `d` the one in front
+  const pose = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)], arms = { // `b` hangs from the shoulder at the back, `d` from the one in front
     d: pose(rest, front, set2 * (calm + (1 - calm) * say)), b: pose(restRear, rear, set2 * (.8 + .2 * sin(beat * PI * 2) ** 2)) };
   arms.d[0] += swing + say * .1; arms.d[1] += say * .16; arms.b[0] -= swing;
   const px = x + path, py = y - bob, turn = lean + come * .05 * item.from, c = cos(turn), s = sin(turn), [ox, oy] = [painter.parts[who].pivot[0], painter.parts[who].pivot[1]], spots = [];
@@ -49,7 +49,8 @@ function wayang(item, kit) {
   const look = { ...common, flip, alpha: common.alpha * smooth(.02, .42, t), blur: max(common.blur, far * 1.2), own: max(common.own, .5) }, rod = 1.6 * near;
   if (item.rods !== false) for (const { hx, hy } of spots) { const tx = px + (hx - px) * .84, ty = y + 18 * near, long = Math.hypot(tx - hx, ty - hy); painter.add('polos', { x: hx, y: hy, w: rod, h: long, pivot: [.5, 0], turn: Math.atan2(hx - tx, ty - hy), ...look, flat: 1, own: 1, fog: 0, tint: [.4, .28, .18] }); }
   const limb = a => { painter.add(a.upper, { x: a.sx, y: a.sy, w: a.uw, turn: a.a1, ...look }); painter.add(a.lower, { x: a.ex, y: a.ey, w: a.lw, turn: a.a2, ...look, flip: a.turned }); for (const [ax, ay] of [[a.sx, a.sy], [a.ex, a.ey]]) painter.add('paku', { x: ax, y: ay, w: w * .034, ...look }); };
-  limb(spots[0]); painter.add(who, { x: px, y: py, w, turn, ...look }); limb(spots[1]);
+  // Both arms lie on the body, so that neither hand is ever hidden.
+  painter.add(who, { x: px, y: py, w, turn, ...look }); limb(spots[0]); limb(spots[1]);
 }
 
 // A cloud of cut paper. `tone` 0 lies far off in the haze, 1 close by.
