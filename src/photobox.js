@@ -5,7 +5,7 @@ import { latar, WARNA } from './photobox-bingkai.js';
 import { createCurtain } from './photobox-tirai.js';
 import { clamp, createGuide, smooth } from './slide-walk.js';
 
-const WALK = 1.55, ARRIVE = -.2; // seconds between two slides, and how close a slide is when its print drops
+const WALK = 1.55, ARRIVE = k => k === 1 ? -.42 : -.27; // seconds between two slides, and how close a slide is when its print drops
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), COLOUR = Object.fromEntries(Object.entries(WARNA).map(([name, hex]) => [name, rgb(hex)]));
 const wait = ms => new Promise(done => setTimeout(done, ms));
 
@@ -46,7 +46,7 @@ export async function createBooth({ host, page, slides, reduced, onStop, data, q
     clock = time; if (sharpen) { sharpen = false; layout(); } stage.advance(dt, real); const { value } = stage, i = Math.min(last, Math.floor(value + 1e-6)), f = i === last ? 0 : value - i, shut = closes && i >= last - 1 && last > 1, door = i === 0 || shut, drawn = door ? 0 : smooth(.02, .9, f), edge = W * (1 - drawn);
     const moving = f > .001 && f < .999, speed = Math.abs(value - before) / Math.max(dt, .001); before = value; if (value > .6 && !stage.entered) { stage.entered = true; page.dataset.masuk = ''; } rush += (Math.min(1, speed) - rush) * (1 - Math.exp(-dt * 4)); if (stage.opened) fetchAhead(i);
     prints.forEach((print, k) => {
-      const d = value - k, cover = k === 0, here = cover ? d < .3 : d > ARRIVE && d < .999 && stage.opened, ahead = !cover && (d <= ARRIVE || !stage.opened);
+      const d = value - k, cover = k === 0, here = cover ? d < .3 : d > ARRIVE(k) && d < .999 && stage.opened, ahead = !cover && (d <= ARRIVE(k) || !stage.opened);
       if (here !== print.here || ahead !== print.ahead) { print.here = here; print.ahead = ahead; print.el.toggleAttribute('data-here', here); print.el.toggleAttribute('data-belum', ahead); print.el.inert = !here && !cover || cover && stage.opened && d > .5; }
       if (!here && !(d > 0 && d < 1.2)) return;
       let x = 0, y = 0, turn = 0; if (d > 0) { if (cover) y = -H * .5 * smooth(0, .4, d); else if (shut && k === last - 1) y = -tall * 1.1 * smooth(.02, .62, d); else { x = Math.min(0, W * (1 - smooth(.02, .9, d)) - W / 2 - print.half - 16); turn = x / W * 7; } }

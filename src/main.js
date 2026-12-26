@@ -376,9 +376,14 @@ document.querySelector('#clear-demo')?.addEventListener('click',()=>{try{localSt
 document.querySelectorAll('[data-copy-account]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyAccount);toast('Nomor rekening berhasil disalin.');}catch{prompt('Salin nomor rekening:',button.dataset.copyAccount);}}));
 
 document.querySelectorAll('img:not(.floral)').forEach(img => {
-  const handleError = () => { img.classList.add('image-unavailable'); img.closest('.couple-photo, .gallery-item')?.classList.add('has-image-error'); };
+  const handleError = () => {
+    // A resized copy that fails gives way to the photo as it was uploaded.
+    if (img.dataset.asli) { img.src = img.dataset.asli; delete img.dataset.asli; return; }
+    img.classList.add('image-unavailable'); img.closest('.couple-photo, .gallery-item')?.classList.add('has-image-error'); };
   img.addEventListener('error', handleError);
-  if (img.complete && img.naturalWidth === 0) handleError();
+  img.addEventListener('load', () => img.classList.remove('image-unavailable'));
+  // The large view has no address until a photo is opened; that is not a broken picture.
+  if (img.getAttribute('src') && img.complete && img.naturalWidth === 0) handleError();
 });
 
 }

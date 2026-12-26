@@ -100,7 +100,7 @@ try{
  }
  // 3. Gallery, calendar, account number and sample RSVP.
  await viewport(390,844,true);await navigate('demo/'+designs[0]+'?scene=low');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');
- await click('[data-gallery="0"]');assert.equal(await evaluate("document.querySelector('#gallery-dialog').open"),true);await evaluate("document.querySelector('#gallery-dialog').close()");
+ await click('[data-gallery="0"]');assert.equal(await evaluate("document.querySelector('#gallery-dialog').open"),true);await until("document.querySelector('#dialog-image').naturalWidth>0");assert.equal(await evaluate("getComputedStyle(document.querySelector('#dialog-image')).visibility"),'visible');await evaluate("document.querySelector('#gallery-dialog').close()");
  await fill('#name','Tamu Uji');await fill('#attendance','yes');assert.equal(await evaluate("document.querySelector('#guest-count-field').hidden"),false);await fill('#message','Semoga bahagia.');await click('#rsvp-form [type=submit]');await until("document.querySelector('#wishes-list').textContent.includes('Semoga bahagia.')");
  console.log('PASS: gallery and sample RSVP');
  // 4. Admin → publish → guest RSVP → approved wish.

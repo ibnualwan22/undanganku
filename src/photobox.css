@@ -200,10 +200,18 @@ html:has(.im[data-hitung]){overflow:hidden}
 .pb-kilat{position:fixed;inset:0;z-index:30;background:#fffdf6;opacity:0;pointer-events:none}
 
 body[data-template=photobox] .preview-banner{color:#fff6e4}
-body[data-template=photobox] .mobile-nav:not([hidden]){border-top:0;box-shadow:0 -10px 24px -12px #00000059}
+body[data-template=photobox] .mobile-nav:not([hidden]){border-top:0;box-shadow:0 -10px 24px -12px #00000059;transition:translate .6s cubic-bezier(.2,.8,.3,1)}
+/* The menu waits below the screen until the guest is inside. */
+[data-template=photobox] .im-next{transition:scale .4s cubic-bezier(.2,1.6,.4,1)}
+body[data-template=photobox]:has(.im[data-ready]:not([data-masuk])) .mobile-nav{translate:0 130%}
+body[data-template=photobox]:has(.im[data-ready]:not([data-masuk])) .im-next{scale:0}
 body[data-template=photobox] .mobile-nav a.active{font-weight:700}
 body[data-template=photobox] .gallery-dialog::backdrop{background:#17131af7}
-body[data-template=photobox] .gallery-dialog figcaption{font:400 18px/1.4 var(--hand)}
+/* The large view is a print as well: white paper, and the caption written on its lower edge. */
+body[data-template=photobox] .gallery-dialog figure{gap:0;padding:11px 11px 12px;background:#fdfbf4;border-radius:3px;box-shadow:0 26px 50px -18px #000;animation:pb-ambil .55s var(--jatuh)}
+body[data-template=photobox] .gallery-dialog figure img{max-height:calc(100svh - 270px);border-radius:0;min-height:120px;background:#ded8cc}
+body[data-template=photobox] .gallery-dialog figcaption{font:400 18px/1.35 var(--hand);color:#241b1c;padding:11px 6px 0;min-height:36px;max-width:min(100%,560px)}
+@keyframes pb-ambil{from{opacity:0;transform:translateY(60px) rotate(5deg) scale(.86)}}
 
 @media (min-aspect-ratio:1/1){
   [data-template=photobox] .im-slide{padding:24px 0 84px}
@@ -223,4 +231,4 @@ body[data-template=photobox] .gallery-dialog figcaption{font:400 18px/1.4 var(--
   .pb-potret{height:min(340px,44vh)}
 }
 @media (max-height:620px){.pb-potret{height:32vh}[data-template=photobox] .im h2{font-size:26px}.pb-ubin .pb-foto{aspect-ratio:1.7}.pb-ubin .pb-foto:nth-child(2) b{font-size:62px}.im .im-count>.pb-foto{aspect-ratio:1.7}}
-@media (prefers-reduced-motion:reduce){.pb-stiker,.pb-gantung{animation:none}.im .im-slide :is(.pb-turun,.pb-stiker,.pb-judul,.pb-sub,.pb-bawah,.pb-dinding),.pb-foto::after,.pb-besar::after,.pb-potret::after,.pb-isi img{transition:opacity .2s!important}}
+@media (prefers-reduced-motion:reduce){body[data-template=photobox] .gallery-dialog figure,.pb-stiker,.pb-gantung{animation:none}.im .im-slide :is(.pb-turun,.pb-stiker,.pb-judul,.pb-sub,.pb-bawah,.pb-dinding),.pb-foto::after,.pb-besar::after,.pb-potret::after,.pb-isi img{transition:opacity .2s!important}}
