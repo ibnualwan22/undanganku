@@ -55,7 +55,7 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`.
 4. Tambahkan berkasnya ke `scripts/build.mjs`, keterangan potret ke `src/portrait-editor.js` dan `src/admin.css`, serta namanya ke `ADAT` di `tests/adat.test.mjs` dan `tests/gulir-browser.mjs`.
 
-Priangan, Suntiang, dan Palang Pintu dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, dan `docs/palang-pintu-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
+Priangan, Suntiang, Palang Pintu, dan Walasuji dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, `docs/palang-pintu-design.md`, dan `docs/walasuji-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
 
 Letak setiap komponen ditulis dalam perseratus lebar halaman: `x` titik tengahnya, `w` lebarnya, dan `b` atau `t` jaraknya dari bawah atau atas. Komponen yang bertumpu pada komponen lain memakai `setelah`, supaya burung tidak hinggap di bingkai yang belum ada.
 
@@ -66,6 +66,11 @@ Yang boleh ditambahkan sebuah desain, semuanya opsional:
 | `--kayu`, `--pakan` (CSS) | Warna bahan sebelum dicat, dan warna bagian yang sedang dikerjakan |
 | `lamaBuka` | Lama sampul terbuka, dalam milidetik (bawaan 1500) |
 | `pukul(komponen)` | Gerak komponen yang mengikuti detik di hitung mundur |
-| `hidup(halaman)` | Dipanggil sekali setelah halaman siap, untuk tombol milik desain itu sendiri |
+| `hidup(halaman, { diam, data })` | Dipanggil sekali setelah halaman siap, untuk bagian yang bergerak sendiri. `diam()` benar saat tamu meminta sedikit gerak |
 | `hiasan.dan`, `hiasan.bantuUcapan` | Komponen di belakang tanda "&", dan bantuan di bawah kotak ucapan |
 | `kain.batas`, `kain.bunga` | Jumlah terbanyak motif ucapan, dan markup-nya (teks atau fungsi dari urutannya) |
+| `gambar` | Cara lain memunculkan komponen, sebagai ganti `batik`. Tidak memerlukan berkas `-garis` dan `-waktu` (Walasuji memakai `naik`) |
+| `buka(sampul)`, `tutup(sampul)` | Dipanggil saat sampul mulai dibuka, dan saat tamu kembali ke sampul |
+| `tundaNama` | Jeda sebelum nama di sampul mulai ditulis, dalam milidetik (bawaan 900) |
+| `hiasan.bawahNama(mempelai)`, `hiasan.atasCerita(babak)`, `hiasan.bawahHadir` | Komponen di bawah nama lengkap, di atas kartu cerita, dan di bawah formulir kehadiran |
+| `burung({ jenis })` | Satwa lain. Gambarnya `<jenis>-naik`, `<jenis>-kanan`, dan `<jenis>-kiri` |
