@@ -1,15 +1,9 @@
 import { ATLAS } from './truntum-atlas.js';
-import { kepingDari } from './gulir.js';
+import { alatDari } from './gulir.js';
 
 // Truntum: a Javanese wedding drawn as batik. This file only arranges the pieces and holds the words;
 // how they enter, scroll and change lives in src/gulir.js, so another adat brings a file like this one.
-const FOLDER = '/assets/truntum/', k = kepingDari(FOLDER, ATLAS);
-const hias = (cls, ...isi) => `<div class="gl-hias ${cls}" aria-hidden="true">${isi.join('')}</div>`;
-
-/** An oriole that flies in along a curve, folds its wings and perches. `dari` is the side it comes from. */
-const burung = ({ x, b, t, w = 15, dari = 1, saat, setelah, menoleh = false }) => `<span class="k k-burung${dari > 0 ? '' : ' k-cermin'}" style="--x:${x};${b !== undefined ? `--b:${b}` : `--t:${t}`};--w:${w};--r:1" data-masuk="terbang"${saat !== undefined ? ` data-saat="${saat}"` : ''}${setelah ? ` data-setelah="${setelah}"` : ''}><span class="k-gerak"><span class="k-isi">${[['naik', ''], ['turun', ''], [menoleh ? 'kiri' : 'kanan', ' data-hinggap']].map(([pose, on]) => `<img src="${FOLDER}burung-${pose}.webp" alt="" class="burung-${pose}"${on} loading="lazy" decoding="async"/>`).join('')}</span></span></span>`;
-const bunga = (name, x, at, w, more = {}) => k(name, { x, w, masuk: 'mekar', gerak: 'ayun', ...at, ...more });
-
+const FOLDER = '/assets/truntum/', { k, hias, bunga, burung } = alatDari(FOLDER, ATLAS);
 const atap = hias('gl-atap', k('janur', { t: 11, w: 146, masuk: 'gores', gerak: 'gantung' }), k('jati', { t: 0, w: 150, masuk: 'gores' }));
 const lantai = (b = 0) => k('jati', { b, w: 150, masuk: 'gores' });
 const tumpal = hias('gl-kaki', k('tumpal', { b: 0, w: 132, masuk: 'gores' }));

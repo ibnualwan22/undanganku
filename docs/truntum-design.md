@@ -42,6 +42,7 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 
 - `src/gulir.js` adalah mesinnya: urutan bagian, antrean komponen, galeri, kain ucapan, dan sampul. Dua komponen yang terlihat bersamaan masuk berselang sedikitnya 130 ms.
 - `src/batik.js` menggambar garis dan warna di kanvas kecil. Kanvas dibuang begitu gambarnya selesai, lalu gambar biasa menggantikannya.
+- Letak dan bunga dibuat lewat `alatDari(folder, ATLAS)` di `src/gulir.js`, jadi berkas desain hanya berisi susunan dan kata.
 - `src/gulir.css` berisi tata letak dan gerak yang dipakai semua adat. Hanya `transform`, `opacity`, dan `clip-path` yang dianimasikan.
 - `src/truntum.js` menyusun komponen dan menyimpan kata-katanya; `src/truntum.css` berisi huruf, warna, dan kain; `src/truntum-contoh.js` berisi isi demo.
 - `story[].photo` tersimpan di JSON undangan yang sudah ada, jadi tidak ada migrasi database.
@@ -52,6 +53,8 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 1. Siapkan gambar dengan latar magenta, lalu potong dan kemas seperti di `tools/truntum/README.md`.
 2. Buat `src/<id>.js` yang mengekspor `desain` dengan bentuk yang sama seperti `src/truntum.js`, ditambah `src/<id>.css` dan `src/<id>-contoh.js`.
 3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`.
-4. Tambahkan berkasnya ke `scripts/build.mjs`.
+4. Tambahkan berkasnya ke `scripts/build.mjs`, keterangan potret ke `src/portrait-editor.js` dan `src/admin.css`, serta namanya ke `ADAT` di `tests/adat.test.mjs` dan `tests/gulir-browser.mjs`.
+
+Priangan dibuat dengan langkah ini; lihat `docs/priangan-design.md`.
 
 Letak setiap komponen ditulis dalam perseratus lebar halaman: `x` titik tengahnya, `w` lebarnya, dan `b` atau `t` jaraknya dari bawah atau atas. Komponen yang bertumpu pada komponen lain memakai `setelah`, supaya burung tidak hinggap di bingkai yang belum ada.

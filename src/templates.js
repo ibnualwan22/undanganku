@@ -100,6 +100,12 @@ export const templates = [
     preview: '/demo/truntum',
   },
   {
+    id: 'priangan', name: 'Priangan', layout: 'gulir', status: 'ready', category: 'Adat Sunda',
+    description: 'Pernikahan adat Sunda bergaya bordir Tasikmalaya. Sampulnya dua lembar kain yang dikunci sepasang kujang. Setiap kali digulir, gunung, kebun teh, imah julang ngapak, angklung, payung geulis, dan merak terjahit benang demi benang.',
+    palette: ['#1f4a34', '#f3ecdb', '#a8432a'], decoration: '', poster: '/assets/priangan/sampul.webp',
+    preview: '/demo/priangan',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

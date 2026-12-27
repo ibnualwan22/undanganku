@@ -1,0 +1,149 @@
+@font-face{font-family:'Elsie Swash';src:url('/assets/fonts/elsie-swash-black.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Proza Libre';src:url('/assets/fonts/proza-libre-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Proza Libre';src:url('/assets/fonts/proza-libre-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Aksara Sunda';src:url('/assets/fonts/noto-sunda.woff2') format('woff2');font-display:swap}
+
+/* Tea green, ivory linen, turmeric, brick, bamboo. */
+body[data-template=priangan]{--judul:'Elsie Swash','Segoe Script',serif;--isi:'Proza Libre','Segoe UI',sans-serif;
+  --dasar:#f3ecdb;--teks:#3b3a2a;--kepala:#1f4a34;--benang:#3f7050;--kuat:#22503a;--di-kuat:#fbf4df;--aksen:#a8432a;--aksen-2:#c8673f;--sorot:#a8432a;
+  --kertas:#fbf6e9;--teks-kertas:#3b3a2a;--kepala-kertas:#1f4a34;--aksen-kertas:#9c3d25;--garis:#a98f5c99;--cecek:#f0c46a;--gelap:#17392a;--tinta:#7a4a2a;--serap:.035;
+  --kain-luar:linear-gradient(#0d2119d9,#0d2119d9),url('/assets/priangan/kain-hijau.webp');font-size:17px}
+body[data-template=priangan][data-gulir]{font-size:17px}
+.gl-aksara{font-size:26px;line-height:1.7;color:var(--aksen);font-family:'Aksara Sunda',var(--isi)}
+
+/* Every heading is filled with threads. */
+.gl :is(h2,.gl-nama,.gl-dan,[data-count]),.gl h1>span{color:#0000!important;background:repeating-linear-gradient(113deg,var(--kepala) 0 1.35px,var(--benang) 1.35px 2.3px);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px .5px #0003)}
+.gl .gl-dan,.gl h1>.gl-nama-dan{--kepala:var(--aksen);--benang:var(--aksen-2)}
+.gl h2{font-size:calc(clamp(30px,9.4vw,46px)*var(--muat,1));line-height:1.25}
+.gl .gl-orang h2{font-size:calc(clamp(28px,8.6vw,42px)*var(--muat,1))}
+.gl h3{font-family:var(--judul)}
+.gl-tombol{position:relative;font-size:17px;box-shadow:0 3px 0 #0003;border-radius:14px;padding:13px 28px}
+.gl-tombol::before{content:'';position:absolute;inset:5px;border:1.5px dashed color-mix(in srgb,var(--di-kuat) 62%,transparent);border-radius:10px;pointer-events:none}
+.gl :is(.gl-kertas,.gl-kartu){--kuat:#22503a;--di-kuat:#fbf4df;--sorot:#a8432a;border-radius:12px;outline:1.5px dashed var(--garis);outline-offset:-8px}
+
+/* ---- cloth and sky */
+.gl :is(.gl-mempelai,.gl-hadir,.gl-hadiah){background:linear-gradient(#fbf3df8f,#fbf3df8f),url('/assets/priangan/kain-gading.webp') 50% 0/170px}
+.gl :is(.gl-cerita,.gl-galeri,.gl-ucapan,.gl-hitung,.gl-acara,.gl-penutup){--teks:#f5ecd6;--kepala:#fff8e6;--benang:#dccda4;--kuat:#f6ecd2;--di-kuat:#1f4a34;--tinta:#f3e6c4;--aksen:#f0c46a;--sorot:#f0c46a}
+.gl .gl-cerita{--dasar:#74331f;background:linear-gradient(#6b2d1be0,#6b2d1be8),url('/assets/priangan/kain-rereng.webp') 50% 0/440px}
+.gl .gl-galeri{--dasar:#1d3b2b;background:linear-gradient(#17352699,#173526b3),url('/assets/priangan/kain-polos.webp') 50% 0/170px}
+.gl .gl-ucapan{--dasar:#1d3b2b;background:linear-gradient(#143024a6,#143024bf),url('/assets/priangan/kain-polos.webp') 50% 0/170px}
+.gl :is(.gl-hitung,.gl-acara,.gl-penutup){--dasar:#0e241b}
+.gl-langit::after{content:'';position:absolute;inset:0;background:#0b1f1759;pointer-events:none}
+.gl-langit .gl-bagian{z-index:1}
+.gl-langit :is(p,dl){text-shadow:0 1px 12px #0b1f17cc}
+.gl-langit :is(.gl-tombol,.gl-nama){text-shadow:none}
+/* The corner flowers have a straight outer edge: keep it against the page even when a short screen scales the scene down. */
+.gl-pemandangan .k-sudut{left:calc(var(--x)*var(--s))}
+.gl-pemandangan .k-sudut.k-cermin{left:calc(100% - (100 - var(--x))*var(--s))}
+.gl-ucapan .wish{--garis:#f0c46a4d}
+
+/* ---- cover: two sheets locked by a pair of kujang */
+.gl .gl-sampul{--kepala:#fffaf0;--benang:#e3d6b2;--aksen:#f0c46a;--aksen-2:#d79a3a;--teks:#fbf4df;--kuat:#f8efd8;--di-kuat:#1f4a34;--tinta:#f3e6c4;--dasar:#3f5a41;color:var(--teks);background:#3f5a41}
+.pr-lembar{position:absolute;top:0;bottom:0;width:50%;background:url('/assets/priangan/kain-polos.webp') 0 0/170px;box-shadow:0 0 18px #0006}
+.pr-lembar-kiri{left:0;z-index:2}
+.pr-lembar-kanan{right:0;z-index:1}
+.pr-tepi{position:absolute;top:0;bottom:0;right:0;width:calc(33*var(--s));background:url('/assets/priangan/kain-tepi.webp') 100% 0/100% auto repeat-y;-webkit-mask-image:linear-gradient(90deg,#0000 4%,#000 34%);mask-image:linear-gradient(90deg,#0000 4%,#000 34%)}
+.pr-lembar-kiri .pr-tepi{right:auto;left:0;transform:scaleX(-1)}
+.pr-tali{position:absolute;top:0;bottom:0;right:0;width:calc(1.5*var(--s));background:url('/assets/priangan/tali.webp') 0 0/100% auto repeat-y;-webkit-mask-image:linear-gradient(#000 calc(90*var(--s)),#0005 calc(98*var(--s)),#0005 calc(100% - 34*var(--s)),#000 calc(100% - 26*var(--s)));mask-image:linear-gradient(#000 calc(90*var(--s)),#0005 calc(98*var(--s)),#0005 calc(100% - 34*var(--s)),#000 calc(100% - 26*var(--s)))}
+.pr-lembar-kanan .pr-tali{right:auto;left:0;transform:scaleX(-1)}
+.pr-kunci{position:absolute;top:calc(14*var(--s));left:0;width:200%;height:calc(82*var(--s))}
+.pr-lembar-kanan .pr-kunci{left:-100%}
+.gl .cover-content{width:calc(72*var(--s));margin-left:calc(-36*var(--s));top:calc(100*var(--s));height:calc(100svh - 100*var(--s));padding-bottom:max(calc(11*var(--s)),env(safe-area-inset-bottom))}
+.gl .gl-sampul h1{margin-top:calc(1.4*var(--s))}
+.gl .gl-sampul h1>.gl-nama-baris{font-size:min(calc(16*var(--s)),calc(110*var(--s)/var(--huruf,8)));line-height:1.08;padding:.08em 0 .16em}
+.gl .gl-sampul .gl-nama-dan{font-size:calc(10*var(--s));line-height:1;margin:calc(-1.4*var(--s)) 0 calc(-1.6*var(--s))}
+.gl-tamu,.gl-kecil-atas{text-shadow:0 1px 6px #2b402ccc;font-size:clamp(14px,calc(4.1*var(--s)),19px)}
+.pr-jarum{width:calc(16*var(--s));margin:calc(-15.4*var(--s)) 0 0 calc(-.4*var(--s))}
+/* A glint runs over the blade only, never over the wooden handle. */
+.pr-kilau .k-isi::after{content:'';position:absolute;inset:0 0 36%;background:linear-gradient(112deg,#fff0 45%,#ffffff85 50%,#fff0 55%) 130% 0/320% 100% no-repeat;-webkit-mask:url('/assets/priangan/kujang.webp') 0 0/100% 156.25% no-repeat;mask:url('/assets/priangan/kujang.webp') 0 0/100% 156.25% no-repeat;opacity:0}
+.pr-kilau.jadi .k-isi::after{opacity:1;animation:pr-kilau 7s 1s ease-in-out infinite}
+@keyframes pr-kilau{0%{background-position:130% 0}26%,100%{background-position:-30% 0}}
+.gl .gl-sampul[data-buka]{background:none}
+.gl-sampul[data-buka] .pr-kunci .k-kujang .k-isi{transform:rotate(-15deg) translate(-12%,-2%);transition:transform .5s cubic-bezier(.4,0,.3,1)}
+.gl-sampul[data-buka] .pr-lembar{transition:translate 1.1s .36s cubic-bezier(.62,0,.28,1)}
+.gl-sampul[data-buka] .pr-lembar-kiri{translate:-112% 0}
+.gl-sampul[data-buka] .pr-lembar-kanan{translate:112% 0}
+
+/* ---- opening */
+[data-masuk=bentang] .k-isi{clip-path:inset(-60% 0 -60% 100%)}
+[data-masuk=bentang][data-ada] .k-isi{clip-path:inset(-60% -1% -60% -1%);transition:clip-path 1.3s cubic-bezier(.4,.05,.2,1)}
+.gl-kabut{bottom:calc(50*var(--s));height:calc(16*var(--s));background:linear-gradient(#f4eddc00,#f1edddb8 55%,#eef0e200)}
+.pr-ayat{display:block;aspect-ratio:1;background:url('/assets/priangan/payung.webp') 50%/contain no-repeat}
+
+/* ---- the couple */
+.pr-atap{--tinggi:34}
+.gl .gl-bingkai-persegi{--tinggi:136;margin-top:calc(15*var(--s))!important}
+.gl .gl-bingkai-oval{--tinggi:125;margin-top:18px!important}
+.k-persegi .gl-foto{left:23.6%;top:17.4%;width:52.4%;height:65.1%;border-radius:0}
+.k-oval .gl-foto{left:13.5%;top:12.1%;width:73%;height:81.7%}
+.gl .gl-dan{display:flex;align-items:center;justify-content:center;gap:20px;font-size:60px;margin-top:38px!important}
+.gl-dan::before,.gl-dan::after{content:'';width:27px;aspect-ratio:170/484;background:url('/assets/priangan/bros.webp') 50%/contain no-repeat;transform:rotate(-9deg)}
+.gl-dan::after{transform:scaleX(-1) rotate(-9deg)}
+
+/* ---- story, gallery */
+.gl-cecek path{stroke:var(--teks);stroke-width:.95;stroke-dasharray:3.3 2.5}
+.gl-foto-babak{border-radius:6px}
+.gl-galeri .gl-layar+.gl-isi{margin-top:calc(8*var(--u) + 18px)}
+.gl-kaki{--tinggi:9}
+.gl :is(.gl-mempelai,.gl-acara) .gl-kaki{--tinggi:7}
+
+/* ---- countdown on four angklung */
+.pr-angklung{--tinggi:33;margin:6px -28px 0!important}
+.pr-angklung .k-angklung .k-isi{transform-origin:50% 4%}
+.gl .gl-angka{margin-top:0!important}
+.gl .gl-angka [data-count]{font-size:clamp(34px,10vw,48px)}
+
+/* ---- umbrellas, Ki Lengser, peacocks */
+.pr-payung{--tinggi:78}
+.pr-lengser{--tinggi:92}
+.gl .pr-merak{--tinggi:74}
+[data-masuk=buka] .k-isi{opacity:0;transform:scale(.05) rotate(-160deg)}
+[data-masuk=buka][data-ada] .k-isi{opacity:1;transform:none;transition:transform 2.1s cubic-bezier(.2,.85,.25,1),opacity .3s}
+[data-gerak=putar] .k-gerak{animation:pr-putar 110s linear infinite;transform-origin:50% 50%}
+@keyframes pr-putar{to{transform:rotate(360deg)}}
+[data-masuk=jalan] .k-isi{opacity:0;transform:translateX(-420%)}
+[data-masuk=jalan][data-ada] .k-isi{opacity:1;transform:none;transition:transform 3.4s cubic-bezier(.24,.5,.46,1)}
+[data-masuk=jalan][data-ada]:not(.jadi) .k-gerak{animation:pr-langkah .46s ease-in-out infinite alternate}
+@keyframes pr-langkah{from{transform:translateY(0) rotate(-1.1deg)}to{transform:translateY(-1.5%) rotate(1.2deg)}}
+[data-gerak=ngibing] .k-gerak{animation-name:pr-ngibing;animation-duration:3.4s;transform-origin:55% 96%}
+@keyframes pr-ngibing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.9deg) translateY(-.8%)}}
+.pr-japati{position:absolute;inset:0;z-index:2}
+.pr-japati i{position:absolute;left:calc(50% + var(--dari)*var(--s));bottom:calc(34*var(--s));width:calc(var(--w,13)*var(--s));aspect-ratio:1;opacity:0}
+.pr-japati i:nth-child(1){--dari:-16;--dx:-46;--dy:-150}
+.pr-japati i:nth-child(2){--dari:4;--dx:40;--dy:-165;--w:12}
+.pr-japati i:nth-child(3){--dari:-6;--dx:-22;--dy:-185;--w:11}
+.pr-japati i:nth-child(4){--dari:8;--dx:58;--dy:-128;--w:10}
+.pr-japati img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.pr-japati img:first-child{scale:-1 1}
+.pr-japati i:nth-child(odd) img{scale:-1 1}
+.pr-japati i:nth-child(odd) img:first-child{scale:1 1}
+.pr-japati[data-ada] i{animation:pr-lepas 13s cubic-bezier(.3,.1,.6,.7) infinite paused}
+.pr-japati[data-ada] i:nth-child(2){animation-delay:.45s}.pr-japati[data-ada] i:nth-child(3){animation-delay:.95s}.pr-japati[data-ada] i:nth-child(4){animation-delay:1.5s}
+.pr-japati[data-ada] img{animation:gl-kepak .34s steps(1) infinite paused}
+.pr-japati[data-ada] img:last-child{animation-delay:-.17s}
+.tampak .pr-japati i,.tampak .pr-japati img{animation-play-state:running}
+@keyframes pr-lepas{0%{opacity:0;transform:scale(.5)}3%{opacity:1}38%{opacity:1;transform:translate(calc(var(--dx)*var(--s)),calc(var(--dy)*var(--s))) scale(1.05)}41%,100%{opacity:0;transform:translate(calc(var(--dx)*1.1*var(--s)),calc(var(--dy)*1.1*var(--s))) scale(1.05)}}
+
+/* ---- sawer: every wish drops one thing onto the cloth */
+.gl-meja{--tinggi:44}
+.gl .gl-hadir .gl-meja{--tinggi:44}
+.pr-bokor{--tinggi:35;z-index:2;margin:10px -28px 0!important}
+.gl .gl-kain{margin:0 0 22px!important;padding:12px;gap:0;border-radius:10px;background:url('/assets/priangan/kain-hijau.webp') 0 0/33.334% auto content-box,#3a5a3c;outline:2px dashed #f3e6c499;outline-offset:-7px;box-shadow:0 14px 34px #0005}
+.gl-kain i::before{content:none}
+.gl-kain i::after{--putar:0deg;inset:7%;opacity:0;transform:rotate(var(--putar));background:var(--sawer) 50%/contain no-repeat;filter:drop-shadow(0 4px 4px #0007)}
+.gl-kain i[data-mekar]::after{opacity:1;transition:none;animation:pr-sawer 1.25s var(--tunda,0ms) both}
+/* Nothing falls before the bowl is there. */
+.gl-ucapan:not(:has(.k-bokor.jadi)) .gl-kain i[data-mekar]::after{animation-play-state:paused}
+.gl-kain i:nth-child(5n+1){--sawer:url('/assets/priangan/sawer-koin.webp')}
+.gl-kain i:nth-child(5n+2){--sawer:url('/assets/priangan/sawer-permen.webp')}
+.gl-kain i:nth-child(5n+3){--sawer:url('/assets/priangan/sawer-sirih.webp')}
+.gl-kain i:nth-child(5n+4){--sawer:url('/assets/priangan/sawer-beras.webp')}
+.gl-kain i:nth-child(5n){--sawer:url('/assets/priangan/sawer-kunyit.webp')}
+.gl-kain i:nth-child(3n)::after{--putar:-16deg}.gl-kain i:nth-child(4n+1)::after{--putar:21deg}.gl-kain i:nth-child(7n+2)::after{--putar:-32deg}
+.gl-kain i:nth-child(6n+1){--dx:250%}.gl-kain i:nth-child(6n+2){--dx:150%}.gl-kain i:nth-child(6n+3){--dx:50%}.gl-kain i:nth-child(6n+4){--dx:-50%}.gl-kain i:nth-child(6n+5){--dx:-150%}.gl-kain i:nth-child(6n){--dx:-250%}
+@keyframes pr-sawer{0%{opacity:0;transform:translate(var(--dx),-210%) rotate(-240deg) scale(.5);animation-timing-function:cubic-bezier(.3,0,.8,.7)}14%{opacity:1}58%{transform:translate(0,0) rotate(var(--putar)) scale(1);animation-timing-function:ease-out}72%{transform:translate(0,-15%) rotate(calc(var(--putar) + 7deg));animation-timing-function:ease-in}86%,100%{opacity:1;transform:translate(0,0) rotate(var(--putar))}}
+@media(prefers-reduced-motion:reduce){.gl-kain i[data-mekar]::after,.pr-kilau .k-isi::after,.pr-japati i,.pr-japati img{animation:none!important}.pr-kilau .k-isi::after{opacity:0!important}.pr-jarum{display:none}}
+@media(forced-colors:active){.gl :is(h2,.gl-nama,.gl-dan,[data-count]),.gl h1>span{color:CanvasText!important;background:none}}
+body[data-template=priangan] .preview-banner{color:#fbf4df;text-shadow:0 1px 4px #0a1a12cc}
+@media(max-width:420px){body[data-template=priangan] .preview-banner{font-size:11.8px}}
+@media(max-width:383px){body[data-template=priangan] .preview-banner{white-space:normal;line-height:1.3}}

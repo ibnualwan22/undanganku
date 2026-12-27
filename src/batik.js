@@ -1,8 +1,9 @@
-// The signature of the adat designs: the canting draws the outline of a piece, then the dye soaks in.
-// Each piece brings two companions made by tools/truntum/kemas.py: `-garis` is the outline, `-waktu` tells
-// when every spot is reached (red: outline, green: colour). Drawing is finished on a canvas that lives only
+// The signature of the adat designs: a piece gets its outline first, then its colour. In Truntum a canting draws
+// and the dye soaks in; in Priangan a needle runs along the edge and the threads fill the shape one by one, which
+// is only another pair of maps and a harder front (`--serap`). Each piece brings two companions made by the tools of
+// its design: `-garis` is the outline, `-waktu` tells when every spot is reached (red: outline, green: colour). Drawing is finished on a canvas that lives only
 // as long as the animation; after that the ordinary picture takes over.
-const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72, soft: .13 };
+const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72 };
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => value * value * (3 - 2 * value);
 const picture = src => new Promise((resolve, reject) => { const image = new Image(); image.decoding = 'async'; image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
@@ -39,7 +40,7 @@ export async function batik(holder, image, duration = 2300) {
   if (!box.w || !box.h) { done(); return; }
   const stage = sheet(box.w * scale, box.h * scale), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d');
   const line = sheet(Math.min(stage.width, parts.outline.width), Math.min(stage.height, parts.outline.height)), tint = line.getContext('2d');
-  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; tint.fillStyle = getComputedStyle(holder).getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
+  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; const look = getComputedStyle(holder), soft = Number(look.getPropertyValue('--serap')) || .13; tint.fillStyle = look.getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
   const mask = sheet(parts.width, parts.height), masker = mask.getContext('2d'), grain = masker.createImageData(parts.width, parts.height);
   const pass = (source, when, progress, soft) => {
     const front = progress * (1 + soft) * 255, slope = 1 / soft; for (let i = 0, j = 3; i < when.length; i++, j += 4) grain.data[j] = (front - when[i]) * slope;
@@ -52,7 +53,7 @@ export async function batik(holder, image, duration = 2300) {
       duration,
       paint(t) {
         show.clearRect(0, 0, stage.width, stage.height); const line1 = smooth(clamp((t - LINE.from) / LINE.span)), dye = smooth(clamp((t - DYE.from) / DYE.span));
-        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, DYE.soft);
+        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, soft);
       },
       finish() { done(); for (const canvas of [stage, layer, line, mask]) if (canvas !== stage) canvas.width = canvas.height = 0; requestAnimationFrame(() => { stage.remove(); stage.width = stage.height = 0; }); resolve(); },
     });

@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { access, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { customerAssets } from '../server/customer-access.mjs';
+import { newInvitation, validateInvitation } from '../server/schema.mjs';
+import { invitation } from '../src/invitation.js';
+import { ratioFor, ratioNote } from '../src/photo-ratio.js';
+import { getTemplate } from '../src/templates.js';
+
+const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve(root, path), 'utf8');
+// Just enough page for the design to load its two style sheets.
+globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
+const gulir = await import('../src/gulir.js');
+const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
+const ADAT = {}; for (const id of ['truntum', 'priangan']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+let contoh;
+const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
+const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
+
+// Puts on one design, with its own demo.
+const wear = async id => { ({ contoh } = ADAT[id]); await gulir.loadStyle(id); };
+
+for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
+  test(`${name}: every drawing it arranges exists, with its outline and its timing`, async () => {
+    await wear(id);
+    const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
+    for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { names.add(`${name}-garis`); names.add(`${name}-waktu`); assert.ok(ATLAS[name], name); }
+    for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
+    assert.ok(names.size > 60); for (const name of names) await access(resolve(root, 'public/assets', id, `${name}.webp`));
+    for (const [, font] of css.matchAll(/\/assets\/fonts\/([\w-]+\.woff2)/g)) await access(resolve(root, 'public/assets/fonts', font));
+    await access(resolve(root, 'public', getTemplate(id).poster.slice(1)));
+  });
+
+  test(`${name}: a section only appears when it has something to show`, async () => {
+    await wear(id);
+    assert.deepEqual(gulir.bagianDari(data()), ['pembuka', 'mempelai', 'cerita', 'galeri', 'hitung', 'acara', 'hadir', 'hadiah', 'ucapan', 'penutup']);
+    assert.deepEqual(gulir.bagianDari(data({ story: [], gallery: [], accounts: [], sections: { ...ON, countdown: false, calendar: false, wishes: false, rsvp: false, closing: false } })), ['pembuka', 'mempelai', 'acara']);
+    const bare = page(data({ quote: '', couplePhoto: '', gallery: [], story: [], couple: invitation.couple.map(p => ({ ...p, portrait: { src: '' } })) }));
+    assert.match(bare, /gl-tanpa-ayat/); assert.doesNotMatch(bare, /gl-bingkai|gl-layar|gl-ayat"/); assert.match(page(data({ gallery: contoh.gallery.slice(0, 1) })), /gl-layar/); assert.doesNotMatch(page(data({ gallery: contoh.gallery.slice(0, 1) })), /gl-jeda|gl-kecil"/);
+  });
+
+  test(`${name}: a long name asks for smaller letters on the cover and at the end`, async () => {
+    await wear(id);
+    const sizes = (...names) => { const d = data(); d.couple.forEach((p, i) => { p.name = names[i]; }); return [...page(d).matchAll(/--huruf:([\d.]+)/g)].map(m => +m[1]); };
+    const [a, b, end] = sizes('Ali', 'Muhammad Fathurrahman'); assert.ok(a < 4 && b > 20); assert.ok(end > 11 && end < 14, 'the ending may break the line between two words');
+  });
+
+  test(`${name}: every event gets its own scene, and what a couple types stays text`, async () => {
+    await wear(id);
+    const evil = '<img src=x onerror=alert(1)>', d = data({ events: Array.from({ length: 4 }, () => ({ ...invitation.events[0], title: evil, venue: evil, address: evil })), quote: `${evil} (${evil})`, introduction: evil, closingText: evil, location: evil, story: [{ year: evil, title: evil, text: evil, photo: '"><script>' }], giftIntro: evil, accounts: [{ bank: evil, number: evil, holder: evil, qr: '' }] });
+    d.couple.forEach(p => Object.assign(p, { name: evil, fullName: evil, family: evil })); d.gallery = [{ src: '"><script>', alt: evil, caption: evil }, { src: 'a', alt: evil, caption: evil }];
+    const html = page(d, { guest: evil }); assert.doesNotMatch(html, /<img src=x|<script/); assert.equal(html.match(/class="gl-satu-acara"/g).length, 4);
+  });
+}
+
+test('a story photo is kept, checked like any other photo, and only offered where it shows', () => {
+  const draft = newInvitation('sample', 'truntum'); draft.story = [{ year: '2024', title: 'Satu', text: 'a', photo: '/uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.webp' }, { year: '', title: 'Dua', text: 'b', photo: '' }, { year: '', title: 'Tiga', text: 'c' }];
+  const mine = [{ url: draft.story[0].photo, kind: 'image' }], saved = validateInvitation(draft, 'sample', mine).story; assert.equal(saved[0].photo, draft.story[0].photo); assert.ok(!('photo' in saved[1]) && !('photo' in saved[2]));
+  draft.story[0].photo = 'javascript:alert(1)'; assert.throws(() => validateInvitation(draft, 'sample', mine));
+  const own = customerAssets({ assets: [{ url: '/uploads/a.webp', invitationId: 'other' }, { url: '/uploads/b.webp', invitationId: 'other' }] }, { id: 'sample', draft: { story: [{ photo: '/uploads/a.webp' }] } }); assert.deepEqual(own.map(asset => asset.url), ['/uploads/a.webp']);
+  assert.equal(ratioFor(getTemplate('truntum'), 'story'), '4:3'); assert.equal(ratioFor(getTemplate('hanami'), 'story'), ''); assert.match(ratioNote('4:3'), /mendatar.*1200 × 900/); assert.equal(ratioFor(getTemplate('truntum'), 'coverPhoto'), '');
+});

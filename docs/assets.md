@@ -537,3 +537,110 @@ Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipot
 22. **Momen berdua (tegak 2:3)**
 
    > Same couple, same clothes, same light and same place as the previous image. A contact sheet of four separate photographs in a 2 by 2 grid with thin white gaps, each photograph upright 2:3. Photo 1: both walking slowly through a joglo garden, laughing. Photo 2: both sitting on the joglo steps, looking at each other. Photo 3: a close-up of their hands holding a string of white jasmine, with the batik cloth visible. Photo 4: both seen from behind, looking at the garden from between the joglo pillars. Natural hands, natural skin texture, no text, no watermark. Portrait 2:3, high resolution.
+
+## Priangan
+
+Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipotong dan dikemas oleh `tools/priangan/` (lihat README di sana). Tidak ada model 3D. Nama lembar asalnya mengikuti urutan prompt.
+
+- `public/assets/priangan/*.webp` adalah komponen, latar, kain, dan garis pembatas. `*-garis.webp` dan `*-waktu.webp` adalah jahitan dan urutan benang mengisi, dihitung dari gambar yang sama.
+- `public/assets/priangan/foto/*.webp` adalah pasangan fiktif berbusana Sunda. Pasangan ini tidak nyata, dan fotonya hanya dipakai di demo (`src/priangan-contoh.js`).
+- `public/assets/priangan/sampul.webp` dipotret dari desainnya sendiri.
+- Huruf: **Elsie Swash Caps** (nama dan judul), **Proza Libre** (isi), dan **Noto Sans Sundanese** (sapaan aksara Sunda, hanya hurufnya yang dipakai). Semuanya berlisensi SIL Open Font License; teks lisensinya ada di `public/assets/fonts/*-OFL.txt`.
+
+### Prompt
+
+1. **Imah julang ngapak (mendatar 3:2)**
+
+   > Fine embroidery from Tasikmalaya, West Java, photographed straight from above like a textile in a museum catalogue. Every shape is completely filled with visible stitches in matte cotton and silk thread: satin stitch, long and short stitch, stem stitch outlines and tiny French knots. The thread direction follows each form, the stitches are slightly raised, and soft even daylight shows every thread. Limited palette: deep tea leaf green, soft sage, ivory, turmeric yellow, terracotta brick, warm bamboo brown, a little dusty sky blue. Real thread texture, not flat vector, not painted, not cartoon, no beads, no sequins, no glitter. Subject: one traditional Sundanese house on low stilts, exact front view, symmetrical, with a julang ngapak roof: a steep central roof and two wide lower roof wings spreading to the left and right like a bird opening its wings, dark palm-fibre thatch, crossed bamboo tips shaped like an X at the ridge, woven bamboo walls, a small front porch and a short wooden ladder. The whole house is visible, not cropped. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No ground. No pink, magenta or purple in the house. No people. No text. Landscape 3:2, high resolution.
+
+2. **Kujang (persegi 1:1)**
+
+   > Use the attached photo of a real kujang as the exact shape reference. Copy its silhouette faithfully: the pointed curved tip, the small notches on the back of the blade, the bulge near the base, and the same number of small round holes. Not a keris, not a sickle, not a dagger. Two separate real objects, photographed straight from above in soft even daylight, like heirlooms in a museum catalogue. Object 1, large: one complete ceremonial kujang, side view, standing upright with the handle at the bottom and the tip at the top, dark steel blade with fine flowing pamor lines, a thin brass ring, a carved dark wooden handle. Object 2, small: a flat brass brooch with exactly the same blade silhouette, without a handle. The holes are cut all the way through and show the background color. Clean and dignified. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the objects. No sheath, no hands, no people. No text. Square image, high resolution.
+
+3. **Gunung, matahari, curug (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Six separate landscape pieces: one wide low mountain with a long flat top like an upside-down boat, with ridges and forest at its foot; one large full round sun in turmeric and ivory thread; one long low band of mist; one smaller cloud; one tall narrow waterfall between two mossy rock walls; one wide row of dense bamboo groves and pine trees with a flat bottom edge. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the pieces. No people, no buildings. No text. Landscape 3:2, high resolution.
+
+4. **Gunung, hutan, kebun teh, dan sawah (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery threads, lighting and colors as the first image, but without any patch border: no beige outline, no stitched edge around the shapes, no bare fabric visible. Four separate long horizontal landscape strips, stacked with wide empty space between them. Every strip is completely filled with stitches, runs off the left edge and the right edge of the image, and has a natural uneven silhouette on top and a flat bottom edge. Strip 1: a distant mountain range with one long flat-topped mountain in the middle, shaped like an upside-down boat, its slopes falling gently into low hills on both sides. Strip 2: a dense forest of bamboo groves and pine trees, with dark foliage filling every gap between the trunks. Strip 3: rolling tea hills with neat curved rows of tea bushes. Strip 4: terraced rice fields with young green rice, thin lines of water, and a few stones and ferns in front. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the strips. No people, no buildings. No text. Landscape 3:2, high resolution.
+
+5. **Payung geulis (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Three separate paper umbrellas from Tasikmalaya (payung geulis), decorated with hand-painted flowers, all shown as embroidery: one open umbrella seen exactly from above as a perfect circle with thin bamboo ribs and a ring of flowers; one open umbrella in side view, upright, with a straight bamboo handle; one closed umbrella standing upright. Ivory, terracotta and turmeric with sage leaves. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the umbrellas. No people. No text. Square image, high resolution.
+
+6. **Angklung (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Two separate pieces: one Sundanese angklung in exact front view, a slim bamboo frame holding three upright bamboo tubes of different heights, tied with rattan, with small hanging loops at the top; one long straight horizontal bamboo pole wrapped with dark palm-fibre rope near both ends, reaching from the left edge to the right edge of the image. The openings between the tubes and the frame are empty and show the background color. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the pieces. No people. No text. Landscape 3:2, high resolution.
+
+7. **Ki Lengser dan pengiring (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Three separate full-body figures from a Sundanese wedding welcome procession, walking and facing slightly to the right, with kind and dignified faces: Ki Lengser, a cheerful old man with white hair and a white beard, a loose black cotton shirt and trousers, a batik head cloth and a sarong over one shoulder, one open hand inviting the guests forward; a young man in an ivory closed jacket, batik cloth and batik head cloth, holding a tall ceremonial umbrella on a long pole; a young woman in an ivory hijab, a long-sleeved terracotta kebaya that covers her fully and a long batik skirt, carrying a brass tray of flowers. Natural proportions, natural hands. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the figures. No text. Square image, high resolution.
+
+8. **Merak ngibing (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Two separate peacocks dancing toward each other, full body, side view: the left one faces right with its tail raised in a wide open fan; the right one faces left with its neck gracefully curved and its long folded tail sweeping down to the ground. Deep green, dusty sky blue, ivory and turmeric feathers, every feather eye stitched in detail. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the birds. No branches, no ground. No text. Landscape 3:2, high resolution.
+
+9. **Japati (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. The same white dove with soft sage shading in four separate poses: standing and facing right; standing and facing left with the head tilted; flying in side view with both wings raised; flying in side view with both wings lowered. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the doves. No branches. No text. Square image, high resolution.
+
+10. **Siger, bendo, dan melati (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Four separate wedding accessories, exact front view: one siger, the Sundanese bridal crown, in matte antique golden thread with a tall pointed centre and five small flower pins standing above it; one bendo, the folded batik head cloth of a Sundanese groom, with one jewelled brooch in the middle; one long straight vertical garland of tightly strung jasmine buds; one jasmine garland hanging in a soft U-shaped curve between two ends. No heads, no mannequins. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the accessories. No text. Square image, high resolution.
+
+11. **Perlengkapan upacara (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Six separate items: one wide brass bowl (bokor) filled with yellow rice, coins, wrapped candies and flowers; one slim clay water jug (kendi) with a spout; one egg on a small clay dish with a few flowers; one small bundle of seven thin palm-leaf sticks tied with thread; one square woven bamboo gift box with a closed lid and an embroidered ribbon; one neat stack of two folded batik cloths. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the items. No people. No text. Square image, high resolution.
+
+12. **Isi sawer (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Six separate small items of equal size in a tidy 3 by 2 grid: one round old brass coin with a plain flower pattern and no numbers; one candy wrapped in turmeric yellow paper with twisted ends; one small round heap of yellow rice; one folded betel leaf; one slice of turmeric root; one open jasmine flower. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the items. No text. Square image, high resolution.
+
+13. **Rangkaian bunga (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Two separate lush flower arrangements: one wide low arrangement with a flat bottom edge, higher on the left side; one corner arrangement for the bottom left corner. Both are dense and layered, with white moon orchids, jasmine, tuberose, turmeric yellow and terracotta peacock flowers with long fine stamens, small white tea blossoms, tea leaves, ferns and bamboo leaves. Each one complete, not cropped, not touching the other, wide empty space between them. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the flowers. No vase. No text. Landscape 3:2, high resolution.
+
+14. **Bunga dan daun satuan (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Ten separate plant pieces, each on its own: one white moon orchid flower, one cluster of peacock flowers in turmeric and terracotta, one open jasmine flower, one tuberose stem with buds, one tea blossom with two leaves, one ivory rose, one tea sprig with young shoots, one bamboo branch with leaves, one curved fern, one broad leaf. Seen from the front, full of fine stitches. Each one complete, not cropped, not touching another, wide empty space around it. Every embroidery is a cut-out patch with a clean, crisp outer edge: no fabric around it, no loose threads. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the pieces. No text. Square image, high resolution.
+
+15. **Bingkai foto (persegi 1:1)**
+
+   > Real objects photographed straight from above in the same soft daylight and the same colors as the first image. Two separate empty photo frames, exact front view, symmetrical: one upright oval wooden embroidery hoop with a small brass screw at the top, its rim wrapped in a narrow embroidered band of tiny flowers and leaves; one upright rectangular 3:4 frame of finely woven bamboo with slim polished bamboo sides, tied at the four corners with dark palm-fibre rope. The openings are completely empty and show the background color. Each one complete, not cropped, not touching the other, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the frames. No text. Square image, high resolution.
+
+16. **Kain penutup sampul (tegak 9:16)**
+
+   > Same Tasikmalaya embroidery, lighting and colors as the first image. A flat piece of deep tea green cotton cloth with a visible fine weave, seen straight from above, filling the whole image to every edge. One wide vertical band of dense embroidery runs along the right edge from top to bottom: jasmine, tea leaves, peacock flowers and small curling vines in ivory, sage, turmeric and terracotta, ending in a neat straight hem exactly at the right edge of the image. The rest of the cloth is plain and calm, because text will be placed there. Even lighting, no folds, no wrinkles, no shadows, no perspective. No magenta background. No text. Portrait 9:16, high resolution.
+
+17. **Latar pembuka (tegak 9:16)**
+
+   > Same Tasikmalaya embroidery style as the first image, but very pale and soft, as if seen through morning mist. A full background scene with lots of empty space: the upper two thirds is an ivory morning sky with very faint stitched cloud lines; the lower third is a misty Priangan valley with soft grass, a calm stream and a few stones. No sun, no mountain, no building, no large trees, because they will be added later. Low contrast and calm. The scene fills the whole image to every edge. No frame, no border, no people, no magenta. No text. Portrait 9:16, high resolution.
+
+18. **Latar malam (tegak 9:16)**
+
+   > Same Tasikmalaya embroidery style and colors as the first image. A full night background scene in very deep tea green: layered bamboo groves and pine trees on both sides, small woven bamboo lanterns glowing warm along a stone path at the bottom, tiny ivory stitched stars and a few fireflies. The middle and upper part is calm and dark, because light text will be placed there. The scene fills the whole image to every edge. No moon, no building, no frame, no border, no people, no magenta. No text. Portrait 9:16, high resolution.
+
+19. **Kain gading (tegak 9:16)**
+
+   > Same lighting as the first image. A flat piece of ivory linen seen straight from above, with a fine visible weave and a very faint, evenly spaced pattern of tiny embroidered jasmine flowers in almost the same ivory. Extremely low contrast, almost plain, because text will be placed on it. Even lighting over the whole cloth, no folds, no wrinkles, no shadows. The cloth fills the whole image to every edge. No frame, no border, no magenta. No text. Portrait 9:16, high resolution.
+
+20. **Kain hijau bertabur melati (persegi 1:1)**
+
+   > Same Tasikmalaya embroidery, lighting and colors as the first image. A deep tea green cotton cloth seen straight from above with small ivory embroidered jasmine flowers, each with two tiny sage leaves, evenly repeated in a regular grid. All flowers have the same size and the same spacing. Even lighting, no folds, no wrinkles, no shadows, no perspective. The pattern fills the whole image to every edge. No frame, no border, no magenta. No text. Square image, high resolution.
+
+21. **Batik rereng Garut (persegi 1:1)**
+
+   > Real hand-drawn batik cloth from Garut, West Java, with a classic diagonal rereng pattern, seen straight from above: regular parallel diagonal bands filled with small curling leaves and flowers, in soft warm cream yellow, sage green, terracotta and dark brown with very fine lines and dots. All bands have the same width. Even lighting, no folds, no wrinkles, no shadows, no perspective. The pattern fills the whole image to every edge. No frame, no border, no magenta. No text. Square image, high resolution.
+
+22. **Garis pembatas (mendatar 3:2)**
+
+   > Same Tasikmalaya embroidery style, thread texture, lighting and colors as the first image. Four separate long horizontal border strips, stacked with wide empty space between them, each one perfectly straight and reaching from the left edge to the right edge of the image: a hanging ivory cutwork lace edge with even scallops, its small holes showing the background color; a smooth bamboo pole with evenly spaced dark palm-fibre rope ties; a band of dense embroidered jasmine vine on deep tea green cloth with straight edges; a low row of dense small flowers and tea leaves with a flat bottom edge. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the strips. No people. No text. Landscape 3:2, high resolution.
+
+23. **Potret dan foto berdua (tegak 2:3)**
+
+   > Use the same couple as in the attached photo. A contact sheet of four separate photographs in a 2 by 2 grid with thin white gaps, each photograph upright 2:3. Elegant Sundanese wedding portrait session, real photography, soft natural daylight, warm calm colors, on the veranda of a traditional bamboo house in the highlands of West Java. The woman wears an ivory hijab with a golden Sundanese siger crown, long jasmine strands, a long-sleeved ivory lace kebaya that covers her fully, and a brown batik skirt. The man wears an ivory closed jacket, a batik bendo head cloth, a jasmine necklace and a brown batik cloth. Photo 1: the woman alone, half body, looking at the camera with a soft smile, face centered, clear space above the crown. Photo 2: the man alone, half body, looking at the camera with a soft smile, face centered, clear space above the head. Photo 3: both sitting side by side on a bamboo bench. Photo 4: both standing in front of a woven bamboo wall. Natural hands, natural skin texture, no text, no watermark. Portrait 2:3, high resolution.
+
+24. **Momen berdua (tegak 2:3)**
+
+   > Same couple, same clothes and same light as the previous image. A contact sheet of four separate photographs in a 2 by 2 grid with thin white gaps, each photograph upright 2:3. Photo 1: both walking slowly between rows of tea bushes, laughing. Photo 2: both sharing one open hand-painted paper umbrella, looking at each other. Photo 3: a close-up of their hands holding a small brass bowl of yellow rice and flowers, with the batik cloth visible. Photo 4: both seen from behind, looking at misty tea hills from the veranda. Natural hands, natural skin texture, no text, no watermark. Portrait 2:3, high resolution.
