@@ -19,10 +19,16 @@ export function siapkan(src) {
   companions.set(src, ready); ready.catch(() => companions.delete(src)); return ready;
 }
 
+// A band that is cut straight at its sides and foot, because the screen or another band hides them, must not show those cuts in the air.
+function feather(ink, width, height) {
+  const side = ink.createLinearGradient(0, 0, width, 0), foot = ink.createLinearGradient(0, 0, 0, height); [[0, 0], [.16, 1], [.84, 1], [1, 0]].forEach(([at, alpha]) => side.addColorStop(at, `rgba(0,0,0,${alpha})`)); foot.addColorStop(.45, '#000'); foot.addColorStop(1, '#0000');
+  ink.globalCompositeOperation = 'destination-in'; for (const fade of [side, foot]) { ink.fillStyle = fade; ink.fillRect(0, 0, width, height); }
+}
+
 /** The three sheets of one picture: what belongs to each of them, and a thin coloured veil in the same shape. */
-function layers(image, parts, width, height, colours) {
+function layers(image, parts, width, height, colours, band) {
   const own = parts.masks.map(mask => { const cloth = sheet(width, height), ink = cloth.getContext('2d'); ink.drawImage(image, 0, 0, width, height); ink.globalCompositeOperation = 'destination-in'; ink.imageSmoothingQuality = 'high'; ink.drawImage(mask, 0, 0, width, height); return cloth; });
-  const veils = parts.masks.map((_, part) => { const veil = sheet(Math.min(width, 260), Math.min(width, 260) * height / width), ink = veil.getContext('2d'); ink.drawImage(image, 0, 0, veil.width, veil.height); ink.globalCompositeOperation = 'source-in'; ink.fillStyle = colours[part % colours.length]; ink.fillRect(0, 0, veil.width, veil.height); return veil; });
+  const veils = parts.masks.map((_, part) => { const veil = sheet(Math.min(width, 260), Math.min(width, 260) * height / width), ink = veil.getContext('2d'); ink.drawImage(image, 0, 0, veil.width, veil.height); ink.globalCompositeOperation = 'source-in'; ink.fillStyle = colours[part % colours.length]; ink.fillRect(0, 0, veil.width, veil.height); if (band) feather(ink, veil.width, veil.height); return veil; });
   return { own, veils };
 }
 
@@ -32,8 +38,10 @@ function ripple(pen, cloth, { x, y, wide, tall, high, phase, turns, hold = 0, li
   for (let i = 0; i < slices; i++) {
     const at = Math.round(i * out), end = Math.round((i + 1) * out), width = Math.max(1, end - at), from = lift(at), whole = Math.min(width + 1, wide - at); pen.save(); pen.transform(1, (lift(end) - from) / width, 0, 1, x + at, y + from); pen.drawImage(cloth, at * ratio, 0, whole * ratio, cloth.height, 0, 0, whole, tall); pen.restore();
   }
-  if (light <= .01) return; pen.globalCompositeOperation = 'source-atop';
-  for (let i = 0; i < slices; i++) { const u = i / slices, slope = Math.cos(u * turns * 6.283 - phase) * free(u), at = Math.round(i * out), end = Math.round((i + 1) * out); pen.fillStyle = slope > 0 ? `rgba(255,246,226,${(slope * light * .8).toFixed(3)})` : `rgba(44,8,26,${(-slope * light).toFixed(3)})`; pen.fillRect(x + at, 0, end - at, pen.canvas.height); }
+  // Light on the slopes that face the sun and shade on the others, as one soft gradient.
+  if (light <= .01) return; const shade = pen.createLinearGradient(x, 0, x + wide, 0), stops = Math.ceil(turns * 12);
+  for (let i = 0; i <= stops; i++) { const u = i / stops, slope = Math.cos(u * turns * 6.283 - phase) * free(u); shade.addColorStop(u, slope > 0 ? `rgba(255,246,226,${(slope * light * .8).toFixed(3)})` : `rgba(44,8,26,${(-slope * light).toFixed(3)})`); }
+  pen.globalCompositeOperation = 'source-atop'; pen.fillStyle = shade; pen.fillRect(x, 0, wide, pen.canvas.height);
   pen.globalCompositeOperation = 'source-over';
 }
 
@@ -46,8 +54,8 @@ export async function sutra(holder, image, duration = 2300) {
   let parts; const done = () => holder.classList.add('jadi');
   try { [parts] = await Promise.all([siapkan(image.currentSrc || image.src), image.complete && image.naturalWidth ? null : image.decode()]); } catch { done(); return; }
   const box = { w: holder.offsetWidth, h: holder.offsetHeight }; if (!box.w || !box.h) { done(); return; }
-  const scale = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(4.2e5 / box.w / box.h)), wide = Math.round(box.w * scale), tall = Math.round(box.h * scale), away = Math.round(Math.min(box.w * .8, 130) * scale), rise = Math.round(Math.min(box.h * .3, 60) * scale);
-  const colours = (getComputedStyle(holder).getPropertyValue('--selendang').trim() || '#d6b27a').split(/\s*,\s*/), { own, veils } = layers(image, parts, wide, tall, colours), stage = sheet(wide + away * 2, tall + rise * 2), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d'), slices = Math.max(16, Math.min(44, Math.round(box.w / 7))), high = Math.min(box.h * .13, 24) * scale, turns = Math.max(.9, Math.min(2.6, box.w / 170));
+  const scale = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(4.2e5 / box.w / box.h)), wide = Math.round(box.w * scale), tall = Math.round(box.h * scale), spare = (box.w - (holder.closest('section')?.clientWidth || window.innerWidth)) / 2, band = spare > 0, away = Math.round(Math.min(box.w * .8, 130, band ? spare * .9 : 130) * scale), rise = Math.round(Math.min(box.h * .3, 60) * scale);
+  const colours = (getComputedStyle(holder).getPropertyValue('--selendang').trim() || '#d6b27a').split(/\s*,\s*/), { own, veils } = layers(image, parts, wide, tall, colours, band), stage = sheet(wide + away * 2, tall + rise * 2), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d'), slices = Math.max(16, Math.min(44, Math.round(box.w / 7))), high = Math.min(box.h * .13, 24) * scale, turns = Math.max(.9, Math.min(2.6, box.w / 170));
   Object.assign(stage.style, { left: `${-away / wide * 100}%`, top: `${-rise / tall * 100}%`, width: `${stage.width / wide * 100}%`, height: `${stage.height / tall * 100}%` }); stage.className = 'batik'; stage.setAttribute('aria-hidden', 'true'); holder.append(stage);
   await new Promise(resolve => move({
     step(ms) {
@@ -56,7 +64,7 @@ export async function sutra(holder, image, duration = 2300) {
       own.forEach((cloth, i) => {
         const q = clamp((t - i * .15) / .56); if (!q) return; const far = (1 - q) ** 2.6, calm = (1 - q) ** 1.25;
         if (q === 1) { show.globalAlpha = 1 - whole * .4; show.drawImage(cloth, away, rise, wide, tall); return; }
-        const flight = { x: away - far * away * (1.02 - i * .12), y: rise + far * rise * [.75, -.7, .2][i], wide: wide * (1 - far * .16), tall, high: high * calm, phase: ms / 1000 * (8.4 - i) + i * 1.9, turns, light: .5 * calm, slices };
+        const flight = { x: away - far * away * (1.02 - i * .12), y: rise + far * rise * [.75, -.7, .2][i], wide: wide * (band ? 1 : 1 - far * .16), tall, high: high * calm, phase: ms / 1000 * (8.4 - i) + i * 1.9, turns, light: .5 * calm, slices };
         // The veil is what the eye follows while the sheet flies; it dissolves into the drawing as the sheet settles.
         if (q < .96) { work.clearRect(0, 0, layer.width, layer.height); ripple(work, veils[i], { ...flight, slices: Math.ceil(slices / 2) }); show.globalAlpha = Math.min(1, q * 5) * .62 * (1 - smooth(clamp((q - .3) / .66))); show.drawImage(layer, 0, 0); }
         work.clearRect(0, 0, layer.width, layer.height); ripple(work, cloth, flight); show.globalAlpha = smooth(clamp((q - .06) / .5)) * (1 - whole * .4); show.drawImage(layer, 0, 0);
