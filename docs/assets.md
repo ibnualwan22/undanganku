@@ -1,5 +1,11 @@
 # Aset template undangan
 
+## Logo Aksara Invitation
+
+- File proyek: `public/assets/logo.svg` (nama lengkap) dan `public/assets/favicon.svg` (huruf A untuk ikon tab).
+- Hurufnya digambar khusus untuk merek ini, seluruhnya vektor, dan tidak memakai font lain. Bentuk A-nya diambil dari *sa* bentuk pasangan di kata "aksara" yang ditulis dengan huruf Jawa: lengkung, palang, dan ayunan di kirinya.
+- Beranda dan admin memanggilnya dengan `<use href="/assets/logo.svg#logo"/>`, jadi warnanya mengikuti warna teks di tempatnya.
+
 ## Ilustrasi Sunset Bloom
 
 - File proyek: `public/assets/sunset-bloom.webp` (sekitar 470 KB).
@@ -866,7 +872,7 @@ Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipot
 
 Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipotong dan dikemas oleh `tools/walasuji/` (lihat README di sana). Tidak ada model 3D. Latarnya biru, karena warnanya magenta, koral, dan hijau.
 
-- `public/assets/walasuji/*.webp` adalah komponen, latar, kain, dan garis pembatas. `*-lapis.webp` membagi komponennya ke tiga lembar sutra, dihitung dari gambar yang sama.
+- `public/assets/walasuji/*.webp` adalah komponen, latar, kain, dan garis pembatas.
 - `layar-1` sampai `layar-7` dan `lambung` dipotong dari satu gambar pinisi, lalu dibalik supaya haluannya ke kanan. `gulungan` dan `tiang` dipotong dari lontar gulungnya.
 - `latar-malam` diterangkan ke arah plum, karena gambarnya hampir hitam.
 - `public/assets/walasuji/foto/*.webp` adalah pasangan fiktif berbusana Bugis-Makassar. Pasangan ini tidak nyata, dan fotonya hanya dipakai di demo (`src/walasuji-contoh.js`).
