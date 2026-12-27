@@ -8,10 +8,12 @@ import { createMusic } from './music.js';
 
 const data = await loadInvitation();
 // Walk-through designs bring their own page structure, style and camera.
-const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
+// The adat designs do the same for one long page that scrolls down.
+const layout = data && getTemplate(data.templateId).layout;
+const immersive = layout === 'immersive' ? await import('./immersive.js') : layout === 'gulir' ? await import('./gulir.js') : null;
 if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
 // The pixel village is a page of its own: a map to walk through instead of sections to scroll.
-if (data && getTemplate(data.templateId).layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
+if (layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
 else if (data) renderInvitation(data);
 
 function renderInvitation(data) {

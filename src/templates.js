@@ -94,6 +94,12 @@ export const templates = [
     preview: '/demo/photobox',
   },
   {
+    id: 'truntum', name: 'Truntum', layout: 'gulir', status: 'ready', category: 'Adat Jawa',
+    description: 'Pernikahan adat Jawa di atas kain batik tulis. Setiap kali digulir, gapura janur, joglo, kembar mayang, dan lampu pendopo tergambar garisnya dulu, lalu warnanya meresap. Foto kalian berganti sendiri di satu layar besar.',
+    palette: ['#16264a', '#f5ecd8', '#8a4a26'], decoration: '', poster: '/assets/truntum/sampul.webp',
+    preview: '/demo/truntum',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

@@ -25,7 +25,7 @@ export function checkLocked(record,input) {
 export function customerAssets(state,record) {
   const urls=new Set();
   for(const draft of [record.draft,record.published].filter(Boolean)){
-    [draft.coverPhoto,draft.couplePhoto,draft.decoration,draft.music?.src,...(draft.couple||[]).map(person=>person.portrait?.src),...(draft.gallery||[]).map(photo=>photo.src),...(draft.accounts||[]).map(account=>account.qr)].filter(Boolean).forEach(url=>urls.add(url));
+    [draft.coverPhoto,draft.couplePhoto,draft.decoration,draft.music?.src,...(draft.couple||[]).map(person=>person.portrait?.src),...(draft.gallery||[]).map(photo=>photo.src),...(draft.story||[]).map(item=>item.photo),...(draft.accounts||[]).map(account=>account.qr)].filter(Boolean).forEach(url=>urls.add(url));
   }
   return state.assets.filter(asset=>asset.invitationId===record.id || urls.has(asset.url));
 }

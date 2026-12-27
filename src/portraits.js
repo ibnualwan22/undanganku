@@ -1,7 +1,7 @@
 export const portraitDemoAssets = ['/assets/monochrome-bride.webp', '/assets/monochrome-groom.webp'];
 const EDGE = [8, 92];
 /** Designs that hang the whole portrait in a frame instead of showing half a face. */
-export const isFramed = layout => ['immersive', 'peta'].includes(layout);
+export const isFramed = layout => ['immersive', 'peta', 'gulir'].includes(layout);
 const bounded = (value, fallback, min, max) => {
   const number = Number(value);
   return value == null || value === '' || !Number.isFinite(number) ? fallback : Math.max(min, Math.min(max, number));

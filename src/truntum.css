@@ -1,0 +1,26 @@
+@font-face{font-family:Charmonman;src:url('/assets/fonts/charmonman-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Overlock;src:url('/assets/fonts/overlock-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Overlock;src:url('/assets/fonts/overlock-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Aksara Jawa';src:url('/assets/fonts/noto-jawa.woff2') format('woff2');font-display:swap}
+
+/* Indigo, ivory, sogan brown, young coconut leaf, and a little brick red. */
+body[data-template=truntum]{--judul:Charmonman,'Segoe Script',serif;--isi:Overlock,'Segoe UI',sans-serif;
+  --gading:#f5ecd8;--nila:#16264a;--sogan:#3a2013;
+  --dasar:var(--gading);--teks:#47301f;--kepala:#1b2c54;--kuat:#1b2c54;--di-kuat:#fbf4e2;--aksen:#a5462f;--sorot:#a5462f;
+  --kertas:#fcf6e8;--teks-kertas:#47301f;--kepala-kertas:#1b2c54;--aksen-kertas:#a03f29;--garis:#b99a6a8c;--cecek:#e8cf98;--gelap:#16264a;--tinta:#5c341c;
+  --kain-luar:linear-gradient(#0b1530d9,#0b1530d9),url('/assets/truntum/kain-truntum.webp');--bunga-kain:url('/assets/truntum/truntum.webp')}
+.gl-aksara{font-size:25px;line-height:1.7;color:var(--aksen);font-family:'Aksara Jawa',var(--isi)}
+.gl :is(.gl-mempelai,.gl-hadir,.gl-hadiah){background:linear-gradient(#f7efddc4,#f7efddc4),url('/assets/truntum/latar-terang.webp') 50% 0/150px}
+.gl :is(.gl-cerita,.gl-galeri,.gl-ucapan,.gl-hitung,.gl-acara,.gl-penutup){--teks:#f3e6cb;--kepala:#fbf1d8;--kuat:#f7ecd2;--di-kuat:#16264a;--tinta:#ecdcb6;--aksen:#e8cf98;--sorot:#e8cf98}
+.gl .gl-cerita{--dasar:#3a2013;background:linear-gradient(#321a0fe0,#321a0feb),url('/assets/truntum/kain-sidomukti.webp') 50% 0/420px}
+.gl .gl-galeri{--dasar:#16264a;background:linear-gradient(#13213fd6,#13213fe6),url('/assets/truntum/kain-truntum.webp') 50% 0/150px}
+.gl .gl-ucapan{--dasar:#16264a;background:linear-gradient(#152448,#101c39)}
+.gl :is(.gl-hitung,.gl-acara,.gl-penutup){--dasar:#0f1b36}
+.gl-langit::after{content:'';position:absolute;inset:0;background:#0b153052;pointer-events:none}
+.gl-langit .gl-bagian{z-index:1}
+.gl :is(.gl-kertas,.gl-kartu){--kuat:#1b2c54;--di-kuat:#fbf4e2;--sorot:#a5462f}
+.gl-langit :is(h2,p,dl,.gl-angka){text-shadow:0 1px 14px #0b1530b3}
+.gl-langit .gl-tombol{text-shadow:none}
+.gl-galeri .gl-kaki,.gl-mempelai .gl-kaki{--tinggi:17.4}
+.gl-cerita .gl-kaki{--tinggi:15}
+.gl-ucapan .wish{--garis:#e8cf9840}
