@@ -1,8 +1,10 @@
-// The signature of the adat designs: the canting draws the outline of a piece, then the dye soaks in.
-// Each piece brings two companions made by tools/truntum/kemas.py: `-garis` is the outline, `-waktu` tells
-// when every spot is reached (red: outline, green: colour). Drawing is finished on a canvas that lives only
+// The signature of the adat designs: a piece gets its outline first, then its colour. In Truntum a canting draws
+// and the dye soaks in; in Priangan a needle runs along the edge and the threads fill the shape one by one; in
+// Suntiang the warp is stretched and one weft after the other runs back and forth. Those are only other maps, a
+// harder front (`--serap`), and a thread that shines where it is being laid (`--pakan`). Each piece brings two companions made by the tools of
+// its design: `-garis` is the outline, `-waktu` tells when every spot is reached (red: outline, green: colour, blue: a finer second digit of green). Drawing is finished on a canvas that lives only
 // as long as the animation; after that the ordinary picture takes over.
-const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72, soft: .13 };
+const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72 };
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => value * value * (3 - 2 * value);
 const picture = src => new Promise((resolve, reject) => { const image = new Image(); image.decoding = 'async'; image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
@@ -18,8 +20,8 @@ export function prepare(src) {
     for (let i = 0; i < ink.data.length; i += 4) ink.data[i + 3] = ink.data[i];
     pen.putImageData(ink, 0, 0);
     const map = sheet(time.naturalWidth, time.naturalHeight), reader = map.getContext('2d', { willReadFrequently: true });
-    reader.drawImage(time, 0, 0); const { data, width, height } = reader.getImageData(0, 0, map.width, map.height), when = [new Uint8Array(width * height), new Uint8Array(width * height)];
-    for (let i = 0; i < width * height; i++) { when[0][i] = data[i * 4]; when[1][i] = data[i * 4 + 1]; }
+    reader.drawImage(time, 0, 0); const { data, width, height } = reader.getImageData(0, 0, map.width, map.height), when = [new Uint8Array(width * height), new Float32Array(width * height)];
+    for (let i = 0; i < width * height; i++) { when[0][i] = data[i * 4]; when[1][i] = data[i * 4 + 1] + data[i * 4 + 2] / 256; }
     return { outline, when, width, height };
   });
   companions.set(src, ready); ready.catch(() => companions.delete(src)); return ready;
@@ -39,12 +41,19 @@ export async function batik(holder, image, duration = 2300) {
   if (!box.w || !box.h) { done(); return; }
   const stage = sheet(box.w * scale, box.h * scale), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d');
   const line = sheet(Math.min(stage.width, parts.outline.width), Math.min(stage.height, parts.outline.height)), tint = line.getContext('2d');
-  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; tint.fillStyle = getComputedStyle(holder).getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
+  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; const look = getComputedStyle(holder), soft = Number(look.getPropertyValue('--serap')) || .13; tint.fillStyle = look.getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
   const mask = sheet(parts.width, parts.height), masker = mask.getContext('2d'), grain = masker.createImageData(parts.width, parts.height);
   const pass = (source, when, progress, soft) => {
     const front = progress * (1 + soft) * 255, slope = 1 / soft; for (let i = 0, j = 3; i < when.length; i++, j += 4) grain.data[j] = (front - when[i]) * slope;
     masker.putImageData(grain, 0, 0);
     work.globalCompositeOperation = 'copy'; work.drawImage(source, 0, 0, layer.width, layer.height); work.globalCompositeOperation = 'destination-in'; work.drawImage(mask, 0, 0, layer.width, layer.height); show.drawImage(layer, 0, 0);
+  };
+  // The thread that is being laid right now, a short bright stretch behind the front.
+  const pakan = look.getPropertyValue('--pakan').trim(), glow = pakan && sheet(8, layer.height), brush = glow && glow.getContext('2d'), thread = Math.max(1, Math.round(1.3 * scale)); if (glow) { brush.fillStyle = pakan; for (let y = 0; y < layer.height; y += thread * 2) brush.fillRect(0, y, 8, thread); }
+  const shine = progress => {
+    const front = progress * (1 + soft) * 255, tail = 1 / 6; for (let i = 0, j = 3, when = parts.when[1]; i < when.length; i++, j += 4) { const behind = front - when[i]; grain.data[j] = behind < 0 ? 0 : 255 - behind * 255 * tail; }
+    masker.putImageData(grain, 0, 0);
+    work.globalCompositeOperation = 'copy'; work.drawImage(glow, 0, 0, layer.width, layer.height); work.globalCompositeOperation = 'destination-in'; work.drawImage(mask, 0, 0, layer.width, layer.height); work.drawImage(image, 0, 0, layer.width, layer.height); show.drawImage(layer, 0, 0);
   };
   stage.className = 'batik'; stage.setAttribute('aria-hidden', 'true'); holder.append(stage);
   await new Promise(resolve => {
@@ -52,7 +61,7 @@ export async function batik(holder, image, duration = 2300) {
       duration,
       paint(t) {
         show.clearRect(0, 0, stage.width, stage.height); const line1 = smooth(clamp((t - LINE.from) / LINE.span)), dye = smooth(clamp((t - DYE.from) / DYE.span));
-        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, DYE.soft);
+        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, soft); if (glow && dye > 0 && dye < 1) shine(dye);
       },
       finish() { done(); for (const canvas of [stage, layer, line, mask]) if (canvas !== stage) canvas.width = canvas.height = 0; requestAnimationFrame(() => { stage.remove(); stage.width = stage.height = 0; }); resolve(); },
     });
