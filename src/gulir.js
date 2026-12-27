@@ -6,8 +6,8 @@ import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 // The adat designs: one page that scrolls down, where every piece of every section comes in on its own.
 // This file knows the sections, the order in which pieces enter, and the photo that changes by itself.
 // A design brings its own arrangement (`hiasan`), words (`kata`) and pieces (`atlas`); see src/truntum.js.
-const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js') };
-const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'] };
+const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js') };
+const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'] };
 let design = null;
 export const dressWish = null;
 
@@ -157,7 +157,7 @@ export function start({ data, template, reduced, quiet = false }) {
   // ---- pieces that move along with a number of the countdown
   for (const el of page.querySelectorAll('[data-ikut]')) {
     const number = page.querySelector(`[data-count="${el.dataset.ikut}"]`), body = el.querySelector('.k-isi'); let before = number?.textContent;
-    if (number) new MutationObserver(() => { if (number.textContent === before) return; before = number.textContent; if (!still() && el.classList.contains('jadi') && el.closest('.tampak')) body.animate([0, 3.2, -2.8, 2.2, -1.6, .8, 0].map(turn => ({ transform: `rotate(${turn}deg)` })), { duration: 620, easing: 'ease-out' }); }).observe(number, { childList: true, characterData: true, subtree: true });
+    if (number) new MutationObserver(() => { if (number.textContent === before) return; before = number.textContent; if (still() || !el.classList.contains('jadi') || !el.closest('.tampak')) return; if (design.pukul) design.pukul(el, body); else body.animate([0, 3.2, -2.8, 2.2, -1.6, .8, 0].map(turn => ({ transform: `rotate(${turn}deg)` })), { duration: 620, easing: 'ease-out' }); }).observe(number, { childList: true, characterData: true, subtree: true });
   }
 
   // ---- every wish adds one flower to the cloth

@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });

@@ -1,13 +1,13 @@
 // Run against a separate test server, never the live data directory.
 // See README for an isolated local server command (no production credentials).
-// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan]
+// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan|suntiang]
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results'), args=process.argv.slice(2), only=args.find(word=>/^(admin|tamu)$/.test(word))||'';
 // What each adat puts on the cover, on the horizon, and where its birds come down: how many, and how far below the top of the frame.
-const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'}};
+const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'},suntiang:{gate:'rumah',home:'ngarai',perch:['.gl-bingkai-persegi','.k-persegi',2,.172],last:'Dari sini'}};
 const DESIGNS=args.filter(word=>ADAT[word]);if(!DESIGNS.length)DESIGNS.push(...Object.keys(ADAT));
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):4180$/.test(base))throw new Error('Use the isolated server on port 4180.');

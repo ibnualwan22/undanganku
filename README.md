@@ -45,9 +45,10 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Photobox:** studio foto mandiri; tirai terbuka setelah hitungan 3-2-1, foto pasangan tampil sebagai lembar cetak dengan paket 8, 12, 18, 24, atau 30 foto, dan setiap ucapan memakai bingkai pilihan tamunya.
 - **Truntum:** pernikahan adat Jawa di atas kain batik tulis; undangan digulir ke bawah dan setiap komponen tergambar garisnya dulu, lalu warnanya meresap. Galerinya satu foto besar yang berganti sendiri, dan setiap ucapan menambah satu bunga di kain.
 - **Priangan:** pernikahan adat Sunda di atas kain bordir; dua lembar kain dikancing sepasang kujang di sampul, dan setiap komponen dijahit garisnya dulu, lalu terisi benang. Angklung bergoyang mengikuti hitung mundur, Ki Lengser menjemput tamu di bagian resepsi, dan setiap ucapan menjatuhkan satu saweran.
+- **Suntiang:** pernikahan adat Minang di atas songket; tabir pelaminan tersingkap, kembang suntiang mekar satu per satu di belakang rumah gadang, dan benang emas bolak-balik menenun setiap komponen. Talempong dipukul mengikuti hitung mundur, tudung carano disingkap di bagian akad, dan setiap ucapan menambah satu motif emas di songket.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
-Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`; Photobox di `/demo/photobox`; Truntum di `/demo/truntum`; Priangan di `/demo/priangan`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`; Photobox di `docs/photobox-design.md`; Truntum, dan cara menambah adat lain, di `docs/truntum-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
+Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`; Photobox di `/demo/photobox`; Truntum di `/demo/truntum`; Priangan di `/demo/priangan`; Suntiang di `/demo/suntiang`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`; Photobox di `docs/photobox-design.md`; Truntum, dan cara menambah adat lain, di `docs/truntum-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
 
 `templateId` disimpan di JSON draft/publikasi yang sudah ada, sehingga tidak membutuhkan migrasi kolom PostgreSQL. Undangan lama tanpa `templateId` memakai Floral Reverie. Desain yang masih direncanakan atau tidak dikenal ditolak saat membuat atau menyimpan undangan.
 
@@ -55,7 +56,7 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/
 
 - **Pasangan & teks:** identitas, keluarga, sapaan tamu, tanggal utama, zona waktu, kota, kata pembuka, dan penutup.
 - **Acara & peta:** beberapa acara, waktu, tempat, alamat, tombol lokasi, dan peta embed.
-- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Rasio dan ukuran yang cocok untuk desain terpilih tertulis di atas setiap tempat unggah. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum dan Priangan) juga menampilkan satu foto di setiap babak cerita; unggah di **Cerita cinta**.
+- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Rasio dan ukuran yang cocok untuk desain terpilih tertulis di atas setiap tempat unggah. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum, Priangan, dan Suntiang) juga menampilkan satu foto di setiap babak cerita; unggah di **Cerita cinta**.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
 - **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.
@@ -183,7 +184,7 @@ node tests/champagne-browser.mjs
 node tests/peta-browser.mjs kampung
 node tests/peta-browser.mjs istana
 node tests/photobox-browser.mjs
-node tests/gulir-browser.mjs       # desain adat; bisa dipisah: tambahkan tamu atau admin, dan truntum atau priangan
+node tests/gulir-browser.mjs       # desain adat; bisa dipisah: tambahkan tamu atau admin, dan truntum, priangan, atau suntiang
 node tests/immersive-browser.mjs   # desain 3D, Taman Melati, dan Hanami; bisa diuji satu: tambahkan karpet-sadu
 ```
 
@@ -218,6 +219,7 @@ src/photobox*.js, src/photobox.css        Photobox: tirai, lembar foto, susunan,
 src/gulir.js, src/gulir.css, src/batik.js Mesin desain adat: halaman gulir, komponen yang muncul satu per satu, galeri berjalan
 src/truntum*.js, src/truntum.css          Truntum (adat Jawa): susunan, kata, warna, dan contoh
 src/priangan*.js, src/priangan.css        Priangan (adat Sunda): susunan, kata, warna, dan contoh
+src/suntiang*.js, src/suntiang.css        Suntiang (adat Minang): susunan, kata, warna, dan contoh
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
@@ -239,6 +241,7 @@ docs/istana-design.md                   Keputusan desain Pesta Istana
 docs/photobox-design.md                 Keputusan desain Photobox dan panduan jumlah foto
 docs/truntum-design.md                  Keputusan desain Truntum dan cara menambah adat lain
 docs/priangan-design.md                 Keputusan desain Priangan
+docs/suntiang-design.md                 Keputusan desain Suntiang
 tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama
@@ -247,6 +250,7 @@ tools/kelir/                            Alat pemotong gambar, tanaman kertas, da
 tools/kampung/, tools/istana/           Alat pemotong gambar pixel Kampung Hajatan dan Pesta Istana
 tools/truntum/                          Alat pemotong gambar dan pembuat garis canting Truntum
 tools/priangan/                         Alat pemotong gambar dan pembuat jahitan Priangan
+tools/suntiang/                         Alat pemotong gambar dan pembuat tenunan Suntiang
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 

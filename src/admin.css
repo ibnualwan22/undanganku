@@ -110,6 +110,7 @@
 .portrait-editor[data-portrait-design="kelir"] .portrait-crop-preview{aspect-ratio:.73;border-radius:50%;background:#574334}
 .portrait-editor[data-portrait-design="truntum"] .portrait-crop-preview{aspect-ratio:.69;border-radius:50%;background:#16264a;box-shadow:0 0 0 5px #7a4527,0 0 0 7px #e8cf98;margin:14px auto}
 .portrait-editor[data-portrait-design="priangan"] .portrait-crop-preview{aspect-ratio:.69;border-radius:50%;background:#1f4a34;box-shadow:0 0 0 7px #f3ecdb,0 0 0 10px #a9683c;margin:16px auto}
+.portrait-editor[data-portrait-design="suntiang"] .portrait-crop-preview{aspect-ratio:.67;border-radius:50%;background:#560e1a;box-shadow:0 0 0 3px #d9a54a,0 0 0 9px #5b1a14,0 0 0 11px #d9a54a;margin:18px auto}
 
 .portrait-editor[data-portrait-design="photobox"] .portrait-crop-preview{aspect-ratio:.95;border-radius:2px;background:#ded8cc;color:#5a5147;box-shadow:0 0 0 9px #fdfbf4,0 6px 18px 8px #0000002e;margin:22px auto}
 /* The ratio of a photo, drawn to shape beside the words, above every place where one is chosen. */
