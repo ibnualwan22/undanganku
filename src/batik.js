@@ -1,10 +1,11 @@
 // The signature of the adat designs: a piece gets its outline first, then its colour. In Truntum a canting draws
 // and the dye soaks in; in Priangan a needle runs along the edge and the threads fill the shape one by one; in
-// Suntiang the warp is stretched and one weft after the other runs back and forth. Those are only other maps, a
+// Suntiang the warp is stretched and one weft after the other runs back and forth; in Palang Pintu a saw cuts the
+// shape out of bare wood (`--kayu`) and the paint follows, one colour after the other. Those are only other maps, a
 // harder front (`--serap`), and a thread that shines where it is being laid (`--pakan`). Each piece brings two companions made by the tools of
 // its design: `-garis` is the outline, `-waktu` tells when every spot is reached (red: outline, green: colour, blue: a finer second digit of green). Drawing is finished on a canvas that lives only
 // as long as the animation; after that the ordinary picture takes over.
-const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72 };
+const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72 }, SAW = { from: 0, span: .4, soft: .03 }, WOOD = { from: .05, span: .41, soft: .2 }, PAINT = { from: .36, span: .64 };
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => value * value * (3 - 2 * value);
 const picture = src => new Promise((resolve, reject) => { const image = new Image(); image.decoding = 'async'; image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
@@ -48,6 +49,12 @@ export async function batik(holder, image, duration = 2300) {
     masker.putImageData(grain, 0, 0);
     work.globalCompositeOperation = 'copy'; work.drawImage(source, 0, 0, layer.width, layer.height); work.globalCompositeOperation = 'destination-in'; work.drawImage(mask, 0, 0, layer.width, layer.height); show.drawImage(layer, 0, 0);
   };
+  // The same carving before anyone painted it.
+  const kayu = look.getPropertyValue('--kayu').trim(), bare = kayu && sheet(stage.width, stage.height);
+  if (bare) {
+    const plane = bare.getContext('2d'); plane.drawImage(image, 0, 0, bare.width, bare.height); plane.fillStyle = kayu; plane.globalCompositeOperation = 'color'; plane.fillRect(0, 0, bare.width, bare.height);
+    plane.globalCompositeOperation = 'source-over'; plane.globalAlpha = .45; plane.fillRect(0, 0, bare.width, bare.height); plane.globalAlpha = 1; plane.globalCompositeOperation = 'destination-in'; plane.drawImage(image, 0, 0, bare.width, bare.height);
+  }
   // The thread that is being laid right now, a short bright stretch behind the front.
   const pakan = look.getPropertyValue('--pakan').trim(), glow = pakan && sheet(8, layer.height), brush = glow && glow.getContext('2d'), thread = Math.max(1, Math.round(1.3 * scale)); if (glow) { brush.fillStyle = pakan; for (let y = 0; y < layer.height; y += thread * 2) brush.fillRect(0, y, 8, thread); }
   const shine = progress => {
@@ -60,10 +67,11 @@ export async function batik(holder, image, duration = 2300) {
     drawing.add({
       duration,
       paint(t) {
-        show.clearRect(0, 0, stage.width, stage.height); const line1 = smooth(clamp((t - LINE.from) / LINE.span)), dye = smooth(clamp((t - DYE.from) / DYE.span));
-        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, soft); if (glow && dye > 0 && dye < 1) shine(dye);
+        const cut = bare ? SAW : LINE, fill = bare ? PAINT : DYE; show.clearRect(0, 0, stage.width, stage.height); const line1 = smooth(clamp((t - cut.from) / cut.span)), dye = smooth(clamp((t - fill.from) / fill.span));
+        if (bare && t > WOOD.from) pass(bare, parts.when[0], smooth(clamp((t - WOOD.from) / WOOD.span)), WOOD.soft);
+        pass(line, parts.when[0], line1, cut.soft); if (dye > 0) pass(image, parts.when[1], dye, soft); if (glow && dye > 0 && dye < 1) shine(dye);
       },
-      finish() { done(); for (const canvas of [stage, layer, line, mask]) if (canvas !== stage) canvas.width = canvas.height = 0; requestAnimationFrame(() => { stage.remove(); stage.width = stage.height = 0; }); resolve(); },
+      finish() { done(); for (const canvas of [layer, line, mask, bare]) if (canvas) canvas.width = canvas.height = 0; requestAnimationFrame(() => { stage.remove(); stage.width = stage.height = 0; }); resolve(); },
     });
     if (!ticking) ticking = requestAnimationFrame(tick);
   });

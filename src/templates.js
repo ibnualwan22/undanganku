@@ -112,6 +112,12 @@ export const templates = [
     preview: '/demo/suntiang',
   },
   {
+    id: 'palang-pintu', name: 'Palang Pintu', layout: 'gulir', status: 'ready', category: 'Adat Betawi',
+    description: 'Pernikahan adat Betawi dari kayu ukir yang dicat tangan. Dua jawara menjaga pintu yang dipalang: setelah berbalas pantun dan beradu jurus, pintunya terbuka. Setiap komponen digergaji lalu dicat warna demi warna: rumah kebaya, roti buaya, tanjidor, ondel-ondel, kerak telor, sampai opelet pengantin.',
+    palette: ['#1f5a42', '#f0e4cb', '#e0a12a'], decoration: '', poster: '/assets/palang-pintu/sampul.webp',
+    preview: '/demo/palang-pintu',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
