@@ -78,10 +78,11 @@ export function start({ data, template, reduced, quiet = false }) {
   // ---- pieces coming in, one after another
   let last = 0; const waiting = new WeakSet(), entered = new WeakSet();
   const rest = ms => new Promise(done => setTimeout(done, ms)), slot = (now = performance.now()) => { const at = Math.max(now, last + GAP); last = at; return at - now; };
-  // Nothing floats: a piece waits for the one it rests on, and brings that one in first if need be.
+  // Nothing floats: a piece waits for the one it rests on. `queue` has already sent that one ahead.
+  const under = el => el.dataset.setelah && el.parentElement.querySelector(el.dataset.setelah);
   const support = async el => {
-    const base = el.dataset.setelah && el.parentElement.querySelector(el.dataset.setelah); if (!base || base.classList.contains('jadi')) return;
-    watch.unobserve(base); queue(base); const drawn = base.dataset.masuk === 'batik' ? 'jadi' : 'data-ada', there = () => base.classList.contains('jadi') || base.hasAttribute(drawn);
+    const base = under(el); if (!base || base.classList.contains('jadi')) { if (base) await rest(slot()); return; }
+    const drawn = base.dataset.masuk === 'batik' ? 'jadi' : 'data-ada', there = () => base.classList.contains('jadi') || base.hasAttribute(drawn);
     if (!there()) await new Promise(done => new MutationObserver((_, self) => { if (there()) { self.disconnect(); done(); } }).observe(base, { attributeFilter: ['class', 'data-ada'] }));
     await rest(drawn === 'jadi' ? 0 : 620); await rest(slot());
   };
@@ -94,6 +95,7 @@ export function start({ data, template, reduced, quiet = false }) {
   const queue = (el, now = performance.now()) => {
     if (waiting.has(el)) return; waiting.add(el);
     if (el.getBoundingClientRect().bottom < -40 && !el.closest('.gl-panggung')) { el.classList.add('langsung'); el.dataset.ada = ''; entered.add(el); el.classList.add('jadi'); return; }
+    const base = !still() && under(el); if (base) { watch.unobserve(base); queue(base, now); void enter(el); return; }
     setTimeout(() => enter(el), still() ? 0 : slot(now));
   };
   const watch = new IntersectionObserver(list => list.filter(e => e.isIntersecting).sort((a, b) => a.target.compareDocumentPosition(b.target) & 4 ? -1 : 1).forEach(e => { watch.unobserve(e.target); queue(e.target); }), { rootMargin: '0px 0px -11% 0px', threshold: .18 });
