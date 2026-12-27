@@ -38,7 +38,9 @@ const active=()=>evaluate("document.querySelector('.gl-slide[data-aktif]').datas
 const swipe=by=>evaluate(`(()=>{const el=document.querySelector('.gl-slide-wadah'),at=document.querySelector('.gl-slide[data-aktif]'),fire=(type,x)=>(type==='pointerdown'?at:window).dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:x,clientY:300}));fire('pointerdown',200);fire('pointerup',${200}+${by});at.click();})()`);
 
 async function guest(id){
- const {gate,home,perch:[place,frame,birds,rail],last}=ADAT[id];await motion('no-preference');await viewport(390,844,true);await navigate(`demo/${id}?to=Bu%20Ratna`);
+ const {gate,home,perch:[place,frame,birds,rail],last}=ADAT[id];await motion('no-preference');await viewport(390,844,true);
+ // The demos share one storage, so a wish left by the design before this one has to go first.
+ await navigate(`demo/${id}`);await evaluate('localStorage.clear()');await navigate(`demo/${id}?to=Bu%20Ratna`);
  // 1. The cover draws itself, then lets the guest in.
  await until("document.querySelector('.gl-sampul')?.dataset.siap!==undefined");assert.equal(await text('#guest-name'),'Bu Ratna');assert.equal(await count('.gl-nama-baris[data-ada]'),2);await until("document.querySelector('.gl-sampul .k-"+gate+"').classList.contains('jadi')");await noOverflow(390);
  await click('#open-invitation');await until("document.querySelector('.gl-sampul').dataset.tutup!==undefined");await until("document.querySelector('.k-"+home+"').classList.contains('jadi')");
