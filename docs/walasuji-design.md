@@ -46,7 +46,7 @@ Semua foto tegak 2:3, minimal 800 × 1200: foto utama pasangan, potret mempelai,
 ## Cara kerja
 
 - `src/walasuji.js` menyusun komponen, menyimpan kata-katanya, dan menggerakkan tirai, bendera, serta lontar; `src/walasuji.css` berisi huruf, warna, kain, dan gerak yang hanya dimiliki desain ini; `src/walasuji-contoh.js` berisi isi demo.
-- `src/sutra.js` adalah kainnya: `sutra` untuk komponen yang datang, `kibar` untuk tirai dan bendera, `terbang` untuk foto galeri. Kain digambar sebagai irisan tegak di kanvas; setiap irisan naik turun mengikuti satu gelombang dan ikut terang atau gelap menurut kemiringannya.
+- `src/sutra.js` adalah kainnya: `sutra` untuk komponen yang datang, `kibar` untuk tirai dan bendera, `terbang` untuk foto galeri. Kain digambar sebagai irisan tegak di kanvas; setiap irisan naik turun mengikuti satu gelombang, lalu satu gradasi memberi terang dan gelap menurut kemiringannya. Komponen yang lebih lebar dari layar hanya bergeser sejauh kelebihan lebarnya, dan selendangnya memudar di ujung, supaya potongan lurus gambarnya tidak terlihat.
 - `-lapis.webp` menyimpan lembar mana yang membawa setiap titik gambar: merah, hijau, dan biru untuk lembar pertama sampai ketiga. `--selendang` memberi warna ketiga lembarnya.
 - Ketujuh layar pinisi dipotong dari kapalnya. Letaknya di `LAYAR`, dalam perseratus ukuran kapal.
 - Tirai dan bendera hanya digambar selama terlihat.
