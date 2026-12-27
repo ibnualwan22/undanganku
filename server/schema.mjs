@@ -3,7 +3,9 @@ import { URUT as VILLAGERS } from '../src/kampung-tokoh.js';
 import { URUT as COURTIERS } from '../src/istana-tokoh.js';
 import { ARABIC_NAME } from '../src/arabic.js';
 import { invitation } from '../src/invitation.js';
-import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate } from '../src/templates.js';
+import { isFrame } from '../src/photobox-bingkai.js';
+import { shownPhotos, validPlan } from '../src/photobox-susunan.js';
+import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate, getTemplate } from '../src/templates.js';
 
 export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true };
 const FIGURES = [...VILLAGERS, ...COURTIERS];
@@ -35,6 +37,9 @@ export function mapEmbedURL(value) {
   return url.href;
 }
 
+// The place a couple gave a photo inside its frame. Photos nobody moved keep no numbers at all.
+const crop = photo => Object.fromEntries([['x', 0, 100], ['y', 0, 100], ['zoom', 1, 3]].filter(([key]) => typeof photo?.[key] === 'number' && Number.isFinite(photo[key])).map(([key, min, max]) => [key, Math.min(max, Math.max(min, photo[key]))]));
+
 export function validateInvitation(input, id, assets = []) {
   if (!input || typeof input !== 'object') throw new AppError('Isi undangan tidak valid.');
   const template = validateTemplate(input.templateId);
@@ -63,12 +68,14 @@ export function validateInvitation(input, id, assets = []) {
   const accounts = array(input.accounts, 8).map(account => ({ bank: required(account?.bank, 'Nama bank',80), holder: required(account?.holder,'Nama pemilik rekening',150), number: required(account?.number,'Nomor rekening',40).replace(/[ -]/g,''), qr: media(account?.qr) }));
   if (accounts.some(account => !/^\d{5,30}$/.test(account.number))) throw new AppError('Nomor rekening harus berupa 5–30 digit.');
   const volume = Number(input.music?.volume ?? 0.4);
-  return { id, demo: false, templateId: template.id, couple, brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250) })).filter(photo => photo.src), accounts };
+  return { id, demo: false, templateId: template.id, couple, brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
 }
 
 export function publicInvitation(input) {
   const result = structuredClone(input), s = result.sections;
   if (!s.gallery) result.gallery = [];
+  // Photos beyond the chosen package are spares, for the couple's eyes only.
+  if (getTemplate(result.templateId).sheets) result.gallery = shownPhotos(result);
   if (!s.couplePhoto) result.couplePhoto = '';
   if (!s.story) result.story = [];
   if (!s.music) result.music = { src: '', name: '', volume: 0 };
@@ -87,16 +94,16 @@ export function validateResponse(input, sections) {
   if (!Number.isInteger(guests) || guests < 0 || guests > 5 || (attendance === 'yes' && guests < 1)) throw new AppError('Jumlah tamu tidak valid.');
   const message = sections.wishes ? text(input?.message,1000) : '';
   if (!sections.rsvp && !message) throw new AppError('Tuliskan ucapan terlebih dahulu.');
-  // Only a guest who is coming and asked for it is drawn on the map.
-  const wanted = attendance === 'yes' && input?.figure;
-  if (wanted && (!FIGURES.includes(wanted.kind) || !Number.isInteger(wanted.color) || wanted.color < 0 || wanted.color > 5)) throw new AppError('Tokoh tidak valid. Pilih ulang tokohmu.');
+  // Only a guest who is coming and asked for it is drawn on the map. A printed frame belongs to the message itself.
+  const wanted = isFrame(input?.figure?.kind) ? message && input.figure : attendance === 'yes' && input?.figure;
+  if (wanted && (!FIGURES.includes(wanted.kind) && !isFrame(wanted.kind) || !Number.isInteger(wanted.color) || wanted.color < 0 || wanted.color > 5)) throw new AppError('Tokoh tidak valid. Pilih ulang tokohmu.');
   return { name, attendance, guests, message, ...(wanted ? { figure: { kind: wanted.kind, color: wanted.color } } : {}) };
 }
 
 /** Guests other visitors may see on the map: attending, willing, and approved by the host. One place per name, newest first. */
 export function mapGuests(record) {
   const byName = new Map();
-  for (const item of record.responses) if (item.visible && item.figure && item.attendance === 'yes') { const key = item.name.toLocaleLowerCase('id'); byName.delete(key); byName.set(key, item); }
+  for (const item of record.responses) if (item.visible && item.figure && !isFrame(item.figure.kind) && item.attendance === 'yes') { const key = item.name.toLocaleLowerCase('id'); byName.delete(key); byName.set(key, item); }
   const shown = [...byName.values()].reverse();
   return { total: shown.reduce((sum, item) => sum + item.guests, 0), guests: shown.slice(0, 60).map(item => ({ name: item.name, message: record.published.sections.wishes ? item.message : '', guests: item.guests, figure: item.figure })) };
 }

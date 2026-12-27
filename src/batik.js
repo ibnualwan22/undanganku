@@ -1,0 +1,61 @@
+// The signature of the adat designs: the canting draws the outline of a piece, then the dye soaks in.
+// Each piece brings two companions made by tools/truntum/kemas.py: `-garis` is the outline, `-waktu` tells
+// when every spot is reached (red: outline, green: colour). Drawing is finished on a canvas that lives only
+// as long as the animation; after that the ordinary picture takes over.
+const LINE = { from: 0, span: .6, soft: .05 }, DYE = { from: .28, span: .72, soft: .13 };
+const clamp = value => Math.max(0, Math.min(1, value));
+const smooth = value => value * value * (3 - 2 * value);
+const picture = src => new Promise((resolve, reject) => { const image = new Image(); image.decoding = 'async'; image.onload = () => resolve(image); image.onerror = reject; image.src = src; });
+const sheet = (width, height) => { const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(width)); canvas.height = Math.max(1, Math.round(height)); return canvas; };
+
+const companions = new Map();
+/** Loads the outline and the timing of a piece once; call it a little before the piece comes into view. */
+export function prepare(src) {
+  if (companions.has(src)) return companions.get(src);
+  const base = src.replace(/\.webp$/, ''), ready = Promise.all([picture(`${base}-garis.webp`), picture(`${base}-waktu.webp`)]).then(([line, time]) => {
+    const outline = sheet(line.naturalWidth, line.naturalHeight), pen = outline.getContext('2d', { willReadFrequently: true });
+    pen.drawImage(line, 0, 0); const ink = pen.getImageData(0, 0, outline.width, outline.height);
+    for (let i = 0; i < ink.data.length; i += 4) ink.data[i + 3] = ink.data[i];
+    pen.putImageData(ink, 0, 0);
+    const map = sheet(time.naturalWidth, time.naturalHeight), reader = map.getContext('2d', { willReadFrequently: true });
+    reader.drawImage(time, 0, 0); const { data, width, height } = reader.getImageData(0, 0, map.width, map.height), when = [new Uint8Array(width * height), new Uint8Array(width * height)];
+    for (let i = 0; i < width * height; i++) { when[0][i] = data[i * 4]; when[1][i] = data[i * 4 + 1]; }
+    return { outline, when, width, height };
+  });
+  companions.set(src, ready); ready.catch(() => companions.delete(src)); return ready;
+}
+
+const drawing = new Set(); let ticking = 0;
+function tick(now) {
+  for (const piece of [...drawing]) { piece.started ??= now; const t = (now - piece.started) / piece.duration; if (t >= 1) { drawing.delete(piece); piece.finish(); } else piece.paint(t); }
+  ticking = drawing.size ? requestAnimationFrame(tick) : 0;
+}
+
+/** Draws `image` inside `holder`. Resolves when the picture itself is showing. */
+export async function batik(holder, image, duration = 2300) {
+  let parts; const done = () => holder.classList.add('jadi');
+  try { [parts] = await Promise.all([prepare(image.currentSrc || image.src), image.complete && image.naturalWidth ? null : image.decode()]); } catch { done(); return; }
+  const box = { w: holder.offsetWidth, h: holder.offsetHeight }, scale = Math.min(2, window.devicePixelRatio || 1, 1100 / Math.max(box.w, 1));
+  if (!box.w || !box.h) { done(); return; }
+  const stage = sheet(box.w * scale, box.h * scale), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d');
+  const line = sheet(Math.min(stage.width, parts.outline.width), Math.min(stage.height, parts.outline.height)), tint = line.getContext('2d');
+  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; tint.fillStyle = getComputedStyle(holder).getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
+  const mask = sheet(parts.width, parts.height), masker = mask.getContext('2d'), grain = masker.createImageData(parts.width, parts.height);
+  const pass = (source, when, progress, soft) => {
+    const front = progress * (1 + soft) * 255, slope = 1 / soft; for (let i = 0, j = 3; i < when.length; i++, j += 4) grain.data[j] = (front - when[i]) * slope;
+    masker.putImageData(grain, 0, 0);
+    work.globalCompositeOperation = 'copy'; work.drawImage(source, 0, 0, layer.width, layer.height); work.globalCompositeOperation = 'destination-in'; work.drawImage(mask, 0, 0, layer.width, layer.height); show.drawImage(layer, 0, 0);
+  };
+  stage.className = 'batik'; stage.setAttribute('aria-hidden', 'true'); holder.append(stage);
+  await new Promise(resolve => {
+    drawing.add({
+      duration,
+      paint(t) {
+        show.clearRect(0, 0, stage.width, stage.height); const line1 = smooth(clamp((t - LINE.from) / LINE.span)), dye = smooth(clamp((t - DYE.from) / DYE.span));
+        pass(line, parts.when[0], line1, LINE.soft); if (dye > 0) pass(image, parts.when[1], dye, DYE.soft);
+      },
+      finish() { done(); for (const canvas of [stage, layer, line, mask]) if (canvas !== stage) canvas.width = canvas.height = 0; requestAnimationFrame(() => { stage.remove(); stage.width = stage.height = 0; }); resolve(); },
+    });
+    if (!ticking) ticking = requestAnimationFrame(tick);
+  });
+}

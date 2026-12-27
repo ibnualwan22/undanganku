@@ -2,18 +2,23 @@ import { bankLogo } from './banks.js';
 import { prepareMonochrome, animateMonochrome } from './monochrome.js';
 import { getTemplate } from './templates.js';
 import { loadInvitation, isLive, isPreview } from './load-invitation.js';
+import { shownPhotos } from './photobox-susunan.js';
 import { escapeHTML as esc, getGuest, countdownTo, formatDate, formatTime, createCalendar } from './utils.js';
 import { createMusic } from './music.js';
 
 const data = await loadInvitation();
 // Walk-through designs bring their own page structure, style and camera.
-const immersive = data && getTemplate(data.templateId).layout === 'immersive' ? await import('./immersive.js') : null;
+// The adat designs do the same for one long page that scrolls down.
+const layout = data && getTemplate(data.templateId).layout;
+const immersive = layout === 'immersive' ? await import('./immersive.js') : layout === 'gulir' ? await import('./gulir.js') : null;
 if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
 // The pixel village is a page of its own: a map to walk through instead of sections to scroll.
-if (data && getTemplate(data.templateId).layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
+if (layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
 else if (data) renderInvitation(data);
 
 function renderInvitation(data) {
+  // A design with sheets shows as many photos as its package holds; the rest are spares.
+  if (getTemplate(data.templateId).sheets) data.gallery = shownPhotos(data);
 const sections = data.sections;
 const template = getTemplate(data.templateId);
 document.body.dataset.template = template.id;
@@ -174,7 +179,9 @@ const revealObserver = new IntersectionObserver(entries => entries.forEach(entry
 document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
 if(template.layout==='portrait')animateMonochrome(reducedMotion);
 
-const walk = immersive?.start({ data, template, reduced: reducedMotion });
+// A design may give every wish its own look, such as the printed frames of Photobox.
+const dressWish = immersive?.dressWish;
+const walk = immersive?.start({ data, template, reduced: reducedMotion, quiet: isPreview && window.self !== window.top });
 function openInvitation(target = '#mempelai') {
   if (!opened) {
     if (!walk) content.hidden = false;
@@ -315,6 +322,10 @@ dialog.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') { event.preventDefault(); showPhoto(galleryIndex + 1); }
   if (event.key === 'ArrowLeft') { event.preventDefault(); showPhoto(galleryIndex - 1); }
 });
+// A sideways swipe turns to the next photo, as in any photo app.
+let swipe = null;
+dialog.addEventListener('touchstart', event => { const [touch] = event.touches; swipe = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null; }, { passive: true });
+dialog.addEventListener('touchend', event => { if (!swipe) return; const [touch] = event.changedTouches, x = touch.clientX - swipe.x, y = touch.clientY - swipe.y; swipe = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.4) showPhoto(galleryIndex + (x < 0 ? 1 : -1)); }, { passive: true });
 
 let wishes = [];
 if (data.demo) {
@@ -322,8 +333,8 @@ if (data.demo) {
 }
 function renderWishes() {
   const list=document.querySelector('#wishes-list');if(!list)return;
-  const visible=wishes.filter(item=>item.message.trim());
-  list.innerHTML=visible.length?visible.map(item=>`<article class="wish"><span class="wish-avatar" aria-hidden="true">${esc(item.name[0]?.toUpperCase()||'♡')}</span><div><div class="wish-heading"><h3>${esc(item.name)}</h3></div><p>${esc(item.message)}</p></div>${icon('heart')}</article>`).join(''):`<div class="empty-wishes">${icon('mail')}<p>Sepatah doa darimu, berarti bagi kami.</p><span>Ucapan yang sudah disetujui akan tampil di sini.</span></div>`;
+  const visible=[...wishes,...(data.sampleWishes||[])].filter(item=>item.message.trim());
+  list.innerHTML=visible.length?visible.map((item,i)=>dressWish?dressWish(item,i):`<article class="wish"><span class="wish-avatar" aria-hidden="true">${esc(item.name[0]?.toUpperCase()||'♡')}</span><div><div class="wish-heading"><h3>${esc(item.name)}</h3></div><p>${esc(item.message)}</p></div>${icon('heart')}</article>`).join(''):`<div class="empty-wishes">${icon('mail')}<p>Sepatah doa darimu, berarti bagi kami.</p><span>Ucapan yang sudah disetujui akan tampil di sini.</span></div>`;
   const clear=document.querySelector('#clear-demo');if(clear)clear.hidden=!wishes.length;
   walk?.wishes(visible.length);
 }
@@ -347,6 +358,7 @@ if (form) {
     const feedback=document.querySelector('#form-feedback');feedback.textContent='';feedback.classList.remove('success');
     submit.disabled=true;submit.querySelector('span').textContent='Mengirim…';
     const result={name:nameInput.value.trim().slice(0,100),attendance:sections.rsvp?attendance.value:'message',guests:attendance.value==='yes'?Number(guestCount.value):0,message:document.querySelector('#message')?.value.trim().slice(0,1000)||'',createdAt:new Date().toISOString()};
+    const frame=form.elements.frame?.value;if(frame&&result.message)result.figure={kind:frame,color:0};
     try{
       if(isLive){
         const response=await fetch(`/api/invitations/${data.slug}/rsvp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...result,submissionId,website:form.elements.website.value})});
@@ -366,9 +378,14 @@ document.querySelector('#clear-demo')?.addEventListener('click',()=>{try{localSt
 document.querySelectorAll('[data-copy-account]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyAccount);toast('Nomor rekening berhasil disalin.');}catch{prompt('Salin nomor rekening:',button.dataset.copyAccount);}}));
 
 document.querySelectorAll('img:not(.floral)').forEach(img => {
-  const handleError = () => { img.classList.add('image-unavailable'); img.closest('.couple-photo, .gallery-item')?.classList.add('has-image-error'); };
+  const handleError = () => {
+    // A resized copy that fails gives way to the photo as it was uploaded.
+    if (img.dataset.asli) { img.src = img.dataset.asli; delete img.dataset.asli; return; }
+    img.classList.add('image-unavailable'); img.closest('.couple-photo, .gallery-item')?.classList.add('has-image-error'); };
   img.addEventListener('error', handleError);
-  if (img.complete && img.naturalWidth === 0) handleError();
+  img.addEventListener('load', () => img.classList.remove('image-unavailable'));
+  // The large view has no address until a photo is opened; that is not a broken picture.
+  if (img.getAttribute('src') && img.complete && img.naturalWidth === 0) handleError();
 });
 
 }

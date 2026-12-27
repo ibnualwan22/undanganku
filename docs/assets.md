@@ -430,3 +430,110 @@ Latarnya magenta, bukan biru, karena atap kastelnya biru. Gambar pria berbatik d
 17. **Motif tanah (tanpa latar magenta)**
 
    > Same pixel art style, pixel size and colors as the attached pictures. Six ground textures seen straight from above, arranged as six equal squares in 3 columns and 2 rows, separated by white lines: short lush green lawn with tiny white flowers; pale sandstone garden gravel with a few small stones; light ivory cobblestone street with a little grass in the gaps; polished marble palace tiles in cream and soft grey; calm blue moat water with gentle ripples and a few lily pads; red royal carpet with a gold border pattern. Each texture fills its whole square evenly from edge to edge, no objects, no shadows, no perspective, even light, suitable for seamless tiling. No text. Square image, high resolution.
+
+## Photobox
+
+Tirai digambar dengan shader di browser, sedangkan bingkai dan stiker berupa CSS dan SVG yang ditulis untuk proyek ini. Tidak ada gambar dari luar.
+
+- `public/assets/photobox/tirai.webp` dan `sampul.webp` dipotret dari desainnya sendiri.
+- `public/assets/photobox/sesi/*.webp` adalah satu sesi foto pasangan fiktif. Pemilik proyek membuatnya dengan AI sebagai empat gambar (satu potret besar dan tiga lembar berisi enam foto); setiap foto dipotong dari lembarnya. Pasangan ini tidak nyata, dan fotonya hanya dipakai di demo (`src/photobox-contoh.js`).
+- Huruf: **Gasoek One**, **Yusei Magic**, **Familjen Grotesk**, dan **DSEG7**, semuanya berlisensi SIL Open Font License dan dipangkas ke huruf Latin. Teks lisensinya ada di samping setiap font (`*-OFL.txt`).
+
+## Truntum
+
+Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipotong dan dikemas oleh `tools/truntum/` (lihat README di sana). Tidak ada model 3D. Nama berkas asalnya mengikuti urutan prompt.
+
+- `public/assets/truntum/*.webp` adalah komponen, latar, kain, dan garis pembatas. `*-garis.webp` dan `*-waktu.webp` adalah garis canting dan urutan munculnya, dihitung dari gambar yang sama.
+- `public/assets/truntum/foto/*.webp` adalah foto pasangan fiktif yang juga dipakai Photobox, kali ini berbusana Jawa. Hanya dipakai di demo (`src/truntum-contoh.js`).
+- `public/assets/truntum/sampul.webp` dipotret dari desainnya sendiri.
+- Huruf: **Charmonman** (nama dan judul), **Overlock** (isi), dan **Noto Sans Javanese** (sapaan aksara Jawa, hanya hurufnya yang dipakai). Semuanya berlisensi SIL Open Font License; teks lisensinya ada di `public/assets/fonts/*-OFL.txt`.
+
+### Prompt
+
+1. **Joglo (mendatar 3:2)**
+
+   > Fine hand-drawn batik tulis illustration from Central Java, museum quality. Every shape is drawn with thin ivory wax-resist outlines and filled with tiny dots and fine parallel lines (isen-isen). Natural dye colors that have soaked into cotton, with slight uneven shading that gives soft depth. Limited palette: deep indigo blue, ivory, sogan brown, young coconut leaf yellow-green, a touch of brick red. Not flat vector, not cartoon, no glitter, no metallic gold. Subject: one grand Javanese joglo pavilion (pendopo), exact front view, perfectly symmetrical, tall stepped joglo roof with carved ridge, open sides, four main carved pillars, wide stone steps in front, empty inside. The whole building is visible, not cropped. Flat solid pure magenta background (#FF00FF), no gradient, no shadows, no ground. No pink, magenta or purple in the building. No people. No text. Landscape 3:2, high resolution.
+
+2. **Gapura janur (tegak 9:16)**
+
+   > Same batik tulis style, outlines and colors as the first image. One tall Javanese wedding gate frame seen exactly from the front, perfectly symmetrical: two slim carved wooden posts and a carved wooden top beam with a gentle curved arch, decorated with woven young coconut leaves (janur), curled janur fringes and small jasmine flowers. The decoration stays close to the frame. The large opening in the middle is completely empty and filled with the background color. The frame reaches the left, right and top edges of the image. Flat solid pure magenta background (#FF00FF), also inside the opening, no gradient, no shadows. No pink, magenta or purple in the gate. No people. No text. Portrait 9:16, high resolution.
+
+3. **Tuwuhan (tegak 9:16)**
+
+   > Same batik tulis style, outlines and colors as the first image. One Javanese tuwuhan arrangement for a wedding gate, standing upright on the ground: a banana plant with one large ripe bunch of bananas, two purple-free brown sugarcane stalks, a cluster of young green coconuts, hanging rice ears, banyan leaves and other leaves tied together at the base with batik cloth. Full, lush and rich in detail. The whole arrangement is visible from top to bottom, not cropped. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the plants. No text. Portrait 9:16, high resolution.
+
+4. **Pemandangan (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Five separate landscape pieces: one wide Javanese volcano with ridges and forest at its foot; one large full round moon with soft texture; one long low cloud; one smaller cloud; one wide row of dense tropical trees and coconut palms with a flat bottom edge. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the pieces. No people, no buildings. No text. Square image, high resolution.
+
+5. **Hiasan upacara (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Three separate Javanese wedding ornaments, exact front view: one tall kembar mayang, a symmetrical bouquet of woven young coconut leaves shaped into birds, fans and curls, with areca flowers, standing in a small brass vase; one tall royal ceremonial umbrella (payung agung) with three tiers on a long straight pole; one hanging Javanese robyong lamp with glass drops and a straight chain going up. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the ornaments. No people. No text. Square image, high resolution.
+
+6. **Rangkaian bunga (mendatar 3:2)**
+
+   > Same batik tulis style, outlines and colors as the first image. Two separate lush flower arrangements: one wide low arrangement with a flat bottom edge, higher on the left side; one corner arrangement for the bottom left corner. Both are dense and layered, with large white magnolia flowers, white jasmine, ivory and brick red roses, yellow-green ylang-ylang, buds, indigo leaves and yellow-green leaves. Each one complete, not cropped, not touching the other, wide empty space between them. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the flowers. No vase. No text. Landscape 3:2, high resolution.
+
+7. **Bunga dan daun satuan (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Ten separate plant pieces, each on its own: one open magnolia flower, one magnolia bud, one brick red rose, one ivory rose, one jasmine flower, one ylang-ylang flower, one long leafy branch, one branch with small buds, one large broad leaf, one curved fern. Seen from the front, full of fine detail. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the pieces. No text. Square image, high resolution.
+
+8. **Ronce melati (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Four separate Javanese jasmine garlands (ronce melati): one long straight vertical garland of tightly strung jasmine buds; one garland hanging in a soft U-shaped curve between two ends; one short thick tassel of jasmine buds with a magnolia bud at the tip; one small round woven jasmine medallion. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the garlands. No text. Square image, high resolution.
+
+9. **Burung kepodang (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. The same golden yellow Javanese oriole bird (kepodang) with a dark indigo band across the eye and dark indigo wing tips, in four separate poses: perched and facing right; perched and facing left with the head tilted; flying in side view with both wings raised; flying in side view with both wings lowered. No branches. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the birds. No text. Square image, high resolution.
+
+10. **Bingkai foto (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Two separate empty photo frames, exact front view, perfectly symmetrical: one upright oval frame of carved Javanese teak with curling leaf ornaments and a small crest at the top; one upright rectangular 3:4 frame of carved Javanese teak with detailed corners and slim sides. The openings are completely empty and filled with the background color. Each one complete, not cropped, not touching the other, wide empty space around it. Flat solid pure magenta background (#FF00FF), also inside the openings, no gradient, no shadows. No pink, magenta or purple in the frames. No text. Square image, high resolution.
+
+11. **Kain sindur (mendatar 3:2)**
+
+   > Same batik tulis style, outlines and colors as the first image. One long Javanese sindur cloth, brick red with a wavy ivory white border, draped like a theater swag: tied at the top left and top right corners, hanging in deep soft folds in the middle, with loose ends falling down on both sides. Exact front view, symmetrical, rich fold detail. The whole cloth is visible, not cropped. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the cloth. No flowers. No text. Landscape 3:2, high resolution.
+
+12. **Loro Blonyo (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Two separate traditional Javanese Loro Blonyo wedding statues made of painted wood, exact front view, sitting politely on the floor, with calm gentle smiling faces and lowered eyes: the groom sits cross-legged, wearing a closed dark indigo Javanese jacket, batik cloth and a blangkon; the bride kneels, wearing a long-sleeved dark indigo velvet kebaya that covers her shoulders and chest, batik cloth, jasmine garlands and a traditional hair bun with flowers. Hands resting on their laps. Each statue complete, not cropped, not touching the other, wide empty space between them. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the statues. No text. Square image, high resolution.
+
+13. **Benda adat (persegi)**
+
+   > Same batik tulis style, outlines and colors as the first image. Six separate items: one large clay water jar filled with floating flowers; one coconut shell water dipper with a wooden handle; one brass tray with neatly arranged betel leaves and areca nut; one carved wooden wedding gift box with a closed lid and a jasmine garland on top; one small roll of batik cloth tied with a cord; one canting, the Javanese batik pen with a small copper bowl and a bamboo handle, lying diagonally with the spout pointing to the lower left. Each one complete, not cropped, not touching another, wide empty space around it. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the items. No people. No text. Square image, high resolution.
+
+14. **Latar sampul, di balik gapura (tegak 9:16)**
+
+   > Same batik tulis style, outlines and colors as the first image, but very pale and soft, as if seen through morning mist. A full background scene: a quiet Javanese garden in the early morning, a stone path in the middle leading to a distant joglo pavilion, tall tropical trees and coconut palms on both sides, light mist on the ground. Mostly ivory and pale indigo, low contrast. The middle and upper part is calm and almost empty, because text will be placed there. The scene fills the whole image to every edge. No frame, no border, no people. No text. Portrait 9:16, high resolution.
+
+15. **Latar pembuka, langit dan padang (tegak 9:16)**
+
+   > Same batik tulis style, outlines and colors as the first image. A full background scene with lots of empty space: the upper two thirds is an ivory morning sky with very faint curling batik cloud lines; the lower third is a misty Javanese meadow with a calm pond, soft grass and a few small stones. No moon, no mountain, no building, no large trees, because they will be added later. Low contrast and calm. The scene fills the whole image to every edge. No frame, no border, no people. No text. Portrait 9:16, high resolution.
+
+16. **Latar malam (tegak 9:16)**
+
+   > Same batik tulis style, outlines and colors as the first image. A full night background scene: a Javanese garden in deep indigo blue, dark layered trees on both sides, small clay oil lamps glowing warm along a stone path at the bottom, tiny white truntum flowers scattered in the sky like stars. The middle and upper part is calm and dark, because light text will be placed there. The scene fills the whole image to every edge. No moon, no building, no frame, no border, no people. No text. Portrait 9:16, high resolution.
+
+17. **Latar terang untuk isi undangan (tegak 9:16)**
+
+   > Same batik tulis style and colors as the first image. A flat piece of ivory cotton cloth seen straight from above, with fine visible weave and a very faint, evenly spaced pattern of small truntum star flowers in slightly darker ivory. Extremely low contrast, almost plain, because text will be placed on it. Even lighting over the whole cloth, no folds, no wrinkles, no shadows. The cloth fills the whole image to every edge. No frame, no border. No text. Portrait 9:16, high resolution.
+
+18. **Kain truntum indigo (persegi)**
+
+   > Real Javanese hand-drawn batik tulis cloth with the classic truntum pattern, seen straight from above: small ivory star-shaped flowers with fine radiating petals and dots, evenly repeated in a regular grid on a deep indigo background, with a few sogan brown details. All flowers have the same size and the same spacing. Even lighting, no folds, no wrinkles, no shadows, no perspective. The pattern fills the whole image to every edge. No frame, no border. No text. Square image, high resolution.
+
+19. **Kain sidomukti (persegi)**
+
+   > Real Javanese hand-drawn batik tulis cloth with the classic sidomukti pattern, seen straight from above: a regular diagonal diamond grid, each diamond holding a small traditional motif such as a pavilion, a pair of wings, a flower or curling leaves, in sogan brown, ivory and deep indigo with very fine dots and lines. All diamonds have the same size. Even lighting, no folds, no wrinkles, no shadows, no perspective. The pattern fills the whole image to every edge. No frame, no border. No text. Square image, high resolution.
+
+20. **Garis pembatas antarbagian (mendatar 3:2, latar magenta)**
+
+   > Same batik tulis style, outlines and colors as the first image. Four separate long horizontal border strips, stacked with wide empty space between them, each one perfectly straight and reaching from the left edge to the right edge of the image: a batik edge with a row of tall tumpal triangles pointing up; a carved Javanese teak beam with curling leaves; a hanging fringe of woven young coconut leaves; a low row of dense small flowers and leaves with a flat bottom edge. Flat solid pure magenta background (#FF00FF), no gradient, no shadows. No pink, magenta or purple in the strips. No people. No text. Landscape 3:2, high resolution.
+
+21. **Potret dan foto berdua (tegak 2:3)**
+
+   > Use the same couple as in the attached photo. A contact sheet of four separate photographs in a 2 by 2 grid with thin white gaps, each photograph upright 2:3. Elegant Javanese pre-wedding photo session, real photography, soft natural window light, warm calm colors, in a traditional joglo house with carved teak. The woman wears an ivory hijab, a long-sleeved moss green lace kebaya that covers her fully, and a brown batik skirt. The man wears a dark indigo beskap jacket, a blangkon and a brown batik cloth. Photo 1: the woman alone, half body, looking at the camera with a soft smile, face centered. Photo 2: the man alone, half body, looking at the camera with a soft smile, face centered. Photo 3: both sitting side by side on a carved wooden bench. Photo 4: both standing in front of a carved wooden door. Natural hands, natural skin texture, no text, no watermark. Portrait 2:3, high resolution.
+
+22. **Momen berdua (tegak 2:3)**
+
+   > Same couple, same clothes, same light and same place as the previous image. A contact sheet of four separate photographs in a 2 by 2 grid with thin white gaps, each photograph upright 2:3. Photo 1: both walking slowly through a joglo garden, laughing. Photo 2: both sitting on the joglo steps, looking at each other. Photo 3: a close-up of their hands holding a string of white jasmine, with the batik cloth visible. Photo 4: both seen from behind, looking at the garden from between the joglo pillars. Natural hands, natural skin texture, no text, no watermark. Portrait 2:3, high resolution.

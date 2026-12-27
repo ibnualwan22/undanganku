@@ -1,0 +1,190 @@
+import { bankLogo } from './banks.js';
+import { batik, prepare } from './batik.js';
+import { normalizePortrait, portraitStyle } from './portraits.js';
+import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
+
+// The adat designs: one page that scrolls down, where every piece of every section comes in on its own.
+// This file knows the sections, the order in which pieces enter, and the photo that changes by itself.
+// A design brings its own arrangement (`hiasan`), words (`kata`) and pieces (`atlas`); see src/truntum.js.
+const DESIGNS = { truntum: () => import('./truntum.js') };
+const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'] };
+let design = null;
+export const dressWish = null;
+
+export async function loadStyle(templateId) {
+  const sheets = ['/src/gulir.css', `/src/${templateId}.css`].map(href => new Promise(done => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = href; link.onload = link.onerror = done; document.head.append(link); }));
+  FONTS[templateId]?.forEach(name => { const link = document.createElement('link'); Object.assign(link, { rel: 'preload', as: 'font', type: 'font/woff2', href: `/assets/fonts/${name}.woff2`, crossOrigin: 'anonymous' }); document.head.append(link); });
+  [design] = await Promise.all([DESIGNS[templateId]().then(module => module.desain), ...sheets]);
+}
+
+/** Which sections an invitation has, in order. */
+export function bagianDari(data) {
+  const s = data.sections;
+  return ['pembuka', 'mempelai', ...(s.story && data.story.length ? ['cerita'] : []), ...(s.gallery && data.gallery.length ? ['galeri'] : []), ...(s.countdown || s.calendar ? ['hitung'] : []), 'acara', ...(s.rsvp || s.wishes ? ['hadir'] : []), ...(s.gifts && data.accounts.length ? ['hadiah'] : []), ...(s.wishes ? ['ucapan'] : []), ...(s.closing ? ['penutup'] : [])];
+}
+
+/**
+ * One piece of the drawing. `x` is its centre and `w` its width in hundredths of the page width; `b` or `t`
+ * measures from the bottom or the top in the same unit. `masuk` is how it enters, `gerak` how it lives on,
+ * and `setelah` names the piece it rests on or hangs from: that one always comes first.
+ */
+export function kepingDari(folder, atlas) {
+  return (name, { x = 50, b, t, w = 20, masuk = 'batik', gerak = '', saat, setelah, lama, cermin = false, putar = 0, lapis = 0, cls = '', segera = false, isi = '' } = {}) => {
+    const [width, height] = atlas[name];
+    const style = [`--x:${x}`, `--w:${w}`, `--r:${width}/${height}`, b !== undefined && `--b:${b}`, t !== undefined && `--t:${t}`, putar && `--putar:${putar}deg`, lapis && `--lapis:${lapis}`].filter(Boolean).join(';');
+    return `<span class="k k-${name}${b === undefined && t === undefined ? ' k-alir' : ''}${cermin ? ' k-cermin' : ''}${cls ? ` ${cls}` : ''}" style="${style}" data-masuk="${masuk}"${gerak ? ` data-gerak="${gerak}"` : ''}${saat !== undefined ? ` data-saat="${saat}"` : ''}${lama ? ` data-lama="${lama}"` : ''}${setelah ? ` data-setelah="${setelah}"` : ''}><span class="k-gerak"><span class="k-isi">${isi}<img src="${folder}${name}.webp" alt="" width="${width}" height="${height}"${segera ? '' : ' loading="lazy"'} decoding="async"/></span></span></span>`;
+  };
+}
+
+export function markup({ data, icon, guest, demo }) {
+  const { kata, hiasan, latar } = design, keys = bagianDari(data), zone = data.timeZone, s = data.sections;
+  const paragraph = value => esc(value).replace(/\n/g, '<br>'), judul = (id, text) => `<h2 id="${id}" data-masuk="tulis">${esc(text)}</h2>`, baris = (html, tag = 'p', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-masuk="naik">${html}</${tag}>`;
+  const bagian = (key, body, { id = '', label = '', cls = '' } = {}) => `<section class="gl-bagian gl-${key}${cls ? ` ${cls}` : ''}" data-bagian="${key}"${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}>${body}</section>`;
+  const frame = (name, src, alt, style = '') => src ? hiasan.bingkai(name, `<span class="gl-foto"${style ? ` style="${style}"` : ''}><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"/></span>`) : '';
+  // Words such as “pasangan-pasangan” stay on one line.
+  const utuh = html => html.replace(/[^\s<>]+-[^\s<>]+/g, '<span class="gl-utuh">$&</span>');
+  const [, words, source] = (data.quote || '').match(/^([^]*\S)\s*\(([^()]*)\)\s*$/) || [0, data.quote || '', ''];
+  const parts = {
+    pembuka: () => bagian('pembuka', `<div class="gl-panggung">${hiasan.pembuka()}<div class="gl-sambut"><div>${hiasan.salam || ''}${judul('gl-sambut', kata.sambut)}${baris(`${esc(formatDate(data.date, zone))}${data.location ? `<br>${esc(data.location)}` : ''}`, 'p', 'gl-tanggal')}</div></div>${data.quote ? `<div class="gl-ayat" data-saat=".52"><div>${hiasan.ayat || ''}<blockquote>${utuh(paragraph(words))}</blockquote>${source ? `<cite>${esc(source)}</cite>` : ''}</div></div>` : ''}<p class="gl-petunjuk" aria-hidden="true">${icon('down')}Geser ke atas</p></div>`, { label: 'gl-sambut', cls: data.quote ? '' : 'gl-tanpa-ayat' }),
+    mempelai: () => bagian('mempelai', `${hiasan.atap || ''}<div class="gl-isi">${data.introduction ? baris(paragraph(data.introduction), 'p', 'gl-pengantar') : ''}${s.couplePhoto && data.couplePhoto ? frame('berdua', data.couplePhoto, `Foto ${data.couple.map(p => p.name).join(' dan ')}`) : ''}${data.couple.map((p, i) => `<div class="gl-orang gl-orang-${i}">${frame(i ? 'kedua' : 'pertama', p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h2 data-masuk="tulis"${p.fullName.length > 24 ? ` style="--muat:${Math.max(.6, 24 / p.fullName.length).toFixed(2)}"` : ''}>${esc(p.fullName)}</h2>${baris(paragraph(p.family))}</div>${i ? '' : `<p class="gl-dan" data-masuk="tulis" aria-hidden="true">&amp;</p>`}`).join('')}</div>${hiasan.kaki?.mempelai || ''}`, { id: 'mempelai' }),
+    cerita: () => bagian('cerita', `<div class="gl-isi">${judul('gl-cerita', kata.cerita)}<ol class="gl-babak">${data.story.map((item, i) => `<li>${hiasan.ranting(i)}<article class="gl-kartu" data-masuk="kartu">${item.photo ? `<span class="gl-foto-babak"><img src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="gl-tahun">${esc(item.year)}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}</ol></div>${hiasan.kaki?.cerita || ''}`, { label: 'gl-cerita' }),
+    galeri: () => { const many = data.gallery.length > 1; return bagian('galeri', `<div class="gl-isi">${judul('gl-galeri', kata.galeri)}</div><div class="gl-layar" id="gl-layar" role="group" aria-roledescription="korsel" aria-label="Foto kami">${hiasan.layar || ''}<div class="gl-slide-wadah">${data.gallery.map((g, i) => `<button type="button" class="gl-slide" data-gallery="${i}" aria-label="Perbesar foto ${i + 1}: ${esc(g.alt)}"${i ? ' inert' : ' data-aktif'}><img src="${esc(g.src)}" alt="${esc(g.alt)}"${i > 1 ? ' loading="lazy"' : ''} decoding="async"/></button>`).join('')}</div>${many ? `<button type="button" class="gl-jeda" aria-pressed="false" aria-label="Hentikan pergantian foto">${icon('pause')}</button>` : ''}</div><div class="gl-isi">${many ? `<div class="gl-kecil" aria-label="Pilih foto">${data.gallery.map((g, i) => `<button type="button" data-ke="${i}" aria-label="Tampilkan foto ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${esc(g.src)}" alt="" loading="lazy" decoding="async"/><i></i></button>`).join('')}</div>` : ''}<p class="gl-keterangan" aria-live="off">${esc(data.gallery[0].caption)}</p>${demo ? '<p class="gl-catatan">Foto contoh, nanti diganti dengan foto kalian.</p>' : ''}</div>${hiasan.kaki?.galeri || ''}`, { id: 'galeri', label: 'gl-galeri' }); },
+    hitung: () => bagian('hitung', `${hiasan.hitung || ''}<div class="gl-isi">${judul('gl-hitung', kata.hitung)}${s.countdown ? `<div class="countdown gl-angka" role="timer" aria-label="Hitung mundur menuju pernikahan">${[['days', 'hari'], ['hours', 'jam'], ['minutes', 'menit'], ['seconds', 'detik']].map(([u, l]) => `<div data-masuk="naik"><span data-count="${u}">00</span><small>${l}</small></div>`).join('')}</div><p id="countdown-ended" class="countdown-ended" hidden>Hari bahagia telah tiba. Terima kasih atas doa dan kasih sayangmu.</p>` : ''}${baris(`${esc(formatDate(data.date, zone))}`, 'p', 'gl-tanggal')}${s.calendar ? `<p data-masuk="naik"><button type="button" class="gl-tombol" id="save-calendar">${icon('calendar')}Simpan ke kalender</button></p>` : ''}</div>`, { label: 'gl-hitung' }),
+    acara: () => bagian('acara', data.events.map((e, i) => { const place = encodeURIComponent(e.mapQuery || `${e.venue} ${e.address}`); return `<div class="gl-satu-acara">${hiasan.acara(i)}<div class="gl-isi"><h2 id="gl-acara-${i}" data-masuk="tulis">${esc(e.title)}</h2><dl class="gl-fakta"><div data-masuk="naik"><dt>Tanggal</dt><dd>${esc(formatDate(e.start, zone))}</dd></div><div data-masuk="naik"><dt>Waktu</dt><dd>${esc(formatTime(e.start, zone))}–${esc(formatTime(e.end, zone))} ${esc(data.timeZoneLabel)}</dd></div><div data-masuk="naik"><dt>Tempat</dt><dd><b>${esc(e.venue)}</b>${e.address ? `<br>${esc(e.address)}` : ''}</dd></div></dl><p data-masuk="naik"><a class="gl-tombol" href="https://www.google.com/maps/search/?api=1&query=${place}" target="_blank" rel="noopener noreferrer">${icon('pin')}Buka peta</a></p>${s.map && e.mapEmbed ? `<details class="gl-peta"><summary>Lihat peta di sini</summary><iframe src="${esc(e.mapEmbed)}" title="Peta ${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></details>` : ''}${demo && !i ? '<p class="gl-catatan">Tanggal dan tempat ini hanya contoh.</p>' : ''}</div></div>`; }).join('') + (hiasan.kaki?.acara || ''), { id: 'acara', label: 'gl-acara-0' }),
+    hadir: () => bagian('hadir', `<div class="gl-isi">${hiasan.hadir || ''}${judul('rsvp-title', kata.hadir[0])}${baris(esc(kata.hadir[1]))}<form id="rsvp-form" class="gl-kertas" data-masuk="kartu"><h3 class="gl-senyap">Konfirmasi kehadiran</h3><div class="demo-notice"><p>Formulir contoh. Data hanya tersimpan di browser ini dan tidak dikirim ke pasangan.</p></div>
+      <div class="field"><label for="name">Nama lengkap</label><input id="name" name="name" autocomplete="name" maxlength="100" required value="${guest === data.defaultGuest ? '' : esc(guest)}"/></div>
+      <div class="field"><label for="attendance">Apakah kamu bisa datang?</label><select id="attendance" name="attendance" required><option value="" disabled selected>Pilih jawaban</option><option value="yes">Ya, saya datang</option><option value="no">Maaf, saya belum bisa datang</option><option value="maybe">Saya belum bisa memastikan</option></select></div>
+      <div class="field" id="guest-count-field" hidden><label for="guest-count">Jumlah yang datang, termasuk kamu</label><select id="guest-count" name="guests" disabled>${[1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} orang</option>`).join('')}</select></div>
+      <div class="field"><label for="message">Ucapan dan doa <small>(boleh dikosongkan)</small></label><textarea id="message" name="message" rows="3" maxlength="1000"></textarea></div>
+      <button class="gl-tombol" type="submit"><span>Simpan Konfirmasi Contoh</span></button><p class="form-feedback" id="form-feedback" role="status" aria-live="polite" tabindex="-1"></p></form></div>${keys.includes('hadiah') ? '' : hiasan.kaki?.hadiah || ''}`, { id: 'rsvp', label: 'rsvp-title' }),
+    hadiah: () => bagian('hadiah', `<div class="gl-isi">${hiasan.hadiah || ''}${judul('gift-title', kata.hadiah)}${data.giftIntro ? baris(paragraph(data.giftIntro)) : ''}<div class="gl-rekening">${data.accounts.map(a => `<article class="gl-kertas" data-masuk="kartu">${bankLogo(a.bank)}<h3${bankLogo(a.bank) ? ' class="gl-senyap"' : ''}>${esc(a.bank)}</h3><p class="gl-nomor">${esc(a.number)}</p><p>a.n. ${esc(a.holder)}</p>${a.qr ? `<img class="gl-qr" src="${esc(a.qr)}" alt="QR rekening ${esc(a.holder)}" loading="lazy" width="165" height="165"/>` : ''}<button type="button" class="gl-tombol" data-copy-account="${esc(a.number)}">${icon('copy')}Salin nomor</button></article>`).join('')}</div></div>${hiasan.kaki?.hadiah || ''}`, { id: 'hadiah', label: 'gift-title' }),
+    ucapan: () => bagian('ucapan', `${hiasan.atasUcapan || ''}<div class="gl-isi">${judul('gl-ucapan', kata.ucapan[0])}${baris(esc(kata.ucapan[1]))}<div class="gl-kain" id="gl-kain" aria-hidden="true"></div><div class="wishes-section gl-daftar"><div id="wishes-list" tabindex="0" role="region" aria-label="Daftar ucapan"></div><p class="subtle-note">Ucapan contoh hanya terlihat di browser ini.</p><button type="button" class="gl-tautan clear-demo" id="clear-demo" hidden>Hapus data contoh di browser ini</button></div></div>${hiasan.kaki?.ucapan || ''}`, { label: 'gl-ucapan' }),
+    penutup: () => bagian('penutup', `<div class="gl-isi">${judul('gl-penutup', kata.penutup)}${data.closingText ? baris(paragraph(data.closingText)) : ''}${baris(`${data.couple.map(p => esc(p.name)).join(' <i>&amp;</i> ')}`, 'p', 'gl-nama')}${baris(`<a class="gl-tautan" href="#cover">Ulangi dari awal</a>`)}</div>${hiasan.penutup || ''}`, { label: 'gl-penutup' }),
+  };
+  // Sections that share one evening share one sky, which stays put while they pass.
+  const grouped = []; for (const key of keys) { const sky = latar[key] || '', last = grouped.at(-1); if (last && last.sky === sky && sky.startsWith('<')) last.keys.push(key); else grouped.push({ sky, keys: [key] }); }
+  const body = grouped.map(({ sky, keys: inside }) => sky.startsWith('<') ? `<div class="gl-langit"><div class="gl-langit-latar" aria-hidden="true">${sky}</div>${inside.map(key => parts[key]()).join('')}</div>` : parts[inside[0]]()).join('');
+  return `<main class="gl"><section class="gl-sampul cover" id="cover" aria-labelledby="cover-title">${hiasan.sampul({ photo: data.coverPhoto })}<div class="cover-content"><p class="gl-kecil-atas">Undangan pernikahan</p><h1 id="cover-title"><span class="gl-nama-baris">${esc(data.couple[0].name)}</span><span class="gl-nama-dan">&amp;</span><span class="gl-nama-baris">${esc(data.couple[1].name)}</span></h1><p class="gl-tamu">Kepada<strong id="guest-name">${esc(guest)}</strong></p><button type="button" class="gl-tombol" id="open-invitation"><span>${esc(kata.buka)}</span></button></div></section>
+    <div id="invitation-content" hidden>${body}</div></main>`;
+}
+
+const GAP = 130; // the least time between two pieces that come into view together
+export function start({ data, template, reduced, quiet = false }) {
+  const page = document.querySelector('.gl'), cover = page.querySelector('.gl-sampul'), content = document.querySelector('#invitation-content'), stage = page.querySelector('.gl-panggung'), opening = page.querySelector('.gl-pembuka');
+  const sections = [...content.querySelectorAll('.gl-bagian')], links = [...document.querySelectorAll('.mobile-nav a')], still = () => reduced.matches || quiet;
+  let opened = false, closed = false, wishes = 0, shownWishes = 0; document.body.dataset.gulir = '';
+  document.documentElement.classList.add('gulir');
+
+  // ---- pieces coming in, one after another
+  let last = 0; const waiting = new WeakSet(), entered = new WeakSet();
+  const rest = ms => new Promise(done => setTimeout(done, ms)), slot = (now = performance.now()) => { const at = Math.max(now, last + GAP); last = at; return at - now; };
+  // Nothing floats: a piece waits for the one it rests on. `queue` has already sent that one ahead.
+  const under = el => el.dataset.setelah && el.parentElement.querySelector(el.dataset.setelah);
+  const support = async el => {
+    const base = under(el); if (!base || base.classList.contains('jadi')) { if (base) await rest(slot()); return; }
+    const drawn = base.dataset.masuk === 'batik' ? 'jadi' : 'data-ada', there = () => base.classList.contains('jadi') || base.hasAttribute(drawn);
+    if (!there()) await new Promise(done => new MutationObserver((_, self) => { if (there()) { self.disconnect(); done(); } }).observe(base, { attributeFilter: ['class', 'data-ada'] }));
+    await rest(drawn === 'jadi' ? 0 : 620); await rest(slot());
+  };
+  const enter = async el => {
+    if (entered.has(el)) return; entered.add(el); const way = el.dataset.masuk; if (!still()) await support(el); el.dataset.ada = '';
+    if (still()) { el.classList.add('jadi'); return; }
+    if (way === 'batik') { const holder = el.querySelector('.k-isi'); void batik(holder, holder.querySelector(':scope > img'), Number(el.dataset.lama) || undefined).then(() => el.classList.add('jadi')); }
+    else setTimeout(() => el.classList.add('jadi'), way === 'terbang' ? 2600 : 1700);
+  };
+  const queue = (el, now = performance.now()) => {
+    if (waiting.has(el)) return; waiting.add(el);
+    if (el.getBoundingClientRect().bottom < -40 && !el.closest('.gl-panggung')) { el.classList.add('langsung'); el.dataset.ada = ''; entered.add(el); el.classList.add('jadi'); return; }
+    const base = !still() && under(el); if (base) { watch.unobserve(base); queue(base, now); void enter(el); return; }
+    setTimeout(() => enter(el), still() ? 0 : slot(now));
+  };
+  const watch = new IntersectionObserver(list => list.filter(e => e.isIntersecting).sort((a, b) => a.target.compareDocumentPosition(b.target) & 4 ? -1 : 1).forEach(e => { watch.unobserve(e.target); queue(e.target); }), { rootMargin: '0px 0px -11% 0px', threshold: .18 });
+  // Outlines and timings are fetched one screen ahead, so a piece never waits for the network in view.
+  const near = new IntersectionObserver(list => list.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); const image = e.target.querySelector('.k-isi > img'); image.loading = 'eager'; prepare(image.src).catch(() => {}); }), { rootMargin: '90% 0px' });
+  const alive = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('tampak', e.isIntersecting)), { rootMargin: '15% 0px' });
+  const pieces = scope => [...scope.querySelectorAll('[data-masuk]')], timed = opening ? [...opening.querySelectorAll('[data-saat]')].map(el => ({ el, at: Number(el.dataset.saat) })) : [];
+
+  // ---- the scroll itself: only transforms and opacity follow it
+  let frame = 0, current = ''; const spoken = Boolean(data.quote);
+  const follow = () => {
+    frame = 0; const height = innerHeight;
+    if (opening && opened) {
+      const box = opening.getBoundingClientRect(), p = Math.max(0, Math.min(1, -box.top / Math.max(1, box.height - height)));
+      if (box.bottom > -50) { stage.style.setProperty('--p', p.toFixed(4)); for (const item of timed) if (p >= item.at && !item.done) { item.done = true; if (item.el.dataset.masuk) queue(item.el); } const veil = spoken ? Math.max(0, Math.min(1, (p - .5) / .16)) : 0; stage.style.setProperty('--tirai', veil.toFixed(3)); stage.toggleAttribute('data-ayat', spoken && p > .5); stage.toggleAttribute('data-bergerak', p > .015); }
+    }
+    if (opened && innerHeight + scrollY > document.documentElement.scrollHeight - 60) pieces(sections.at(-1)).forEach(el => { if (!waiting.has(el)) { watch.unobserve(el); queue(el); } });
+    let now = sections[0]; for (const el of sections) if (el.getBoundingClientRect().top < height * .45) now = el;
+    if (now && now.dataset.bagian !== current) { current = now.dataset.bagian; const id = { mempelai: 'mempelai', cerita: 'mempelai', galeri: 'galeri', hitung: 'acara', acara: 'acara', hadir: 'rsvp', ucapan: 'rsvp' }[current]; links.forEach(a => { const on = a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); }); document.body.dataset.bagian = current; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(now).getPropertyValue('--dasar').trim() || '#f5eedb'); }
+  };
+  const scroll = () => { frame ||= requestAnimationFrame(follow); };
+  addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', scroll);
+
+  // ---- one big photo that changes by itself
+  const screen = page.querySelector('.gl-layar'), slides = [...page.querySelectorAll('.gl-slide')]; let slide = 0, timer = 0, playing = !still(), inView = false, held = false;
+  const HOLD = 4600, thumbs = [...page.querySelectorAll('.gl-kecil button')], caption = page.querySelector('.gl-keterangan'), pause = page.querySelector('.gl-jeda');
+  function plan() { clearTimeout(timer); const run = playing && inView && !held && slides.length > 1 && !document.hidden && !document.body.classList.contains('dialog-open'); screen?.toggleAttribute('data-jalan', run); if (run) timer = setTimeout(() => turn(slide + 1), HOLD); }
+  async function turn(to, by = 1) {
+    to = (to + slides.length) % slides.length; if (to === slide) { plan(); return; } const from = slides[slide], next = slides[to], image = next.querySelector('img'); image.loading = 'eager';
+    try { await Promise.race([image.decode(), new Promise(done => setTimeout(done, 2500))]); } catch {}
+    slides.forEach(el => { el.removeAttribute('data-keluar'); el.toggleAttribute('data-aktif', el === next); el.inert = el !== next; }); from.setAttribute('data-keluar', ''); screen.style.setProperty('--arah', by); slide = to;
+    thumbs.forEach((el, i) => i === to ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')); const row = thumbs[to]?.parentElement; if (row) row.scrollTo({ left: thumbs[to].offsetLeft - (row.clientWidth - thumbs[to].offsetWidth) / 2, behavior: still() ? 'instant' : 'smooth' });
+    if (caption) { caption.style.opacity = 0; setTimeout(() => { caption.textContent = data.gallery[to].caption; caption.style.opacity = 1; }, 260); } const after = slides[(to + 1) % slides.length].querySelector('img'); after.loading = 'eager'; plan();
+  }
+  if (screen) {
+    const showPlaying = () => { pause?.setAttribute('aria-pressed', String(!playing)); pause?.setAttribute('aria-label', playing ? 'Hentikan pergantian foto' : 'Jalankan pergantian foto'); };
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; plan(); }, { threshold: .35 }).observe(screen); showPlaying();
+    pause?.addEventListener('click', () => { playing = !playing; showPlaying(); plan(); });
+    thumbs.forEach(el => el.addEventListener('click', () => turn(Number(el.dataset.ke), Number(el.dataset.ke) < slide ? -1 : 1)));
+    let from = null, moved = false; const wrap = screen.querySelector('.gl-slide-wadah');
+    wrap.addEventListener('pointerdown', event => { from = { x: event.clientX, y: event.clientY }; moved = false; held = true; plan(); });
+    const release = event => { if (!from) return; const x = event.clientX - from.x, y = event.clientY - from.y; from = null; held = false; if (event.type === 'pointerup' && Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.3) { moved = true; turn(slide + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); } else plan(); };
+    addEventListener('pointerup', release); addEventListener('pointercancel', release); wrap.addEventListener('dragstart', event => event.preventDefault());
+    // A swipe turns the photo; it must not also open it.
+    wrap.addEventListener('click', event => { if (moved) { event.stopPropagation(); event.preventDefault(); moved = false; } }, true);
+    document.addEventListener('visibilitychange', plan); document.querySelector('#gallery-dialog')?.addEventListener('close', () => setTimeout(plan)); slides.forEach(el => el.addEventListener('click', () => setTimeout(plan)));
+  }
+
+  // ---- every wish adds one flower to the cloth
+  const cloth = page.querySelector('#gl-kain'); let clothSeen = false;
+  const bloom = () => { if (!cloth) return; const { kolom, baris, bunga } = design.kain, many = Math.min(kolom * 9, Math.max(kolom * baris, Math.ceil((wishes + 1) / kolom) * kolom)); while (cloth.children.length < many) cloth.insertAdjacentHTML('beforeend', bunga); if (!clothSeen) return; const lit = Math.min(many, wishes); [...cloth.children].forEach((el, i) => { const on = i < lit; if (on && !el.hasAttribute('data-mekar')) el.style.setProperty('--tunda', `${still() ? 0 : Math.max(0, i - shownWishes) * 170}ms`); el.toggleAttribute('data-mekar', on); }); shownWishes = lit; };
+  if (cloth) new IntersectionObserver(([e], self) => { if (e.isIntersecting) { clothSeen = true; bloom(); self.disconnect(); } }, { threshold: .3 }).observe(cloth);
+
+  // ---- the cover draws itself, the canting writes the names
+  const lines = [...cover.querySelectorAll('.gl-nama-baris, .gl-nama-dan')], canting = cover.querySelector('.gl-canting');
+  const write = async () => {
+    const box = cover.getBoundingClientRect(); let at = 0;
+    for (const el of lines) {
+      const range = document.createRange(); range.selectNodeContents(el); const rect = range.getBoundingClientRect(), time = Math.max(380, rect.width * 5.2), y = rect.top - box.top + rect.height * .7;
+      el.style.setProperty('--lama', `${time}ms`); el.style.setProperty('--tunda', `${at}ms`); el.dataset.ada = '';
+      if (canting) { const step = Array.from({ length: 13 }, (_, i) => ({ transform: `translate(${(rect.left - box.left + rect.width * i / 12).toFixed(1)}px,${(y - Math.abs(Math.sin(i * 1.7)) * rect.height * .34).toFixed(1)}px)`, opacity: 1 })); if (!at) canting.style.transform = step[0].transform; canting.animate(step, { duration: time, delay: at, fill: 'forwards', easing: 'linear' }); }
+      at += time + 90;
+    }
+    canting?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: at, fill: 'forwards' });
+    return at;
+  };
+  const drawCover = async () => {
+    await Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 2500))]);
+    const parts = pieces(cover); if (still()) { parts.forEach(el => { waiting.add(el); enter(el); }); cover.dataset.siap = ''; lines.forEach(el => { el.dataset.ada = ''; }); return; }
+    parts.forEach(el => queue(el)); await new Promise(done => setTimeout(done, 900)); const time = await write(); setTimeout(() => { cover.dataset.siap = ''; }, Math.min(time * .55, 1500));
+  };
+  void drawCover(); cover.classList.add('tampak');
+
+  const reveal = () => {
+    // Without motion there is nothing to wait for: everything is simply there.
+    if (still()) pieces(content).forEach(el => { waiting.add(el); enter(el); });
+    opening && pieces(opening).filter(el => !el.dataset.saat).forEach(el => queue(el));
+    sections.forEach(section => { alive.observe(section); if (section !== opening && !still()) pieces(section).forEach(el => watch.observe(el)); }); page.querySelectorAll('#invitation-content [data-masuk=batik]').forEach(el => near.observe(el)); follow();
+  };
+  const leave = async () => { closed = true; cover.inert = true; cover.dataset.buka = ''; await new Promise(done => setTimeout(done, still() ? 0 : 1500)); if (closed) cover.dataset.tutup = ''; };
+  return {
+    async open(target) {
+      const first = !opened, el = target === '#invitation-content' ? opening : document.querySelector(target);
+      if (target === '#cover') { closed = false; cover.inert = false; content.hidden = true; for (const key of ['buka', 'tutup']) delete cover.dataset[key]; window.scrollTo(0, 0); cover.querySelector('#open-invitation').focus({ preventScroll: true }); document.body.classList.remove('invitation-open'); document.querySelector('.mobile-nav').hidden = true; return; }
+      opened = true; page.dataset.open = ''; content.hidden = false; document.body.classList.add('invitation-open'); document.querySelector('.mobile-nav').hidden = false; const wasOnCover = !closed;
+      if (wasOnCover) { window.scrollTo(0, 0); void leave(); if (first) setTimeout(reveal, still() ? 0 : 420); }
+      if (el && el !== opening) requestAnimationFrame(() => el.scrollIntoView({ behavior: still() || wasOnCover ? 'instant' : 'smooth' })); else if (el && !wasOnCover) window.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' });
+      const heading = el?.querySelector('h2'); if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    },
+    wishes(count) { wishes = count; bloom(); },
+  };
+}
