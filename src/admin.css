@@ -208,3 +208,4 @@
 .lf-cadangan .lf-kotak{position:relative;aspect-ratio:1;width:100%}
 @media(max-width:620px){.lf-paket{grid-template-columns:repeat(3,1fr)}.lf-lembaran{grid-template-columns:1fr 1fr;gap:18px 13px}.lf-panel{padding:14px}.lf-panel-isi{grid-template-columns:minmax(0,1fr);gap:12px}.lf-potongan{margin:0 auto}.lf-kotak:not(.lf-kosong)>b{left:2px;top:2px;min-width:16px;padding:1px 3px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.lf-garis i{transition:none}}
+.portrait-editor[data-portrait-design="walasuji"] .portrait-crop-preview{aspect-ratio:.67;border-radius:50%;background:#e7ede3;box-shadow:0 0 0 2px #7d4a1c,0 0 0 11px #c8973a,0 0 0 13px #7d4a1c,0 0 0 17px #a3145c;margin:22px auto}

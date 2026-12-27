@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
@@ -26,7 +26,7 @@ for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
     await wear(id);
     const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
     for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
-    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { names.add(`${name}-garis`); names.add(`${name}-waktu`); assert.ok(ATLAS[name], name); }
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of id === 'walasuji' ? ['lapis'] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
     for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
     assert.ok(names.size > 60); for (const name of names) await access(resolve(root, 'public/assets', id, `${name}.webp`));
     for (const [, font] of css.matchAll(/\/assets\/fonts\/([\w-]+\.woff2)/g)) await access(resolve(root, 'public/assets/fonts', font));
@@ -66,4 +66,10 @@ test('a story photo is kept, checked like any other photo, and only offered wher
 test('every pantun offered to a guest has four lines, rhymes a-b-a-b, and fits the message box', async () => {
   const { PANTUN } = await import('../src/palang-pintu.js'), end = line => line.toLowerCase().replace(/[^a-z]+$/, '').match(/[aiueo]*[^aiueo]*$/)[0];
   assert.ok(PANTUN.length > 4); for (const text of PANTUN) { const lines = text.split('\n'); assert.equal(lines.length, 4, text); assert.ok(text.length < 300); assert.deepEqual([end(lines[0]), end(lines[1])], [end(lines[2]), end(lines[3])], text); }
+});
+
+test('a name in Lontara keeps its open syllables and leaves out what closes them', async () => {
+  const { lontara } = await import('../src/lontara.js');
+  for (const [latin, letters] of [['Tenri', 'ᨈᨛᨋᨗ'], ['Bangkung', 'ᨅᨃᨘ'], ['Fajar', 'ᨄᨍ'], ['Sompa', 'ᨔᨚᨇ'], ['Annisa', 'ᨕᨊᨗᨔ'], ['Anggun', 'ᨕᨁᨘ'], ['Nyoman', 'ᨎᨚᨆ'], ['Puang Aji', 'ᨄᨘᨕ ᨕᨍᨗ'], ['Zahra', 'ᨔᨑ'], ['<b>', ''], ['2027', '']]) assert.equal(lontara(latin), letters, latin);
+  for (const name of ['Muhammad Fathurrahman Syarifuddin', 'Nguyễn Ánh', 'Kh', '-', 'Şeyma']) assert.match(lontara(name), /^[\u1a00-\u1a1b ]*$/);
 });

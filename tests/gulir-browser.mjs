@@ -1,6 +1,6 @@
 // Run against a separate test server, never the live data directory.
 // See README for an isolated local server command (no production credentials).
-// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan|suntiang|palang-pintu]
+// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan|suntiang|palang-pintu|walasuji]
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results'), args=process.argv.slice(2), only=args.find(word=>/^(admin|tamu)$/.test(word))||'';
 // What each adat puts on the cover, on the horizon, where its birds come down (how many, and how far below the top of the frame), and the
 // shape of the couple's photo where it is not 2:3.
-const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'},suntiang:{gate:'rumah',home:'ngarai',perch:['.gl-bingkai-persegi','.k-persegi',2,.172],last:'Dari sini'},'palang-pintu':{gate:'pintu',home:'rumah',perch:['.gl-bingkai-persegi','.k-persegi',2,.125],last:'Sore',couple:3/4}};
+const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'},suntiang:{gate:'rumah',home:'ngarai',perch:['.gl-bingkai-persegi','.k-persegi',2,.172],last:'Dari sini'},'palang-pintu':{gate:'pintu',home:'rumah',perch:['.gl-bingkai-persegi','.k-persegi',2,.125],last:'Sore',couple:3/4},walasuji:{gate:'gerbang',home:'karst',perch:['.gl-bingkai-persegi','.k-persegi',2,.21],last:'Sore terakhir'}};
 const DESIGNS=args.filter(word=>ADAT[word]);if(!DESIGNS.length)DESIGNS.push(...Object.keys(ADAT));
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):4180$/.test(base))throw new Error('Use the isolated server on port 4180.');
@@ -63,6 +63,8 @@ async function guest(id){
  await click('.mobile-nav a[href="#acara"]');await until("document.querySelector('.mobile-nav a.active')?.hash==='#acara'");await click('.mobile-nav a[href="#rsvp"]');await until("document.querySelector('.mobile-nav a.active')?.hash==='#rsvp'");
  if(await count('.pp-bikin')){const box=()=>evaluate("document.querySelector('#message').value");await fill('#message','Dari Bu Ratna.');await click('.pp-bikin');const first=await box();assert.match(first,/^Dari Bu Ratna\.\n\n(.+\n){3}.+$/);await click('.pp-bikin');const second=await box();assert.match(second,/^Dari Bu Ratna\.\n\n(.+\n){3}.+$/);assert.notEqual(second,first,'another pantun takes the place of the one before');}
  const wishes=await count('#wishes-list .wish');await fill('#name','Bu Ratna');await fill('#attendance','no');await fill('#message','Semoga rukun.');await click('#rsvp-form [type=submit]');await until("document.querySelector('#form-feedback').textContent.length>5");await goTo('#gl-kain');await until("document.querySelectorAll('#gl-kain [data-mekar]').length==="+(wishes+1));assert.equal(await text('#wishes-list .wish'),await evaluate("[...document.querySelectorAll('#wishes-list .wish')].find(el=>el.textContent.includes('Semoga rukun.')).textContent"));
+ // The ship only carries the name of a guest who is coming, and only changes it where the guest can see it.
+ if(id==='walasuji'){const flag=name=>until(`document.querySelector('.ws-ular b').textContent===${JSON.stringify(name)}&&!document.querySelector('.ws-ular').hasAttribute('data-turun')`);await fill('#name','Bu Ratna');await fill('#attendance','yes');await wait(1800);assert.equal(await text('.ws-ular b'),'Kami tunggu');await goTo('.ws-pelabuhan');await flag('Bu Ratna');await fill('#attendance','no');await flag('Kami tunggu');}
  await evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');await until("document.querySelectorAll('.gl-penutup [data-masuk]:not([data-ada])').length===0");await click('.gl-penutup a[href="#cover"]');await until("document.querySelector('#invitation-content').hidden&&scrollY===0");await click('#open-invitation');await until("!document.querySelector('#invitation-content').hidden");console.log(`PASS ${id}: menu, wish, start again`);
  // 6. Small, common and wide screens; and without motion everything is simply there.
  for(const [width,height,mobile] of [[320,568,true],[412,915,true],[768,1024,true],[1280,800,false]]){await viewport(width,height,mobile);await wait(250);await noOverflow(width);}

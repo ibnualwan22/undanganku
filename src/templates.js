@@ -118,6 +118,12 @@ export const templates = [
     preview: '/demo/palang-pintu',
   },
   {
+    id: 'walasuji', name: 'Walasuji', layout: 'gulir', status: 'ready', category: 'Adat Bugis-Makassar',
+    description: 'Pernikahan adat Bugis-Makassar dari sutra tipis berlapis. Angin meniup tirai gerbang walasuji, lalu pinisi mengembangkan tujuh layarnya satu per satu. Setiap komponen datang sebagai lembaran sutra, foto galeri tertiup lepas, dan nama tamu yang hadir dikibarkan di tiang kapal.',
+    palette: ['#a3145c', '#e7ede3', '#e9a92f'], decoration: '', poster: '/assets/walasuji/sampul.webp',
+    preview: '/demo/walasuji',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
