@@ -55,6 +55,17 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`.
 4. Tambahkan berkasnya ke `scripts/build.mjs`, keterangan potret ke `src/portrait-editor.js` dan `src/admin.css`, serta namanya ke `ADAT` di `tests/adat.test.mjs` dan `tests/gulir-browser.mjs`.
 
-Priangan dan Suntiang dibuat dengan langkah ini; lihat `docs/priangan-design.md` dan `docs/suntiang-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
+Priangan, Suntiang, dan Palang Pintu dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, dan `docs/palang-pintu-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
 
 Letak setiap komponen ditulis dalam perseratus lebar halaman: `x` titik tengahnya, `w` lebarnya, dan `b` atau `t` jaraknya dari bawah atau atas. Komponen yang bertumpu pada komponen lain memakai `setelah`, supaya burung tidak hinggap di bingkai yang belum ada.
+
+Yang boleh ditambahkan sebuah desain, semuanya opsional:
+
+| Nama | Gunanya |
+| --- | --- |
+| `--kayu`, `--pakan` (CSS) | Warna bahan sebelum dicat, dan warna bagian yang sedang dikerjakan |
+| `lamaBuka` | Lama sampul terbuka, dalam milidetik (bawaan 1500) |
+| `pukul(komponen)` | Gerak komponen yang mengikuti detik di hitung mundur |
+| `hidup(halaman)` | Dipanggil sekali setelah halaman siap, untuk tombol milik desain itu sendiri |
+| `hiasan.dan`, `hiasan.bantuUcapan` | Komponen di belakang tanda "&", dan bantuan di bawah kotak ucapan |
+| `kain.batas`, `kain.bunga` | Jumlah terbanyak motif ucapan, dan markup-nya (teks atau fungsi dari urutannya) |

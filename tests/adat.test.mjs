@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
@@ -61,4 +61,9 @@ test('a story photo is kept, checked like any other photo, and only offered wher
   draft.story[0].photo = 'javascript:alert(1)'; assert.throws(() => validateInvitation(draft, 'sample', mine));
   const own = customerAssets({ assets: [{ url: '/uploads/a.webp', invitationId: 'other' }, { url: '/uploads/b.webp', invitationId: 'other' }] }, { id: 'sample', draft: { story: [{ photo: '/uploads/a.webp' }] } }); assert.deepEqual(own.map(asset => asset.url), ['/uploads/a.webp']);
   assert.equal(ratioFor(getTemplate('truntum'), 'story'), '4:3'); assert.equal(ratioFor(getTemplate('hanami'), 'story'), ''); assert.match(ratioNote('4:3'), /mendatar.*1200 × 900/); assert.equal(ratioFor(getTemplate('truntum'), 'coverPhoto'), '');
+});
+
+test('every pantun offered to a guest has four lines, rhymes a-b-a-b, and fits the message box', async () => {
+  const { PANTUN } = await import('../src/palang-pintu.js'), end = line => line.toLowerCase().replace(/[^a-z]+$/, '').match(/[aiueo]*[^aiueo]*$/)[0];
+  assert.ok(PANTUN.length > 4); for (const text of PANTUN) { const lines = text.split('\n'); assert.equal(lines.length, 4, text); assert.ok(text.length < 300); assert.deepEqual([end(lines[0]), end(lines[1])], [end(lines[2]), end(lines[3])], text); }
 });
