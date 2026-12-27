@@ -1,12 +1,13 @@
 import { ATLAS } from './walasuji-atlas.js';
 import { alatDari } from './gulir.js';
 import { lontara } from './lontara.js';
-import { kibar, siapkan, sutra, terbang } from './sutra.js';
+import { naik } from './naik.js';
+import { kibar } from './sutra.js';
 
 // Walasuji: a Bugis-Makassar wedding in layers of thin silk. The gate is the walasuji itself, woven of bamboo; behind its
-// curtains lies the sea with a pinisi. Everything here is moved by the same wind: pieces blow in as sheets of silk,
-// photos blow away, flags carry the names of the guests. This file only arranges the pieces and holds the words;
-// how they enter, scroll and change lives in src/gulir.js, and the cloth itself in src/sutra.js.
+// curtains lies the sea with a pinisi. Pieces rise quietly into place; only what is cloth moves in the wind: the curtains,
+// the sails and the flags with the names of the guests. This file only arranges the pieces and holds the words; how
+// they enter, scroll and change lives in src/gulir.js and src/naik.js, and the cloth in src/sutra.js.
 const FOLDER = '/assets/walasuji/', { k, hias, bunga, burung } = alatDari(FOLDER, ATLAS);
 const pita = (name, at, more = {}) => k(name, { w: 106, masuk: 'bentang', ...at, ...more });
 const kaki = (name, b = 0) => hias(`gl-kaki ws-kaki-${name}`, pita(name, { b }));
@@ -87,11 +88,10 @@ export const desain = {
   },
   latar: { ...Object.fromEntries(['hitung', 'acara'].map(key => [key, `<img src="${FOLDER}latar-malam.webp" alt="" loading="lazy"/>`])), penutup: `<img src="${FOLDER}latar-senja.webp" alt="" loading="lazy"/>` },
   kain: { kolom: TEMPAT.length, baris: 1, batas: TEMPAT.length, bunga: daun },
-  gambar: sutra, siapkan, lamaBuka: 3400, tundaNama: 2250, pukul, hidup,
+  gambar: naik, lamaBuka: 3400, tundaNama: 2250, pukul, hidup,
   // The wind takes the curtains.
   buka: () => tirai.forEach((cloth, i) => { cloth.angin(1500); setTimeout(() => cloth.buka(1350), 420 + i * 130); }),
   tutup: () => tirai.forEach(cloth => cloth.tutup()),
-  ganti: (slide, by) => { void terbang(slide.closest('.gl-layar'), slide.querySelector('img'), by); },
   hiasan: {
     // The walasuji stands on the beach. Its curtains are closed, and the names hang before them on a cloth of silk.
     sampul: () => `<div class="ws-depan"><div class="ws-pandang" aria-hidden="true"><img class="gl-tanah" src="${FOLDER}latar-pagi.webp" alt=""/></div>${hias('ws-garis ws-jauh', k('matahari', { x: 80, b: 121, w: 24, segera: true, lama: 2000 }), k('awan', { x: 14, b: 128, w: 44, masuk: 'geser', gerak: 'hanyut', segera: true }), k('karst', { b: 23, w: 150, segera: true, lama: 2000 }), k('kapal', { x: 50, b: 16, w: 41, masuk: 'diam', segera: true, cls: 'ws-menanti' }), k('ombak', { b: -9, w: 150, segera: true, lama: 2000 }))}<div class="ws-tirai" aria-hidden="true"><span>${gambar('sarung-kiri').replace(' loading="lazy"', '')}</span><span>${gambar('sarung-kanan').replace(' loading="lazy"', '')}</span></div>${hias('ws-garis ws-gapura', k('gerbang', { x: 50, b: 0, w: 100, lama: 2300, segera: true }), k('nama', { x: 50, b: 36, w: 67, lama: 1900, segera: true, cls: 'ws-nama' }))}<div class="ws-pasir" aria-hidden="true"></div>${hias('ws-garis ws-muka', k('payung-merah', { x: 3, b: -5, w: 32, masuk: 'payung', gerak: 'ayun', segera: true, setelah: '.k-gerbang', cls: 'k-kiri' }), k('payung-kuning', { x: 97, b: -5, w: 32, masuk: 'payung', gerak: 'ayun', segera: true, setelah: '.k-gerbang', cls: 'k-kanan' }), k('sudut', { x: 10, b: -13, w: 39, segera: true, cls: 'k-kiri' }), k('sudut', { x: 90, b: -13, w: 39, cermin: true, segera: true, cls: 'k-kanan' }))}<div class="ws-hembus" aria-hidden="true">${hembus}</div></div>${jarum}`,

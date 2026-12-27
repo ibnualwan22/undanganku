@@ -86,8 +86,8 @@ export function start({ data, template, reduced, quiet = false }) {
   let opened = false, closed = false, wishes = 0, shownWishes = 0; document.body.dataset.gulir = '';
   document.documentElement.classList.add('gulir');
 
-  // ---- pieces coming in, one after another. A design may bring its own way of drawing them (`gambar`, `siapkan`).
-  const draw = design.gambar || batik, ready = design.siapkan || prepare;
+  // ---- pieces coming in, one after another. A design may bring its own way of drawing them (`gambar`), which needs no companions.
+  const draw = design.gambar || batik, ready = design.gambar ? null : prepare;
   let last = 0; const waiting = new WeakSet(), entered = new WeakSet();
   const rest = ms => new Promise(done => setTimeout(done, ms)), slot = (now = performance.now()) => { const at = Math.max(now, last + GAP); last = at; return at - now; };
   // Nothing floats: a piece waits for the one it rests on. `queue` has already sent that one ahead.
@@ -112,7 +112,7 @@ export function start({ data, template, reduced, quiet = false }) {
   };
   const watch = new IntersectionObserver(list => list.filter(e => e.isIntersecting).sort((a, b) => a.target.compareDocumentPosition(b.target) & 4 ? -1 : 1).forEach(e => { watch.unobserve(e.target); queue(e.target); }), { rootMargin: '0px 0px -11% 0px', threshold: .18 });
   // Outlines and timings are fetched one screen ahead, so a piece never waits for the network in view.
-  const near = new IntersectionObserver(list => list.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); const image = e.target.querySelector('.k-isi > img'); image.loading = 'eager'; if (e.target.dataset.masuk === 'batik') ready(image.src).catch(() => {}); }), { rootMargin: '90% 0px' });
+  const near = new IntersectionObserver(list => list.forEach(e => { if (!e.isIntersecting) return; near.unobserve(e.target); const image = e.target.querySelector('.k-isi > img'); image.loading = 'eager'; if (ready && e.target.dataset.masuk === 'batik') ready(image.src).catch(() => {}); }), { rootMargin: '90% 0px' });
   const alive = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('tampak', e.isIntersecting)), { rootMargin: '15% 0px' });
   const pieces = scope => [...scope.querySelectorAll('[data-masuk]')], timed = opening ? [...opening.querySelectorAll('[data-saat]')].map(el => ({ el, at: Number(el.dataset.saat) })) : [];
 
@@ -138,7 +138,6 @@ export function start({ data, template, reduced, quiet = false }) {
   async function turn(to, by = 1) {
     to = (to + slides.length) % slides.length; if (to === slide) { plan(); return; } const from = slides[slide], next = slides[to], image = next.querySelector('img'); image.loading = 'eager';
     try { await Promise.race([image.decode(), new Promise(done => setTimeout(done, 2500))]); } catch {}
-    if (!still()) design.ganti?.(from, by);
     slides.forEach(el => { el.removeAttribute('data-keluar'); el.toggleAttribute('data-aktif', el === next); el.inert = el !== next; }); from.setAttribute('data-keluar', ''); screen.style.setProperty('--arah', by); slide = to;
     thumbs.forEach((el, i) => i === to ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current')); const row = thumbs[to]?.parentElement; if (row) row.scrollTo({ left: thumbs[to].offsetLeft - (row.clientWidth - thumbs[to].offsetWidth) / 2, behavior: still() ? 'instant' : 'smooth' });
     if (caption) { caption.style.opacity = 0; setTimeout(() => { caption.textContent = data.gallery[to].caption; caption.style.opacity = 1; }, 260); } const after = slides[(to + 1) % slides.length].querySelector('img'); after.loading = 'eager'; plan();

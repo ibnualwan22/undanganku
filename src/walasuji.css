@@ -8,7 +8,7 @@
 /* Silk: magenta and coral over sea green, with saffron and gold thread. */
 body[data-template=walasuji]{--judul:'Fondamento','Georgia',serif;--isi:'Gudea','Segoe UI',sans-serif;
   --dasar:#e7ede3;--teks:#40192c;--kepala:#a3145c;--kuat:#a3145c;--di-kuat:#fff3da;--aksen:#14665b;--sorot:#14665b;--benang:#c8973a;
-  --kertas:#fdf7e8;--teks-kertas:#40192c;--kepala-kertas:#a3145c;--aksen-kertas:#14665b;--garis:#c8973a8c;--cecek:#c8973a;--gelap:#4a0e2e;--selendang:#eeb13a,#d0267c,#2e9482;
+  --kertas:#fdf7e8;--teks-kertas:#40192c;--kepala-kertas:#a3145c;--aksen-kertas:#14665b;--garis:#c8973a8c;--cecek:#c8973a;--gelap:#4a0e2e;
   --kain-dasar:url('/assets/walasuji/kain.webp') 50% 0/100% auto;--kain-luar:linear-gradient(#3d0a26e6,#3d0a26e6),url('/assets/walasuji/lipa.webp')}
 .gl :is(h1,h2,h3),.gl :is(.gl-nama,.gl-dan,[data-count]){font-weight:400!important}
 .gl h2{font-size:calc(clamp(40px,12.4vw,60px)*var(--muat,1));line-height:1.12}
@@ -37,16 +37,15 @@ body[data-gulir] .gl-tombol:focus-visible{outline:3px solid var(--sorot);outline
 .gl-pemandangan .k-sudut{left:calc(var(--x)*var(--s))}
 .gl-pemandangan .k-sudut.k-cermin{left:calc(100% - (100 - var(--x))*var(--s))}
 
-/* ---- how the wind brings things */
-.batik.terbang{z-index:2;pointer-events:none}
+/* ---- how things arrive */
 .berkibar>img{opacity:0!important}
 [data-masuk=diam] .k-isi{opacity:0}[data-masuk=diam][data-ada] .k-isi{opacity:1;transition:opacity 1s}
 [data-masuk=bentang] .k-isi{clip-path:inset(-60% 100% -60% 0)}
 [data-masuk=bentang][data-ada] .k-isi{clip-path:inset(-60% -1% -60% -1%);transition:clip-path 1.3s cubic-bezier(.4,.05,.2,1)}
-[data-masuk=mekar] .k-isi{opacity:0;transform:translate(-190%,-70%) rotate(-210deg) scale(.55)}
-[data-masuk=mekar][data-ada] .k-isi{opacity:1;transform:none;transition:transform 1.5s cubic-bezier(.16,.84,.3,1),opacity .3s}
+[data-masuk=mekar] .k-isi{opacity:0;transform:translateY(16px) scale(.72)}
+[data-masuk=mekar][data-ada] .k-isi{opacity:1;transform:none;transition:transform 1.3s cubic-bezier(.25,.62,.25,1),opacity .8s}
 [data-masuk=payung] .k-isi{opacity:0;transform:scaleX(.1);transform-origin:50% 100%}
-[data-masuk=payung][data-ada] .k-isi{opacity:1;transform:none;transition:transform 1.15s cubic-bezier(.3,1.5,.45,1) .25s,opacity .3s}
+[data-masuk=payung][data-ada] .k-isi{opacity:1;transform:none;transition:transform 1.3s cubic-bezier(.25,.62,.25,1) .2s,opacity .5s}
 [data-masuk=kipas] .k-isi{--buka:0;-webkit-mask-image:conic-gradient(from 268deg at 50% 93%,#000 calc(var(--buka)*184deg),#0000 calc(var(--buka)*184deg + 1deg));mask-image:conic-gradient(from 268deg at 50% 93%,#000 calc(var(--buka)*184deg),#0000 calc(var(--buka)*184deg + 1deg))}
 [data-masuk=kipas][data-ada] .k-isi{--buka:1;transition:--buka 1.25s cubic-bezier(.45,.05,.25,1)}
 [data-masuk=kipas].jadi .k-isi{-webkit-mask-image:none;mask-image:none}
@@ -169,8 +168,6 @@ body[data-gulir] .gl-tombol:focus-visible{outline:3px solid var(--sorot);outline
 .ws-umbul{overflow:visible}
 .ws-umbul .k-umbul{transform-origin:50% 0}
 .gl-jeda{background:#4a0e2ec9}
-.gl .gl-slide[data-aktif]:not(:only-child){-webkit-mask-image:none;mask-image:none;animation:none}
-.gl .gl-slide[data-keluar]{visibility:hidden}
 .gl-layar{background:#5d0b37}
 .gl-galeri .gl-layar+.gl-isi{margin-top:18px}
 .gl-kecil button{border-radius:2px}
@@ -227,9 +224,9 @@ body[data-gulir] .gl-tombol:focus-visible{outline:3px solid var(--sorot);outline
 .gl .gl-kain{position:relative;z-index:1;display:block;width:calc(92*var(--u));height:calc(92*var(--u));margin:calc(-92*var(--u)) auto 26px!important}
 .gl .gl-kain .ws-daun{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:17%;aspect-ratio:190/99;translate:-50% -50%;rotate:var(--a)}
 .gl-kain .ws-daun::before{display:none}
-.gl-kain .ws-daun::after{background:url('/assets/walasuji/daun.webp') 50%/contain no-repeat;filter:drop-shadow(0 2px 2px #2a1c0466);transform:translate(-260%,-120%) rotate(-160deg) scale(1.5)}
-.gl-kain .ws-daun[data-mekar]::after{opacity:1;transform:none;transition:transform 1.2s cubic-bezier(.2,.8,.3,1) var(--tunda,0ms),opacity .25s var(--tunda,0ms)}
-.gl-isi:has(.k-nampan:not(.jadi)) .gl-kain .ws-daun[data-mekar]::after{opacity:0;transform:translate(-260%,-120%) rotate(-160deg) scale(1.5);transition:none}
+.gl-kain .ws-daun::after{background:url('/assets/walasuji/daun.webp') 50%/contain no-repeat;filter:drop-shadow(0 2px 2px #2a1c0466);transform:translateY(-46%) scale(1.12)}
+.gl-kain .ws-daun[data-mekar]::after{opacity:1;transform:none;transition:transform 1.2s cubic-bezier(.25,.62,.25,1) var(--tunda,0ms),opacity .7s var(--tunda,0ms)}
+.gl-isi:has(.k-nampan:not(.jadi)) .gl-kain .ws-daun[data-mekar]::after{opacity:0;transform:translateY(-46%) scale(1.12);transition:none}
 .gl .wish p{white-space:pre-line}
 .gl-ucapan .gl-daftar{padding-bottom:30px!important}
 

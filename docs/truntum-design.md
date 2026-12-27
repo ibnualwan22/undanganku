@@ -69,9 +69,8 @@ Yang boleh ditambahkan sebuah desain, semuanya opsional:
 | `hidup(halaman, { diam, data })` | Dipanggil sekali setelah halaman siap, untuk bagian yang bergerak sendiri. `diam()` benar saat tamu meminta sedikit gerak |
 | `hiasan.dan`, `hiasan.bantuUcapan` | Komponen di belakang tanda "&", dan bantuan di bawah kotak ucapan |
 | `kain.batas`, `kain.bunga` | Jumlah terbanyak motif ucapan, dan markup-nya (teks atau fungsi dari urutannya) |
-| `gambar`, `siapkan` | Cara lain menggambar komponen yang datang, sebagai ganti `batik` dan `prepare` (Walasuji memakai sutra) |
+| `gambar` | Cara lain memunculkan komponen, sebagai ganti `batik`. Tidak memerlukan berkas `-garis` dan `-waktu` (Walasuji memakai `naik`) |
 | `buka(sampul)`, `tutup(sampul)` | Dipanggil saat sampul mulai dibuka, dan saat tamu kembali ke sampul |
-| `ganti(slide, arah)` | Dipanggil sebelum foto galeri berganti, dengan foto yang akan pergi |
 | `tundaNama` | Jeda sebelum nama di sampul mulai ditulis, dalam milidetik (bawaan 900) |
 | `hiasan.bawahNama(mempelai)`, `hiasan.atasCerita(babak)`, `hiasan.bawahHadir` | Komponen di bawah nama lengkap, di atas kartu cerita, dan di bawah formulir kehadiran |
 | `burung({ jenis })` | Satwa lain. Gambarnya `<jenis>-naik`, `<jenis>-kanan`, dan `<jenis>-kiri` |

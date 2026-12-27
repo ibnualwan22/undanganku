@@ -26,7 +26,7 @@ for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
     await wear(id);
     const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
     for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
-    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of id === 'walasuji' ? ['lapis'] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of id === 'walasuji' ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
     for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
     assert.ok(names.size > 60); for (const name of names) await access(resolve(root, 'public/assets', id, `${name}.webp`));
     for (const [, font] of css.matchAll(/\/assets\/fonts\/([\w-]+\.woff2)/g)) await access(resolve(root, 'public/assets/fonts', font));

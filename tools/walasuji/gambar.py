@@ -1,8 +1,7 @@
 """Cuts and packs the Walasuji sheets: python gambar.py <folder of sheets> <folder for the pieces> <project> [names]
 
-The cutting starts from tools/truntum. What is different here is the cloth: every piece is made of three thin sheets
-of silk that the wind brings in, one after the other. `-lapis` tells how much of every spot belongs to the first
-(red), the second (green) and the third sheet (blue); src/sutra.js lets them flutter and settle."""
+The cutting starts from tools/truntum. What is different here: the blue behind the cloth is kept away from the orchids and
+the magenta, and the seven sails are taken off the ship."""
 import sys, json, numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -14,7 +13,7 @@ from kemas import resized
 SHEETS = 'kapal gerbang pemandangan langit kupu tirai bendera musik bosara mappacci hantaran lontar kipas rangkaian mahkota satuan bingkai pembatas'.split()
 COLOURS = ('merah', 'kuning', 'hijau', 'koral', 'krem')
 # name: (piece, width)
-SILK = {
+PIECES = {
     'gerbang': ('gerbang-0', 900), 'nama': ('tirai-0', 940), 'matahari': ('langit-0', 420), 'bulan': ('langit-2', 320), 'sampan': ('langit-4', 620), 'lentera-kuning': ('langit-5', 250), 'lentera-merah': ('langit-6', 190),
     'payung-merah': ('bendera-2', 400), 'payung-kuning': ('bendera-7', 400), **{f'panji-{name}': (f'bendera-{i}', 264) for i, name in ((3, 'merah'), (4, 'koral'), (5, 'hijau'), (6, 'plum'))},
     'gong': ('musik-0', 330), 'puik': ('musik-1', 130), 'kecapi': ('musik-2', 720), 'gandrang': ('musik-3', 560), 'tudung': ('bosara-0', 470), 'bosara': ('bosara-3', 480), 'barongko': ('bosara-4', 400), 'teh': ('bosara-2', 170),
@@ -54,17 +53,6 @@ def clean(image, ropes=False):
         thin = (nd.maximum_filter(np.where(a > .93, inner, 0), 13) <= 4) & (a > .05); k = nd.gaussian_filter(thin.astype(np.float32), .8)[..., None]; light = (f @ np.array([.3, .59, .11], np.float32))[..., None]; f = f * (1 - k) + k * np.clip(light * np.array([1.22, .96, .5]) + 22, 0, 236)
     a = np.clip((a - .34) / .5, 0, 1); return Image.fromarray(np.dstack([f, nd.gaussian_filter(a, .45) * 255]).round().clip(0, 255).astype(np.uint8))
 
-def sheets_of(image):
-    """Three sheets of silk: the largest and lightest colour first, the dark lines and gold thread last."""
-    w = min(300, max(130, image.width // 3)); h = round(image.height * w / image.width); small = np.asarray(image.resize((w, h), Image.LANCZOS)).astype(np.float32); inside = small[..., 3] > 70; p = small[..., :3]
-    light = p @ np.array([.3, .59, .11], np.float32); lab = np.dstack([light * .7, (p[..., 0] - light) * 1.6, (p[..., 2] - light) * 1.6]); v = lab[inside]; rng = np.random.default_rng(3); centre = [v[rng.integers(len(v))]]
-    for _ in range(2): d = np.min([((v - c) ** 2).sum(1) for c in centre], 0); centre.append(v[np.argmax(d * rng.random(len(v)) ** .2)])
-    centre = np.array(centre)
-    for _ in range(16): pot = np.argmin(((v[:, None] - centre) ** 2).sum(-1), 1); centre = np.array([v[pot == i].mean(0) if (pot == i).any() else centre[i] for i in range(3)])
-    full = np.argmin(((lab[..., None, :] - centre) ** 2).sum(-1), -1); share = np.array([(full[inside] == i).mean() for i in range(3)]); order = np.argsort(-(share + centre[:, 0] / 300))
-    weight = np.stack([nd.gaussian_filter((full == i).astype(np.float32) * inside, .8) for i in order]); weight /= np.maximum(weight.sum(0), 1e-3); weight = np.where(nd.binary_dilation(inside, iterations=2), weight, 0)
-    return Image.fromarray((weight.transpose(1, 2, 0) * 255).round().clip(0, 255).astype(np.uint8))
-
 def ship(pieces):
     """The bare pinisi, and its seven sails one by one. Both drawings of the ship lie exactly over each other."""
     whole, bare = (clean(Image.open(pieces / f'kapal-{i}.png'), True) for i in (0, 1)); w, h = max(whole.width, bare.width), max(whole.height, bare.height); a, b = (np.zeros((h, w, 4), np.uint8) for _ in range(2))
@@ -94,11 +82,10 @@ if __name__ == '__main__':
     for name in SHEETS:
         if not list(pieces.glob(f'{name}-*.png')): potong.cut(sheets, name, pieces)
     want = lambda name: not only or name in only; piece = lambda source: clean(Image.open(pieces / f'{source}.png')); plain = lambda image, name, quality=78: image.save(out / f'{name}.webp', quality=quality, alpha_quality=82, method=6)
-    def silk(name, image, quality=77): plain(image, name, quality); sheets_of(image).save(out / f'{name}-lapis.webp', quality=62, method=6)
-    for name, (source, width) in SILK.items():
-        if want(name): silk(name, resized(piece(source), width))
+    for name, (source, width) in PIECES.items():
+        if want(name): plain(resized(piece(source), width), name, 77)
     if want('kapal'):
-        whole, bare, sails = ship(pieces); turn = lambda image: resized(image.transpose(Image.FLIP_LEFT_RIGHT), 1080); silk('kapal', turn(whole)); silk('lambung', turn(bare)); places = []
+        whole, bare, sails = ship(pieces); turn = lambda image: resized(image.transpose(Image.FLIP_LEFT_RIGHT), 1080); plain(turn(whole), 'kapal', 77); plain(turn(bare), 'lambung', 77); places = []
         # In the order in which a crew sets them: from the bow to the stern.
         for i, (at, image) in enumerate(sorted(sails, key=lambda item: item[0][1])):
             image = turn(image); box = image.getchannel('A').point(lambda v: 255 * (v > 20)).getbbox(); plain(image.crop(box), f'layar-{i + 1}'); places.append([round(box[0] / image.width * 100, 2), round(box[1] / image.height * 100, 2), round((box[2] - box[0]) / image.width * 100, 2), round((box[3] - box[1]) / image.height * 100, 2)])
@@ -118,7 +105,7 @@ if __name__ == '__main__':
         for pick in back[::-1]: y += int(pick[y]) - 1; path.append(y)
         path = nd.gaussian_filter1d(np.array(path[::-1], float), 5) - 5; top = int(path.min()); a = np.clip(np.arange(h)[:, None] - path[None] + .5, 0, 1); plain(resized(Image.fromarray(np.dstack([p, a * 255]).round().clip(0, 255).astype(np.uint8)).crop((0, top, w, h)), 1100), 'pasir'); print('dune', path[::200].round())
     for name, (i, left) in LAND.items():
-        if want(name): image = piece(f'pemandangan-{i}'); silk(name, image.crop((left, 0, left + WINDOW, image.height - 6)), 70)
+        if want(name): image = piece(f'pemandangan-{i}'); plain(image.crop((left, 0, left + WINDOW, image.height - 6)), name, 70)
     for name, (source, width) in PLAIN.items():
         if want(name): image = resized(piece(source), width); plain(image.transpose(Image.FLIP_LEFT_RIGHT) if name in FLIP else image, name)
     for name, source in STRIPS.items():
@@ -139,6 +126,6 @@ if __name__ == '__main__':
         for name, names in PHOTOS.items():
             image = Image.open(sheets / f'{name}.jpg').convert('RGB'); s = image.width / 1333
             for i, photo in enumerate(names): x, y = (39, 689)[i % 2], (40, 1024)[i // 2]; image.crop(tuple(round(v * s) for v in (x, y, x + 604, y + 936))).resize((800, 1240), Image.LANCZOS).crop((0, 20, 800, 1220)).save(out / 'foto' / f'{photo}.webp', quality=78, method=6)
-    names = [*SILK, 'kapal', 'lambung', *(f'layar-{i + 1}' for i in range(SAILS)), *LAND, *PLAIN, *STRIPS, 'gulungan', 'tiang', 'pasir']; atlas = {name: [*Image.open(out / f'{name}.webp').size, int(name in SILK or name in LAND or name in ('kapal', 'lambung'))] for name in names if (out / f'{name}.webp').exists()}
+    names = [*PIECES, 'kapal', 'lambung', *(f'layar-{i + 1}' for i in range(SAILS)), *LAND, *PLAIN, *STRIPS, 'gulungan', 'tiang', 'pasir']; atlas = {name: [*Image.open(out / f'{name}.webp').size, int(name in PIECES or name in LAND or name in ('kapal', 'lambung'))] for name in names if (out / f'{name}.webp').exists()}
     if len(atlas) == len(names): (project / 'src/walasuji-atlas.js').write_text('// Written by tools/walasuji/gambar.py: width, height, and 1 when the piece comes in as sheets of silk.\nexport const ATLAS = {\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in atlas.items()) + ',\n};\n')
     print(sum(f.stat().st_size for f in out.rglob('*.webp')) // 1024, 'KB', len(atlas), '/', len(names), [n for n in names if n not in atlas][:9])

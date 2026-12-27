@@ -47,7 +47,7 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Priangan:** pernikahan adat Sunda di atas kain bordir; dua lembar kain dikancing sepasang kujang di sampul, dan setiap komponen dijahit garisnya dulu, lalu terisi benang. Angklung bergoyang mengikuti hitung mundur, Ki Lengser menjemput tamu di bagian resepsi, dan setiap ucapan menjatuhkan satu saweran.
 - **Suntiang:** pernikahan adat Minang di atas songket; tabir pelaminan tersingkap, kembang suntiang mekar satu per satu di belakang rumah gadang, dan benang emas bolak-balik menenun setiap komponen. Talempong dipukul mengikuti hitung mundur, tudung carano disingkap di bagian akad, dan setiap ucapan menambah satu motif emas di songket.
 - **Palang Pintu:** pernikahan adat Betawi dari kayu ukir yang dicat tangan; dua jawara menjaga pintu yang dipalang, berbalas pantun dan beradu jurus, lalu pintunya terbuka. Setiap komponen digergaji lalu dicat warna demi warna. Tanjidor berbunyi mengikuti hitung mundur, kerak telor dibalik di atas bara, tamu bisa meminta pantun untuk ucapannya, dan setiap ucapan mewarnai satu kembang kelapa di mahkota ondel-ondel.
-- **Walasuji:** pernikahan adat Bugis-Makassar dari sutra tipis berlapis; angin meniup tirai gerbang walasuji, lalu pinisi mengembangkan tujuh layarnya satu per satu. Setiap komponen datang sebagai lembaran sutra. Nama lengkap mempelai juga ditulis dalam aksara Lontara, kisahnya ada di lontar gulung yang berputar, foto galeri tertiup lepas, dan nama tamu yang hadir dikibarkan di tiang kapal.
+- **Walasuji:** pernikahan adat Bugis-Makassar dari sutra tipis berlapis; angin meniup tirai gerbang walasuji, lalu pinisi mengembangkan tujuh layarnya satu per satu. Setiap komponen naik lembut ke tempatnya, satu per satu. Nama lengkap mempelai juga ditulis dalam aksara Lontara, kisahnya ada di lontar gulung yang berputar, dan nama tamu yang hadir dikibarkan di tiang kapal.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
 Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`; Photobox di `/demo/photobox`; Truntum di `/demo/truntum`; Priangan di `/demo/priangan`; Suntiang di `/demo/suntiang`; Palang Pintu di `/demo/palang-pintu`; Walasuji di `/demo/walasuji`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`; Photobox di `docs/photobox-design.md`; Truntum, dan cara menambah adat lain, di `docs/truntum-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
@@ -224,7 +224,8 @@ src/priangan*.js, src/priangan.css        Priangan (adat Sunda): susunan, kata, 
 src/suntiang*.js, src/suntiang.css        Suntiang (adat Minang): susunan, kata, warna, dan contoh
 src/palang-pintu*.js, src/palang-pintu.css  Palang Pintu (adat Betawi): susunan, kata, pantun, warna, dan contoh
 src/walasuji*.js, src/walasuji.css      Walasuji (adat Bugis-Makassar): susunan, kata, warna, dan contoh
-src/sutra.js, src/lontara.js            Kain sutra yang tertiup angin, dan alih aksara Lontara
+src/naik.js                             Gerak muncul Walasuji: komponen naik lembut ke tempatnya
+src/sutra.js, src/lontara.js            Tirai dan bendera yang tertiup angin, dan alih aksara Lontara
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
 src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
@@ -259,7 +260,7 @@ tools/truntum/                          Alat pemotong gambar dan pembuat garis c
 tools/priangan/                         Alat pemotong gambar dan pembuat jahitan Priangan
 tools/suntiang/                         Alat pemotong gambar dan pembuat tenunan Suntiang
 tools/palang-pintu/                     Alat pemotong gambar dan pembuat ukiran Palang Pintu
-tools/walasuji/                         Alat pemotong gambar dan pembagi lembar sutra Walasuji
+tools/walasuji/                         Alat pemotong gambar Walasuji
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 
