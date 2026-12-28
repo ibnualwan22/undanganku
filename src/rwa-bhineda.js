@@ -82,6 +82,10 @@ function pukul(el) {
   const jaw = el.querySelector('.rb-rahang'); jaw?.animate([{ transform: 'none' }, { transform: 'translateY(-50%)', offset: .28 }, { transform: 'translateY(-44%)', offset: .42 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
 }
 
+// The two halves of the gate rise as one: the first waits for the second.
+let menunggu = null;
+const berdua = () => { if (menunggu) { menunggu(); menunggu = null; return; } return new Promise(done => { menunggu = done; setTimeout(done, 1500); }); };
+
 const sisi = (cls, html) => html.replace(/class="k /g, `class="k ${cls} `);
 const langit = name => `<img src="${src(name)}" alt="" loading="lazy"/>`;
 
@@ -97,7 +101,7 @@ export const desain = {
   gambar: async (holder, image, time) => {
     const parts = [...holder.querySelectorAll('.rb-dalam img')]; parts.forEach(part => { part.loading = 'eager'; });
     if (parts.length) await Promise.race([Promise.all(parts.map(part => part.decode().catch(() => {}))), new Promise(done => setTimeout(done, 2500))]);
-    try { if (!image.complete || !image.naturalWidth) await image.decode(); } catch {} holder.dataset.mulai = ''; return naik(holder, image, time);
+    try { if (!image.complete || !image.naturalWidth) await image.decode(); } catch {} if (holder.closest('.rb-gapura')) await berdua(); holder.dataset.mulai = ''; return naik(holder, image, time);
   },
   lamaBuka: 2950, tundaIsi: 620, tundaNama: 1900, pukul, hidup,
   hiasan: data => {
