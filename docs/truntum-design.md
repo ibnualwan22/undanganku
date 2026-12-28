@@ -55,7 +55,7 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`.
 4. Tambahkan berkasnya ke `scripts/build.mjs`, keterangan potret ke `src/portrait-editor.js` dan `src/admin.css`, serta namanya ke `ADAT` di `tests/adat.test.mjs` dan `tests/gulir-browser.mjs`.
 
-Priangan, Suntiang, Palang Pintu, Walasuji, dan Rwa Bhineda dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, `docs/palang-pintu-design.md`, `docs/walasuji-design.md`, dan `docs/rwa-bhineda-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
+Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, dan Ragi Hotang dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, `docs/palang-pintu-design.md`, `docs/walasuji-design.md`, `docs/rwa-bhineda-design.md`, dan `docs/ragi-hotang-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.
 
 Letak setiap komponen ditulis dalam perseratus lebar halaman: `x` titik tengahnya, `w` lebarnya, dan `b` atau `t` jaraknya dari bawah atau atas. Komponen yang bertumpu pada komponen lain memakai `setelah`, supaya burung tidak hinggap di bingkai yang belum ada.
 
@@ -69,7 +69,7 @@ Yang boleh ditambahkan sebuah desain, semuanya opsional:
 | `hidup(halaman, { diam, data })` | Dipanggil sekali setelah halaman siap, untuk bagian yang bergerak sendiri. `diam()` benar saat tamu meminta sedikit gerak |
 | `hiasan.dan`, `hiasan.bantuUcapan` | Komponen di belakang tanda "&", dan bantuan di bawah kotak ucapan |
 | `kain.batas`, `kain.bunga` | Jumlah terbanyak motif ucapan, dan markup-nya (teks atau fungsi dari urutannya) |
-| `gambar` | Cara lain memunculkan komponen, sebagai ganti `batik`. Tidak memerlukan berkas `-garis` dan `-waktu` (Walasuji dan Rwa Bhineda memakai `naik`) |
+| `gambar` | Cara lain memunculkan komponen, sebagai ganti `batik`. Tidak memerlukan berkas `-garis` dan `-waktu` (Walasuji dan Rwa Bhineda memakai `naik`, Ragi Hotang memakai `berdiri`) |
 | `buka(sampul)`, `tutup(sampul)` | Dipanggil saat sampul mulai dibuka, dan saat tamu kembali ke sampul |
 | `tundaIsi` | Jeda antara mengetuk *Buka undangan* dan komponen pertama di baliknya, dalam milidetik (bawaan `lamaBuka` dikurangi 1080) |
 | `hiasan` sebagai fungsi | Menerima isi undangan dan mengembalikan `hiasan`, kalau susunannya bergantung pada pilihan mempelai (Rwa Bhineda memakainya untuk leak) |

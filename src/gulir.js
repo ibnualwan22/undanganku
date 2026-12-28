@@ -6,8 +6,8 @@ import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 // The adat designs: one page that scrolls down, where every piece of every section comes in on its own.
 // This file knows the sections, the order in which pieces enter, and the photo that changes by itself.
 // A design brings its own arrangement (`hiasan`), words (`kata`) and pieces (`atlas`); see src/truntum.js.
-const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js'), 'rwa-bhineda': () => import('./rwa-bhineda.js') };
-const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'], 'rwa-bhineda': ['yatra-one', 'mukta-regular'] };
+const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js'), 'rwa-bhineda': () => import('./rwa-bhineda.js'), 'ragi-hotang': () => import('./ragi-hotang.js') };
+const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'], 'rwa-bhineda': ['yatra-one', 'mukta-regular'], 'ragi-hotang': ['amarante', 'istokweb-regular'] };
 let design = null;
 export const dressWish = null;
 
@@ -30,6 +30,9 @@ export function bagianDari(data) {
  */
 // How wide a name is, counted in ordinary letters: m and w take more room, i and l less. A long name gets smaller letters instead of leaving its place.
 const lebar = text => [...text].reduce((sum, letter) => sum + (/[mw]/i.test(letter) ? 1.6 : /[iljt' .,]/.test(letter) ? .6 : 1), 0).toFixed(1);
+// A long name of several words may take two lines on a cover that has the room; --kata is the widest line of its best split.
+const duaBaris = name => { const words = name.trim().split(/\s+/); return Math.min(...words.map((_, i) => Math.max(...[words.slice(0, i + 1), words.slice(i + 1)].map(part => +lebar(part.join(' ')))))); };
+const namaSampul = name => `<span class="gl-nama-baris"${/\S\s+\S/.test(name.trim()) && lebar(name) > 10 ? ' data-dua' : ''} style="--huruf:${lebar(name)};--kata:${duaBaris(name)}">${esc(name)}</span>`;
 
 export function alatDari(folder, atlas) {
   const k = (name, { x = 50, b, t, w = 20, masuk = 'batik', gerak = '', saat, setelah, lama, cermin = false, putar = 0, lapis = 0, cls = '', segera = false, ikut, isi = '' } = {}) => {
@@ -76,7 +79,7 @@ export function markup({ data, icon, guest, demo }) {
   // Sections that share one evening share one sky, which stays put while they pass.
   const grouped = []; for (const key of keys) { const sky = latar[key] || '', last = grouped.at(-1); if (last && last.sky === sky && sky.startsWith('<')) last.keys.push(key); else grouped.push({ sky, keys: [key] }); }
   const body = grouped.map(({ sky, keys: inside }) => sky.startsWith('<') ? `<div class="gl-langit"><div class="gl-langit-latar" aria-hidden="true">${sky}</div>${inside.map(key => parts[key]()).join('')}</div>` : parts[inside[0]]()).join('');
-  return `<main class="gl"><section class="gl-sampul cover" id="cover" aria-labelledby="cover-title">${hiasan.sampul({ photo: data.coverPhoto })}<div class="cover-content"><p class="gl-kecil-atas">Undangan pernikahan</p><h1 id="cover-title"><span class="gl-nama-baris" style="--huruf:${lebar(data.couple[0].name)}">${esc(data.couple[0].name)}</span><span class="gl-nama-dan">&amp;</span><span class="gl-nama-baris" style="--huruf:${lebar(data.couple[1].name)}">${esc(data.couple[1].name)}</span></h1><p class="gl-tamu">Kepada<strong id="guest-name">${esc(guest)}</strong></p><button type="button" class="gl-tombol" id="open-invitation"><span>${esc(kata.buka)}</span></button></div></section>
+  return `<main class="gl"><section class="gl-sampul cover" id="cover" aria-labelledby="cover-title">${hiasan.sampul({ photo: data.coverPhoto })}<div class="cover-content"><p class="gl-kecil-atas">Undangan pernikahan</p><h1 id="cover-title">${namaSampul(data.couple[0].name)}<span class="gl-nama-dan">&amp;</span>${namaSampul(data.couple[1].name)}</h1><p class="gl-tamu">Kepada<strong id="guest-name">${esc(guest)}</strong></p><button type="button" class="gl-tombol" id="open-invitation"><span>${esc(kata.buka)}</span></button></div></section>
     <div id="invitation-content" hidden>${body}</div></main>`;
 }
 

@@ -130,6 +130,12 @@ export const templates = [
     preview: '/demo/rwa-bhineda',
   },
   {
+    id: 'ragi-hotang', name: 'Ragi Hotang', layout: 'gulir', status: 'ready', category: 'Adat Batak Toba',
+    description: 'Pernikahan adat Batak Toba seperti buku pop-up di tepi Danau Toba. Ulos disingkap, lalu danau, rumah bolon, dan kampungnya berdiri satu per satu dari kertas berlapis. Ulos diselimutkan ke foto kalian, taganing dipukul setiap detik, dan beras ditaburkan untuk tamu yang hadir.',
+    palette: ['#94231c', '#f1ede4', '#1c5a78'], decoration: '', poster: '/assets/ragi-hotang/sampul.webp',
+    preview: '/demo/ragi-hotang',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
