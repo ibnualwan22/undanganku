@@ -210,4 +210,5 @@
 @media(prefers-reduced-motion:reduce){.lf-garis i{transition:none}}
 .portrait-editor[data-portrait-design="rwa-bhineda"] .portrait-crop-preview{aspect-ratio:.667;border-radius:50%;background:#f1e6cd;box-shadow:0 0 0 2px #2b1d14,0 0 0 10px #c9973a,0 0 0 15px #96241a,0 0 0 19px #c9973a,0 0 0 21px #2b1d14;margin:24px auto}
 .portrait-editor[data-portrait-design="ragi-hotang"] .portrait-crop-preview{aspect-ratio:.667;border-radius:50%;background:#f1ede4;box-shadow:0 0 0 2px #26201e,0 0 0 9px #94231c,0 0 0 12px #f1ede4,0 0 0 19px #94231c,0 0 0 21px #26201e;margin:24px auto}
+.portrait-editor[data-portrait-design="lamiang"] .portrait-crop-preview{aspect-ratio:.667;border-radius:50%;background:#ecd3a9;box-shadow:0 0 0 3px #e9a916,0 0 0 8px #8c1712,0 0 0 12px #26603a,0 0 0 15px #f3efe4,0 0 0 20px #8c1712,0 0 0 23px #e9a916;margin:26px auto}
 .portrait-editor[data-portrait-design="walasuji"] .portrait-crop-preview{aspect-ratio:.67;border-radius:50%;background:#e7ede3;box-shadow:0 0 0 2px #7d4a1c,0 0 0 11px #c8973a,0 0 0 13px #7d4a1c,0 0 0 17px #a3145c;margin:22px auto}

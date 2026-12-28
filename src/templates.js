@@ -136,6 +136,12 @@ export const templates = [
     preview: '/demo/ragi-hotang',
   },
   {
+    id: 'lamiang', name: 'Lamiang', layout: 'gulir', status: 'ready', category: 'Adat Dayak Ngaju',
+    description: 'Pernikahan adat Dayak Ngaju yang seluruhnya dirangkai dari manik. Pesilat memutus tiga benang di gapura, sepasang tingang hinggap di atap huma betang, dan setiap gambar terisi butir demi butir. Dua untaian dari foto kalian bertemu di satu lamiang merah, menyusuri sungai, lalu menjadi kalung di penutup.',
+    palette: ['#8c1712', '#171514', '#e9a916'], decoration: '', poster: '/assets/lamiang/sampul.webp',
+    preview: '/demo/lamiang',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
