@@ -70,7 +70,7 @@ Foto utama pasangan, potret mempelai, dan galeri tegak 2:3. Foto babak cerita 4:
 
 - `src/lamiang.js` menyusun komponen, menyimpan kata-katanya, dan menggerakkan gapura, tingang, manasai, papan nama, garantung, serta jukung; `src/lamiang.css` berisi huruf, warna, dan gerak yang hanya dimiliki desain ini; `src/lamiang-adat.js` berisi isi awal Urutan adat; `src/lamiang-contoh.js` berisi isi demo.
 - `src/manik.js` berisi semua gerak manik: `rangkai` memunculkan komponen, `benang` untuk tiga benang di gapura, dan `untaian` untuk manik yang menyusuri halaman.
-- Butir yang sudah sampai disimpan di kanvas diam; hanya butir yang sedang jatuh yang digambar ulang. Kanvas untaian dan sungai hanya ada di dekat layar. HP yang terus melewatkan frame mendapat gambar manik yang lebih kasar saat bergerak; gambar akhirnya sama.
+- Butir yang sudah sampai disimpan di kanvas diam; hanya butir yang sedang jatuh yang digambar ulang. Kanvas untaian dan sungai hanya ada di dekat layar. Selama HP terus melewatkan frame, butir yang bergerak digambar lebih kasar; komponen yang sudah selesai tetap memakai gambar aslinya.
 - Jalur untaian dihitung dari letak kartu dan foto, lalu dihitung ulang kalau ukuran halaman berubah.
 - `hiasan.bawahAcara(i)` di `src/gulir.js` ditambahkan untuk Urutan adat dan bisa dipakai desain lain.
 - `latar-pagi.webp` dibuat dari barisan manik langit senja yang diwarnai ulang, karena lembar paginya belum ada. Kalau lembarnya datang, `morning` di `tools/lamiang/gambar.py` cukup membacanya seperti `evening`.

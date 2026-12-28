@@ -24,8 +24,9 @@ export function urut(i) {
 }
 
 const lunak = t => 1 - (1 - t) ** 3;
-// How finely beads are drawn while they move. A phone that keeps missing frames gets a coarser drawing from then on.
-let lambat = 0; const halus = () => lambat > 14 ? 1 : Math.min(2, devicePixelRatio || 1), catat = ms => { if (ms > 45 && ms < 400) lambat++; };
+// How finely beads are drawn. A phone that keeps missing frames gets a coarser drawing for as long as it does: five good frames
+// make up for one slow one. What stays on the page never gets coarser than one and a half.
+let lambat = 0; const halus = (least = 1) => Math.min(lambat > 12 ? least : 2, devicePixelRatio || 1), catat = ms => { if (ms < 400) lambat = ms > 45 ? Math.min(20, lambat + 1) : Math.max(0, lambat - .2); };
 /** The picture of an `<img>`, unpacked beside the page instead of while it scrolls. Where that is not possible, the image itself. */
 const lepas = async image => { try { const answer = await fetch(image.currentSrc || image.src); if (!answer.ok) return image; return await createImageBitmap(await answer.blob()); } catch { return image; } };
 /**
@@ -139,7 +140,7 @@ export function untaian(box, rute, diam) {
   // Beads on their way are drawn on one low sheet that travels with them. Only what lies in its place goes onto the tiles.
   const air = document.createElement('canvas'), wet = air.getContext('2d'); air.className = 'lm-terbang'; air.width = air.height = 0; box.append(air);
   const near = new IntersectionObserver(list => list.forEach(e => { const tile = tiles.find(t => t.canvas === e.target); if (!tile) return; if (e.isIntersecting) { tile.on = true; size(tile); paint(tile); } else if (tile.on) { tile.on = false; tile.canvas.width = tile.canvas.height = 0; } }), { rootMargin: '420px 0px' });
-  const size = tile => { tile.scale = halus(); tile.canvas.width = Math.round(width * tile.scale); tile.canvas.height = Math.round(TILE * tile.scale); tile.pen = tile.canvas.getContext('2d'); tile.pen.setTransform(tile.scale, 0, 0, tile.scale, 0, -tile.y * tile.scale); };
+  const size = tile => { tile.scale = halus(1.5); tile.canvas.width = Math.round(width * tile.scale); tile.canvas.height = Math.round(TILE * tile.scale); tile.pen = tile.canvas.getContext('2d'); tile.pen.setTransform(tile.scale, 0, 0, tile.scale, 0, -tile.y * tile.scale); };
   const build = () => {
     const high = box.offsetHeight; width = box.offsetWidth; if (!width || !high) return; const old = new Set(beads.filter(b => b.state).map(b => b.key)); beads = []; lines = []; flying = [];
     rute().forEach(({ points, line = lintasan(points), size, from, to }, n) => {
