@@ -29,7 +29,7 @@ Rumah, hutan, sungai, penari, burung, bahkan langitnya terbuat dari manik kaca k
 | Acara pertama | Batang garing di antara balanga dan gong, lalu daftar **Urutan adat** |
 | Acara kedua | Manasai: keluarga menari melingkar di halaman huma betang |
 | Kehadiran | Papan nama, tali manik, dan formulir; di bawahnya hidangan betang |
-| Hadiah | Surat masuk ke dalam balanga, lalu tutupnya turun |
+| Hadiah | Tutup balanga terangkat, lalu surat berisi rekening muncul dari dalamnya |
 | Ucapan | Malam di tepi sungai. Setiap doa menyalakan satu kunang-kunang, sampai 30 ekor |
 | Penutup | Malam berganti fajar merah. Untaian menjadi kalung, dan jukung pulang ke betang |
 
@@ -44,7 +44,7 @@ Isi awalnya Lawang Sakepeng, Mamapas, Haluang Hapelek, dan Manasai. **Manyaki Pa
 ## Yang sengaja tidak dipakai
 
 - Sapundu, sandung, dan hal lain dari upacara *tiwah*, karena berhubungan dengan kematian.
-- Mandau terhunus, tengkorak, dan taring.
+- Mandau dan tengkorak.
 - Bulu burung asli. Rangkong dilindungi, jadi semua bulu di sini manik.
 - Hiasan kepala setengah lingkaran penuh bulu. Gambar pertamanya mirip *war bonnet* penduduk asli Amerika, jadi disusun ulang menjadi lima bulu tegak.
 - Hidangannya ikan sungai, juhu, nasi, lepet, kelapa, dan buah, tanpa daging, supaya cocok untuk keluarga muslim, Kristen, maupun Kaharingan.
