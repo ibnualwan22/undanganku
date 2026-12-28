@@ -19,14 +19,14 @@ from kemas import resized
 PIECES = {
     'betang': ('betang-0', 960), 'penari-1': ('penari-0', 330), 'penari-2': ('penari-1', 236), 'penari-3': ('penari-2', 350), 'penari-4': ('penari-3', 252),
     'jukung': ('jukung-0', 640), 'jukung-kecil': ('jukung-1', 460), 'dayung': ('jukung-2', 70), 'lanting': ('jukung-3', 480), 'dermaga': ('jukung-4', 460),
-    'pohon': ('pohon-0', 480), 'palem': ('pohon-1', 420), 'semak': ('pohon-2', 420), 'matahari': ('langit-0', 320), 'awan': ('langit-1', 440), 'bulan': ('langit-2', 300), 'awan-dua': ('langit-3', 340), 'awan-kecil': ('langit-6', 260),
-    'bintang': ('langit-4', 180), 'bintang-dua': ('langit-7', 130), 'kupu-1': ('langit-8', 170), 'kupu-2': ('langit-10', 190), 'kupu-3': ('langit-13', 170), 'kunang-1': ('langit-9', 170), 'kunang-2': ('langit-11', 124), 'kunang-3': ('langit-12', 164),
+    'pohon': ('pohon-0', 480), 'palem': ('pohon-1', 420), 'semak': ('pohon-2', 420), 'matahari': ('langit-0', 320), 'awan': ('langit-1', 440), 'bulan': ('langit-2', 300), 'awan-kecil': ('langit-6', 260),
+    'bintang': ('langit-4', 180), 'bintang-dua': ('langit-7', 130), 'kunang-1': ('langit-9', 170), 'kunang-2': ('langit-11', 124), 'kunang-3': ('langit-12', 164),
     'pesilat-1': ('pesilat-0', 340), 'pesilat-2': ('pesilat-1', 311), 'pesilat-3': ('pesilat-2', 308), 'pesilat-4': ('pesilat-3', 324), 'garing': ('garing-0', 700),
     'garantung': ('garantung-0', 480), 'gong-rebah': ('garantung-1', 460), 'gandang': ('garantung-2', 160), 'kecapi': ('garantung-3', 128), 'pemukul': ('garantung-4', 260), 'suling': ('garantung-5', 48),
     'talawang': ('balanga-0', 180), 'balanga': ('balanga-1', 480), 'tutup': ('balanga-2', 260), 'ikat': ('kepala-1', 460),
     'ikan': ('hidangan-0', 440), 'juhu': ('hidangan-1', 330), 'nasi': ('hidangan-2', 320), 'lepet': ('hidangan-3', 350), 'kelapa': ('hidangan-4', 250), 'buah': ('hidangan-5', 370),
-    'lis-tingang': ('sulur-0', 860), 'lis-sulur': ('sulur-1', 720), 'tegak': ('sulur-2', 150), 'siku': ('sulur-3', 400), 'cakra': ('sulur-5', 340), 'kartu': ('kartu-0', 900), 'papan': ('kartu-1', 900),
-    'sudut': ('rangkaian-0', 600), 'hamparan': ('rangkaian-1', 1000), 'anggrek': ('satuan-0', 200), 'kantong': ('satuan-1', 130), 'kecombrang': ('satuan-3', 170), 'jumbai': ('satuan-7', 100), 'persegi': ('bingkai-0', 860), 'oval': ('bingkai-1', 780),
+    'tegak': ('sulur-2', 150), 'siku': ('sulur-3', 400), 'cakra': ('sulur-5', 340), 'kartu': ('kartu-0', 900), 'papan': ('kartu-1', 900),
+    'sudut': ('rangkaian-0', 600), 'anggrek': ('satuan-0', 200), 'kantong': ('satuan-1', 130), 'kecombrang': ('satuan-3', 170), 'jumbai': ('satuan-7', 100), 'persegi': ('bingkai-0', 860), 'oval': ('bingkai-1', 780),
 }
 # The landscape strips: only the part that a phone can show, in the picture's own size.
 LAND = {'hutan-1': ('hutan-0', 640, 1500), 'hutan-2': ('hutan-1', 200, 1500), 'hutan-3': ('hutan-2', 420, 1500), 'hutan-4': ('hutan-3', 620, 1500), **{f'air-{i + 1}': (f'sungai-{i}', 420, 1500) for i in range(4)}}
