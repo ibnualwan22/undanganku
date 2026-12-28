@@ -4,6 +4,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { availableTemplates } from '../src/templates.js';
 
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results');
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
@@ -42,7 +43,7 @@ try{
  const before=(await request('/api/admin/invitations')).data.invitations.length;
  await click('[data-action="new"]');await until("!!document.querySelector('.template-options')");
  assert.equal((await request('/api/admin/invitations')).data.invitations.length,before,'Choosing must not create drafts');
- assert.equal(await evaluate("document.querySelectorAll('[data-action=choose-template]').length"),19);
+ assert.equal(await evaluate("document.querySelectorAll('[data-action=choose-template]').length"),availableTemplates.length);
  assert.equal(await evaluate("document.querySelectorAll('.template-plans article').length"),2);
  await screenshot('template-picker-desktop-final');
  // A failed create leaves both choices usable and does not create a draft.
