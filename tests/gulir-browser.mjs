@@ -1,6 +1,6 @@
 // Run against a separate test server, never the live data directory.
 // See README for an isolated local server command (no production credentials).
-// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan|suntiang|palang-pintu|walasuji]
+// Start Chromium with --remote-debugging-port=9222, then: node tests/gulir-browser.mjs [admin|tamu] [truntum|priangan|suntiang|palang-pintu|walasuji|rwa-bhineda]
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results'), args=process.argv.slice(2), only=args.find(word=>/^(admin|tamu)$/.test(word))||'';
 // What each adat puts on the cover, on the horizon, where its birds come down (how many, and how far below the top of the frame), and the
 // shape of the couple's photo where it is not 2:3.
-const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'},suntiang:{gate:'rumah',home:'ngarai',perch:['.gl-bingkai-persegi','.k-persegi',2,.172],last:'Dari sini'},'palang-pintu':{gate:'pintu',home:'rumah',perch:['.gl-bingkai-persegi','.k-persegi',2,.125],last:'Sore',couple:3/4},walasuji:{gate:'gerbang',home:'karst',perch:['.gl-bingkai-persegi','.k-persegi',2,.21],last:'Sore terakhir'}};
+const ADAT={truntum:{gate:'gapura',home:'joglo',perch:['.gl-orang-0','.k-oval',1,0],last:'Dari sini'},priangan:{gate:'kujang',home:'imah',perch:['.gl-bingkai-persegi','.k-persegi',2,.052],last:'Kabutnya'},suntiang:{gate:'rumah',home:'ngarai',perch:['.gl-bingkai-persegi','.k-persegi',2,.172],last:'Dari sini'},'palang-pintu':{gate:'pintu',home:'rumah',perch:['.gl-bingkai-persegi','.k-persegi',2,.125],last:'Sore',couple:3/4},walasuji:{gate:'gerbang',home:'karst',perch:['.gl-bingkai-persegi','.k-persegi',2,.21],last:'Sore terakhir'},'rwa-bhineda':{gate:'candi',home:'kori',perch:['.gl-bingkai-persegi','.k-persegi',2,.205],last:'Menunggu'}};
 const DESIGNS=args.filter(word=>ADAT[word]);if(!DESIGNS.length)DESIGNS.push(...Object.keys(ADAT));
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
 if(!/^http:\/\/(127\.0\.0\.1|localhost):4180$/.test(base))throw new Error('Use the isolated server on port 4180.');
@@ -65,6 +65,8 @@ async function guest(id){
  const wishes=await count('#wishes-list .wish');await fill('#name','Bu Ratna');await fill('#attendance','no');await fill('#message','Semoga rukun.');await click('#rsvp-form [type=submit]');await until("document.querySelector('#form-feedback').textContent.length>5");await goTo('#gl-kain');await until("document.querySelectorAll('#gl-kain [data-mekar]').length==="+(wishes+1));assert.equal(await text('#wishes-list .wish'),await evaluate("[...document.querySelectorAll('#wishes-list .wish')].find(el=>el.textContent.includes('Semoga rukun.')).textContent"));
  // The ship only carries the name of a guest who is coming, and only changes it where the guest can see it.
  if(id==='walasuji'){const flag=name=>until(`document.querySelector('.ws-ular b').textContent===${JSON.stringify(name)}&&!document.querySelector('.ws-ular').hasAttribute('data-turun')`);await fill('#name','Bu Ratna');await fill('#attendance','yes');await wait(1800);assert.equal(await text('.ws-ular b'),'Kami tunggu');await goTo('.ws-pelabuhan');await flag('Bu Ratna');await fill('#attendance','no');await flag('Kami tunggu');}
+ // The board waits for the guest to look at it, and then the kulkul is struck.
+ if(id==='rwa-bhineda'){const board=name=>until(`document.querySelector('.rb-tulisan').textContent===${JSON.stringify(name)}`);await goTo('#rsvp-form');await wait(400);await fill('#name','Bu Ratna');await fill('#attendance','yes');await goTo('.gl-hadir');await until("document.querySelector('.rb-kulkul').dataset.pukul!==undefined");await board('Bu Ratna');await fill('#attendance','no');await board('Kami tunggu');}
  await evaluate('window.scrollTo(0,document.documentElement.scrollHeight)');await until("document.querySelectorAll('.gl-penutup [data-masuk]:not([data-ada])').length===0");await click('.gl-penutup a[href="#cover"]');await until("document.querySelector('#invitation-content').hidden&&scrollY===0");await click('#open-invitation');await until("!document.querySelector('#invitation-content').hidden");console.log(`PASS ${id}: menu, wish, start again`);
  // 6. Small, common and wide screens; and without motion everything is simply there.
  for(const [width,height,mobile] of [[320,568,true],[412,915,true],[768,1024,true],[1280,800,false]]){await viewport(width,height,mobile);await wait(250);await noOverflow(width);}
@@ -84,9 +86,11 @@ async function admin(id){
  for(const width of [1280,390,320]){await viewport(width,900,width<500);await wait(150);await noOverflow(width);}await viewport(1280,940);
  // 2. Published: the guest sees those photos.
  await click('[data-tab="sections"]');await evaluate("(()=>{const el=document.querySelector('[data-field=\"sections.story\"]');if(el&&!el.checked)el.click();const g=document.querySelector('[data-field=\"sections.gallery\"]');if(g&&!g.checked)g.click();})()");
+ // Only Rwa Bhineda has a leak, and only there can it be left out.
+ assert.equal(await count('[data-field="sections.leak"]'),id==='rwa-bhineda'?1:0);if(id==='rwa-bhineda'){assert.equal(await evaluate("document.querySelector('[data-field=\"sections.leak\"]').checked"),true);await click('[data-field="sections.leak"]');}
  await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");const own=await evaluate("document.querySelector('#invitation-preview').getAttribute('src').split('/').at(-1)"),record=(await request('/api/admin/invitations/'+own)).data;
  const photo=record.draft.story.at(-1).photo;assert.match(photo,/^\/uploads\//);assert.equal((await request('/api/admin/invitations/'+own+'/publish','POST',{revision:record.revision})).status,200);
- await viewport(390,844,true);await navigate('u/'+record.slug);await until("document.querySelector('.gl-sampul')?.dataset.siap!==undefined");await click('#open-invitation');await wait(300);assert.equal(await count('.gl-slide'),2);assert.equal(await evaluate("document.querySelector('.gl-foto-babak img').getAttribute('src')"),photo);assert.equal(await count('.gl-bingkai-persegi'),1);assert.equal(await count('.gl-orang-1 .gl-bingkai'),0);await noOverflow(390);console.log(`PASS ${id}: admin, story photo, published page`);
+ await viewport(390,844,true);await navigate('u/'+record.slug);await until("document.querySelector('.gl-sampul')?.dataset.siap!==undefined");await click('#open-invitation');await wait(300);assert.equal(await count('.gl-slide'),2);assert.equal(await evaluate("document.querySelector('.gl-foto-babak img').getAttribute('src')"),photo);assert.equal(await count('.gl-bingkai-persegi'),1);assert.equal(await count('.gl-orang-1 .gl-bingkai'),0);await noOverflow(390);if(id==='rwa-bhineda'){assert.equal(await count('.k-leak'),0);assert.equal(await count('.k-barong')>0,true);}console.log(`PASS ${id}: admin, story photo, published page`);
 }
 try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Emulation.setFocusEmulationEnabled',{enabled:true});await send('Page.bringToFront');

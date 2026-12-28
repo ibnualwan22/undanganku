@@ -6,8 +6,8 @@ import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 // The adat designs: one page that scrolls down, where every piece of every section comes in on its own.
 // This file knows the sections, the order in which pieces enter, and the photo that changes by itself.
 // A design brings its own arrangement (`hiasan`), words (`kata`) and pieces (`atlas`); see src/truntum.js.
-const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js') };
-const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'] };
+const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js'), 'rwa-bhineda': () => import('./rwa-bhineda.js') };
+const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'], 'rwa-bhineda': ['yatra-one', 'mukta-regular'] };
 let design = null;
 export const dressWish = null;
 
@@ -48,7 +48,8 @@ export function alatDari(folder, atlas) {
 }
 
 export function markup({ data, icon, guest, demo }) {
-  const { kata, hiasan, latar } = design, keys = bagianDari(data), zone = data.timeZone, s = data.sections;
+  // An arrangement that depends on the invitation itself is a function of it.
+  const { kata, latar } = design, hiasan = typeof design.hiasan === 'function' ? design.hiasan(data) : design.hiasan, keys = bagianDari(data), zone = data.timeZone, s = data.sections;
   const paragraph = value => esc(value).replace(/\n/g, '<br>'), judul = (id, text) => `<h2 id="${id}" data-masuk="tulis">${esc(text)}</h2>`, baris = (html, tag = 'p', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-masuk="naik">${html}</${tag}>`;
   const bagian = (key, body, { id = '', label = '', cls = '' } = {}) => `<section class="gl-bagian gl-${key}${cls ? ` ${cls}` : ''}" data-bagian="${key}"${id ? ` id="${id}"` : ''}${label ? ` aria-labelledby="${label}"` : ''}>${body}</section>`;
   const frame = (name, src, alt, style = '') => src ? hiasan.bingkai(name, `<span class="gl-foto"${style ? ` style="${style}"` : ''}><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"/></span>`) : '';
@@ -193,7 +194,7 @@ export function start({ data, template, reduced, quiet = false }) {
     opening && pieces(opening).filter(el => !el.dataset.saat).forEach(el => queue(el));
     sections.forEach(section => { alive.observe(section); if (section !== opening && !still()) pieces(section).forEach(el => watch.observe(el)); }); page.querySelectorAll('#invitation-content [data-masuk]:has(.k-isi > img)').forEach(el => near.observe(el)); follow();
   };
-  // How long the cover takes to open; the first pieces behind it start a little before it is gone.
+  // How long the cover takes to open; the first pieces behind it start a little before it is gone, or when the design says so.
   const OPENING = design.lamaBuka || 1500;
   const leave = async () => { closed = true; cover.inert = true; cover.dataset.buka = ''; if (!still()) design.buka?.(cover); await new Promise(done => setTimeout(done, still() ? 0 : OPENING)); if (closed) cover.dataset.tutup = ''; };
   return {
@@ -201,7 +202,7 @@ export function start({ data, template, reduced, quiet = false }) {
       const first = !opened, el = target === '#invitation-content' ? opening : document.querySelector(target);
       if (target === '#cover') { closed = false; cover.inert = false; content.hidden = true; for (const key of ['buka', 'tutup']) delete cover.dataset[key]; design.tutup?.(cover); window.scrollTo(0, 0); cover.querySelector('#open-invitation').focus({ preventScroll: true }); document.body.classList.remove('invitation-open'); document.querySelector('.mobile-nav').hidden = true; return; }
       opened = true; page.dataset.open = ''; content.hidden = false; document.body.classList.add('invitation-open'); document.querySelector('.mobile-nav').hidden = false; const wasOnCover = !closed;
-      if (wasOnCover) { window.scrollTo(0, 0); void leave(); if (first) setTimeout(reveal, still() ? 0 : OPENING - 1080); }
+      if (wasOnCover) { window.scrollTo(0, 0); void leave(); if (first) setTimeout(reveal, still() ? 0 : design.tundaIsi ?? OPENING - 1080); }
       if (el && el !== opening) requestAnimationFrame(() => el.scrollIntoView({ behavior: still() || wasOnCover ? 'instant' : 'smooth' })); else if (el && !wasOnCover) window.scrollTo({ top: 0, behavior: still() ? 'instant' : 'smooth' });
       const heading = el?.querySelector('h2'); if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     },

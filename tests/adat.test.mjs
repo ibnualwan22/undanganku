@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji', 'rwa-bhineda']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
@@ -26,8 +26,10 @@ for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
     await wear(id);
     const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
     for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
-    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of id === 'walasuji' ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of ['walasuji', 'rwa-bhineda'].includes(id) ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
     for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
+    // The engine brings in the first picture of a piece, so nothing may stand before the piece itself.
+    for (const [, name, first] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"[^>]*><span class="k-gerak"><span class="k-isi">(<img[^>]*>)/g)) assert.ok(first.startsWith(`<img src="/assets/${id}/${name}.webp" alt="" width=`), `${name}: ${first}`);
     assert.ok(names.size > 60); for (const name of names) await access(resolve(root, 'public/assets', id, `${name}.webp`));
     for (const [, font] of css.matchAll(/\/assets\/fonts\/([\w-]+\.woff2)/g)) await access(resolve(root, 'public/assets/fonts', font));
     await access(resolve(root, 'public', getTemplate(id).poster.slice(1)));
@@ -72,4 +74,17 @@ test('a name in Lontara keeps its open syllables and leaves out what closes them
   const { lontara } = await import('../src/lontara.js');
   for (const [latin, letters] of [['Tenri', 'ᨈᨛᨋᨗ'], ['Bangkung', 'ᨅᨃᨘ'], ['Fajar', 'ᨄᨍ'], ['Sompa', 'ᨔᨚᨇ'], ['Annisa', 'ᨕᨊᨗᨔ'], ['Anggun', 'ᨕᨁᨘ'], ['Nyoman', 'ᨎᨚᨆ'], ['Puang Aji', 'ᨄᨘᨕ ᨕᨍᨗ'], ['Zahra', 'ᨔᨑ'], ['<b>', ''], ['2027', '']]) assert.equal(lontara(latin), letters, latin);
   for (const name of ['Muhammad Fathurrahman Syarifuddin', 'Nguyễn Ánh', 'Kh', '-', 'Şeyma']) assert.match(lontara(name), /^[\u1a00-\u1a1b ]*$/);
+});
+
+test('a name in Balinese hangs its closed consonants, and a last r, h or ng becomes a sign', async () => {
+  const { aksaraBali } = await import('../src/aksara-bali.js');
+  for (const [latin, letters] of [['Ayu', 'ᬅᬬᬸ'], ['Wira', 'ᬯᬶᬭ'], ['Agung', 'ᬅᬕᬸᬂ'], ['Luh', 'ᬮᬸᬄ'], ['Darma', 'ᬤᬃᬫ'], ['Lestari', 'ᬍᬲ᭄ᬢᬭᬶ'], ['Adnyana', 'ᬅᬚ᭄ᬜᬦ'], ['Wayan', 'ᬯᬬᬦ᭄'], ['Gede', 'ᬕᭂᬤᬾ'], ['I Made', 'ᬇ ᬫᬤᬾ'], ['Rai', 'ᬭᬇ'], ['2027', '']]) assert.equal(aksaraBali(latin), letters, latin);
+  for (const name of ['Muhammad Fathurrahman Syarifuddin', 'Nguyễn Ánh', 'Kh', '-', '<b>', 'Xaverius Zzz']) assert.match(aksaraBali(name), /^[\u1b00-\u1b44 ]*$/);
+});
+
+test('the leak can be left out of Rwa Bhineda, and the barong then stands alone', async () => {
+  await wear('rwa-bhineda');
+  assert.match(page(data()), /k-leak/); const without = page(data({ sections: { ...ON, leak: false } })); assert.doesNotMatch(without, /leak\.webp|tangan\.webp|lidah\.webp|api-/); assert.match(without, /rb-sendiri/); assert.ok(without.match(/barong\.webp/g).length >= 2);
+  const draft = newInvitation('sample', 'rwa-bhineda'); assert.equal(draft.sections.leak, true); delete draft.sections.leak; assert.equal(validateInvitation(draft, 'sample').sections.leak, true); draft.sections.leak = false; assert.equal(validateInvitation(draft, 'sample').sections.leak, false);
+  const admin = await read('src/admin.js'); assert.match(admin, /'rwa-bhineda':\['leak'/);
 });

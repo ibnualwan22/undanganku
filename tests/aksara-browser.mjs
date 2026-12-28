@@ -4,6 +4,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { availableTemplates } from '../src/templates.js';
 
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results');
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
@@ -33,7 +34,7 @@ const request=async(path,method='GET',body)=>evaluate(`(async()=>{const session=
 try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.clearBrowserCookies');
  await viewport(1440,1000);await navigate();
- await until("document.querySelectorAll('.design-card').length===19");
+ await until("document.querySelectorAll('.design-card').length==="+availableTemplates.length);
  assert.equal(await evaluate('document.title'),'Aksara Invitation — Cerita bahagia, sampai ke siapa saja.');
  await until("[...document.querySelectorAll('.brand .logo')].length===2&&[...document.querySelectorAll('.brand .logo')].every(el=>el.getBBox().width>300)");
  assert.ok(await evaluate("[...document.querySelectorAll('[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));

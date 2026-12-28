@@ -124,6 +124,12 @@ export const templates = [
     preview: '/demo/walasuji',
   },
   {
+    id: 'rwa-bhineda', name: 'Rwa Bhineda', layout: 'gulir', status: 'ready', category: 'Adat Bali',
+    description: 'Pernikahan adat Bali seperti lukisan Ubud: malam dan pagi, leak dan barong, dua belahan candi bentar. Gerbangnya terbelah lalu pagi terbuka, atap meru tersusun satu per satu, mata penari legong melirik, dan nama tamu yang hadir ditulis di papan saat kulkul dipukul.',
+    palette: ['#96241a', '#f1e6cd', '#c9973a'], decoration: '', poster: '/assets/rwa-bhineda/sampul.webp',
+    preview: '/demo/rwa-bhineda',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
