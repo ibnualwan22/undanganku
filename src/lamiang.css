@@ -1,0 +1,256 @@
+@font-face{font-family:'Spirax';src:url('/assets/fonts/spirax.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Hind';src:url('/assets/fonts/hind-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Hind';src:url('/assets/fonts/hind-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+
+/* Glass beads in the five colours of the Dayak (red, yellow, black, white, green) on black cloth and on beaten bark. */
+body[data-template=lamiang]{--judul:'Spirax','Georgia',serif;--isi:'Hind','Segoe UI',sans-serif;
+  --dasar:#e0c193;--teks:#2a1a10;--kepala:#8c1712;--kuat:#8c1712;--di-kuat:#fff4dd;--aksen:#1f5a37;--sorot:#1f5a37;
+  --kertas:#ecd3a9;--teks-kertas:#2a1a10;--kepala-kertas:#8c1712;--aksen-kertas:#1f5a37;--garis:#2a1a1059;--cecek:#e9a916;--gelap:#171514;
+  --kulit:url('/assets/lamiang/nyamu.webp') 50% 0/360px;--kain:url('/assets/lamiang/kain.webp') 50% 0/280px;--kain-luar:linear-gradient(#100e0ddb,#100e0ddb),url('/assets/lamiang/panel.webp')}
+.gl :is(h1,h2,h3),.gl :is(.gl-nama,.gl-dan,[data-count]){font-weight:400!important}
+.gl h2{font-size:calc(clamp(38px,12vw,58px)*var(--muat,1));line-height:1.08}
+.gl .gl-orang h2{font-size:calc(clamp(36px,11vw,53px)*var(--muat,1));margin-top:16px}
+.gl h3{font-size:28px}
+.gl-tahun{color:var(--aksen-kertas)}
+/* A button is the lamiang itself: the long red bead. */
+.gl-tombol{min-height:58px;padding:9px 12px;border-style:solid;border-color:#0000;border-width:0 24px;border-image:url('/assets/lamiang/tombol.webp') 0 70 fill/0 24px/0 stretch;border-radius:16px;background:none;color:#fff4dd;box-shadow:none;font-size:18.5px;text-shadow:0 1px 2px #3a0604,0 0 7px #3a0604;filter:drop-shadow(0 4px 5px #0007)}
+.gl-tombol:hover{filter:drop-shadow(0 4px 5px #0007) brightness(1.12)}
+.gl-tautan{color:inherit}
+.gl form .gl-tombol{border-width:0 18px;padding-inline:0;font-size:clamp(16px,4.5vw,18.5px)}
+/* Cards of bark cloth, edged with one string of beads. */
+.gl :is(.gl-kertas,.gl-kartu){--kepala:#8c1712;--sorot:#1f5a37;outline:0;border:12px solid #0000;border-image:url('/assets/lamiang/tepi.webp') 26/12px/0 round;border-radius:13px;background:linear-gradient(#fff3dc9c,#fff3dc9c) padding-box,var(--kulit) padding-box,#ecd3a9 padding-box;box-shadow:0 12px 24px -4px #0a080659}
+
+/* ---- sections */
+.gl .gl-mempelai{background:var(--kulit),#ecd3a9}
+.gl .gl-cerita{--dasar:#2c5238;--teks:#f3ead4;--kepala:#ffd466;background:url('/assets/lamiang/rimba.webp') 50% 0/420px,#2c5238}
+.gl .gl-galeri{--dasar:#171514;--teks:#f6eddb;--kepala:#ffcf5a;--cecek:#e9a916;--sorot:#ffcf5a;background:var(--kain),#171514}
+.gl :is(.gl-hitung,.gl-ucapan,.gl-penutup){--dasar:#141416;--teks:#f6eddb;--kepala:#ffcf5a;--aksen:#ffcf5a;--sorot:#ffcf5a;--garis:#f6eddb4d}
+.gl .gl-acara{--dasar:#cfd8c6}
+.gl .gl-hadir{background:var(--kulit),#ecd3a9}
+.gl .gl-hadiah{--dasar:#171514;--teks:#f6eddb;--kepala:#ffcf5a;--sorot:#ffcf5a;background:var(--kain),#171514}
+.gl-langit .gl-tombol{text-shadow:0 1px 2px #3a0604,0 0 7px #3a0604!important}
+.gl-langit-latar{z-index:0}
+.lm-langit{position:sticky;top:0;display:block;height:100vh;height:100lvh;max-height:100%;overflow:hidden}
+.gl-langit-latar .lm-langit img{position:absolute;inset:0;height:100%;max-height:none}
+.lm-langit img+img{transition:opacity 3.2s ease-in-out}
+body[data-bagian=penutup] .lm-langit img+img{opacity:0}
+.gl-hias .lm-tepi{left:calc(var(--x)*var(--s))}
+.gl-hias .lm-tepi.k-cermin{left:calc(100% - (100 - var(--x))*var(--s))}
+
+/* ---- the thread lies between the ground and everything that stands on it */
+#invitation-content{position:relative}
+.lm-untai{position:absolute;inset:0;z-index:1;overflow:clip;pointer-events:none}
+.lm-untai canvas{position:absolute;left:0;width:100%;filter:drop-shadow(0 2px 1.5px #0007)}
+.lm-untai .lm-terbang{top:0;filter:none}
+.gl-bagian .gl-hias{z-index:1}
+.gl-pembuka .gl-pemandangan{z-index:1}
+.lm-simpul{position:relative;z-index:3;display:block;width:calc(7.4*var(--u));height:calc(21*var(--u));margin:0 auto}
+.lm-simpul i{position:absolute;left:50%;top:50%;width:calc(21*var(--u));height:calc(7.4*var(--u));background:url('/assets/lamiang/tombol.webp') 50%/100% 100%;transform:translate(-50%,-50%) rotate(90deg);filter:drop-shadow(2px 0 2px #0006)}
+.lm-simpul{opacity:0;translate:0 -12px}
+.lm-simpul[data-ada]{opacity:1;translate:none;transition:opacity .5s .25s,translate .8s cubic-bezier(.2,.7,.3,1) .25s}
+
+/* ---- how things arrive: bead by bead */
+[data-masuk=batik]:not(.jadi) .k-isi:not(.jadi):not([data-mulai]){opacity:0}
+.k:not(.jadi) .k-isi:not(.jadi) .lm-dalam{opacity:0}
+.lm-tenaga{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+.lm-dalam{position:absolute;inset:0;display:block;z-index:1}
+.lm-dalam img{position:absolute;max-width:none}
+.lm-pose{position:absolute;inset:0;opacity:0;filter:drop-shadow(0 3px 3px #0a0a0a59)}
+.lm-pose img{position:absolute;max-width:none}
+.lm-tokoh.jadi[data-jurus] .lm-pose{opacity:1}
+.lm-tokoh.jadi[data-jurus] .k-isi>img{opacity:0!important}
+.k:is(.k-betang,.k-lanting,.k-persegi,.k-oval,.k-papan,.k-garantung,.k-balanga,.k-tegak,.k-jukung,.k-garing,.lm-tokoh) .k-isi>img{filter:drop-shadow(0 3px 3px #0a0a0a59)}
+
+/* ---- how things live on */
+[data-gerak=arus] .k-gerak{animation-name:lm-arus;animation-duration:7.4s}
+@keyframes lm-arus{from{transform:translateX(-1.4%)}to{transform:translateX(1.4%)}}
+[data-gerak=apung] .k-gerak{animation-name:lm-apung;animation-duration:4.4s;transform-origin:50% 90%}
+@keyframes lm-apung{from{transform:rotate(-.8deg) translateY(1.4%)}to{transform:rotate(.8deg) translateY(-2%)}}
+.lm-lintas .k-gerak{animation:lm-lintas 46s ease-in-out -8s infinite alternate paused}
+.tampak .lm-lintas .k-gerak{animation-play-state:running}
+@keyframes lm-lintas{from{transform:translateX(-80%)}to{transform:translateX(46%)}}
+.lm-matahari .k-gerak{animation:gl-putar 120s linear infinite paused}
+.tampak .lm-matahari .k-gerak{animation-play-state:running}
+.lm-tingang .k-isi>img{opacity:0;object-fit:contain}
+.gl-pemandangan::after{z-index:2}
+
+/* ---- cover: the closed gate on black cloth */
+.gl .gl-sampul{--s:min(var(--u),.5svh);--dasar:#171514;--teks:#f6eddb;color:#f6eddb;background:none}
+.lm-kain-hitam{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,#3a2a1a66,#17151400),var(--kain),#171514}
+.lm-gerbang{position:absolute;inset:0;height:100svh}
+.lm-belakang .k-isi>img{filter:brightness(.42)}
+.lm-benang{position:absolute;left:0;top:0;width:100%;height:100svh;opacity:0;transition:opacity .8s;filter:drop-shadow(0 2px 2px #0009)}
+.lm-benang[data-ada]{opacity:1}
+.gl .cover-content{z-index:7;width:calc(100*var(--s));margin-left:calc(-50*var(--s));top:0;height:100svh;padding:0;display:block;pointer-events:none}
+.gl .cover-content>.gl-tombol{pointer-events:auto}
+.gl .cover-content>.gl-kecil-atas{position:absolute;left:0;right:0;bottom:calc(133*var(--s));font-size:clamp(13.5px,calc(4.1*var(--s)),18px);font-weight:400;text-shadow:none}
+.gl .gl-sampul h1{position:absolute;left:calc(21*var(--s));right:calc(21*var(--s));width:auto;bottom:calc(87*var(--s));height:calc(45*var(--s));margin:0;display:flex;flex-direction:column;justify-content:center;color:#ffcf5a}
+.gl .gl-sampul h1>.gl-nama-baris{font-size:min(calc(19*var(--s)),calc(104*var(--s)/var(--huruf,5)));line-height:.98;padding:.04em 0 .1em}
+.gl .gl-sampul h1>.gl-nama-baris[data-dua]{white-space:normal;text-wrap:balance;font-size:min(calc(10.4*var(--s)),calc(100*var(--s)/var(--kata,8)));line-height:.94}
+.gl .gl-sampul .gl-nama-dan{font-size:calc(8.6*var(--s));line-height:.8;margin:calc(-1*var(--s)) 0 calc(-.4*var(--s));color:#e2584a}
+.gl .cover-content>.gl-tamu{position:absolute;left:calc(21*var(--s));right:calc(21*var(--s));bottom:calc(59*var(--s));height:calc(17*var(--s));margin:0!important;display:flex;flex-direction:column;justify-content:center;text-shadow:none;font-size:clamp(12.5px,calc(3.7*var(--s)),16px);line-height:1.2}
+.gl .gl-tamu strong{font-size:clamp(16px,calc(5*var(--s)),23px);line-height:1.12;-webkit-line-clamp:2}
+.gl .cover-content>.gl-tombol{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(44.6*var(--s));margin:0;min-height:clamp(46px,calc(13.4*var(--s)),60px);font-size:clamp(16px,calc(4.7*var(--s)),20px);white-space:nowrap}
+
+/* Opening: the threads break one after another, and the gate goes past the guest. */
+.gl .gl-sampul[data-buka]{background:none}
+.gl-sampul[data-buka] .lm-kain-hitam{opacity:0;transition:opacity .9s 1.35s}
+.gl-sampul[data-buka] .lm-gerbang{transform:scale(2.7);transform-origin:50% 62%;opacity:0;transition:transform 1.5s cubic-bezier(.55,0,.75,.6) 1.3s,opacity .45s 2.3s}
+.gl-sampul[data-buka] .lm-depan{transform-origin:50% 88%}
+.gl-sampul[data-buka] .lm-benang{opacity:0;transition:opacity .4s 1.75s}
+.gl-sampul[data-buka] .k{transition:none}
+.gl-sampul[data-buka] .k-kiri{translate:-22vw 0;transition:translate 1s cubic-bezier(.5,0,.6,1) 1.2s}
+.gl-sampul[data-buka] .k-kanan{translate:22vw 0;transition:translate 1s cubic-bezier(.5,0,.6,1) 1.2s}
+body[data-template=lamiang]:has(.gl-sampul:not([data-tutup])) .mobile-nav{opacity:0;translate:-50% 90px;pointer-events:none}
+body[data-template=lamiang]:not(.invitation-open) .preview-banner{color:#f6eddb}
+
+/* ---- opening scene */
+.lm-salam{color:var(--aksen);margin-bottom:6px!important}
+.lm-salam span{display:block;font:400 clamp(17px,5.7vw,29px)/1.15 var(--judul)}
+.lm-salam small{display:block;text-wrap:balance;font:400 16px/1.4 var(--isi);color:var(--teks)}
+@media(max-height:620px){.lm-salam small{display:none}}
+.gl .gl-pembuka{--dasar:#dfe0cf}
+.gl-ayat-bunga.lm-ayat{display:block;width:92px;aspect-ratio:1;background:url('/assets/lamiang/cakra.webp') 50%/contain no-repeat}
+
+/* ---- the couple */
+.lm-atap{--tinggi:29}
+.gl .gl-bingkai-persegi{--tinggi:128;margin-top:20px!important}
+.k-persegi .gl-foto{left:20.4%;top:16.8%;width:59.4%;height:66.8%;border-radius:0}
+.gl .gl-bingkai-oval{--tinggi:139;margin-top:0!important}
+.gl .gl-orang{margin-top:46px}
+.gl .gl-orang-1 .gl-bingkai-oval{--tinggi:136}
+.k-oval .gl-foto{left:18.9%;top:15.3%;width:62.1%;height:69.9%}
+.gl .gl-dan{font-size:70px;margin-top:22px!important;color:var(--kepala)}
+.lm-pertemuan{position:relative;padding:46px 56px 10px}
+.lm-pertemuan>div{position:relative;z-index:2}
+.lm-pertemuan h3{font-size:clamp(28px,8.4vw,38px);line-height:1.12;color:var(--kepala);text-wrap:balance}
+.lm-pertemuan p{margin-top:8px;text-wrap:pretty}
+.lm-temu{margin:calc(27*var(--u)) auto 0}
+
+/* ---- the story: a river from above, that bends around every chapter */
+.gl .gl-cerita{padding-top:60px}
+.gl-cerita>.gl-isi{z-index:auto}
+.gl-cerita h2{position:relative;z-index:2}
+.gl-cerita .gl-babak{margin:0;position:static}
+.gl .gl-babak li{position:static;padding:calc(46*var(--u)) 0 0}
+.gl .gl-babak li>.gl-hias{position:relative;inset:auto;margin:0 -28px;height:0}
+.gl-kartu{width:calc(100% - 15*var(--u));padding:16px 16px 18px;z-index:2}
+.gl .gl-babak li:nth-child(odd) .gl-kartu{margin-left:-14px}
+.gl .gl-babak li:nth-child(even) .gl-kartu{margin-right:-14px}
+.gl .gl-kartu h3{font-size:31px;line-height:1.1}
+.gl-foto-babak{margin:-6px -6px 14px;border-radius:3px}
+.lm-sungai{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1s}
+.lm-sungai[data-ada]{opacity:1}
+.lm-sungai[hidden]{display:none}
+.lm-perahu{position:absolute;z-index:1;left:0;top:0;width:0;height:0;will-change:transform}
+.lm-perahu>span{position:absolute;width:calc(27*var(--u));left:calc(-13.5*var(--u));bottom:calc(-2.4*var(--u));opacity:0;transition:opacity .8s,transform .45s ease-in-out}
+.lm-perahu[data-ada]>span{opacity:1}
+.lm-perahu[data-arah=kiri]>span{transform:scaleX(-1)}
+.lm-perahu img{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 4px 3px #0008)}
+.lm-perahu .lm-penumpang{position:absolute;width:39%;left:45%;bottom:43%}
+.lm-perahu .lm-dayung{position:absolute;width:6.4%;left:26%;bottom:40%;rotate:24deg;transform-origin:50% 100%}
+.lm-muara{--tinggi:58}
+
+/* ---- gallery */
+.gl .gl-galeri{padding-top:56px}
+.gl-bagian .gl-tirai-janur{z-index:3}
+.gl-galeri .gl-layar{margin-top:20px;z-index:2;background:#171514}
+.lm-siku{transform-origin:50% 50%;transform:translateX(-50%) scaleY(-1)}
+.lm-siku.k-cermin{transform:translateX(-50%) scale(-1,-1)}
+.gl-jeda{background:#171514cc;right:calc(27*var(--u));bottom:16px}
+.gl-galeri .gl-layar+.gl-isi{margin-top:18px;padding-bottom:36px}
+.gl-kecil button{border-radius:3px}
+.lm-lis{--tinggi:13.6}
+
+/* ---- countdown: the lamiang moves around the gong */
+.gl .gl-hitung{padding:24px 0 44px}
+.lm-malam{--tinggi:146;margin-bottom:22px}
+.lm-cincin{position:absolute}
+.lm-gantungan{transform-origin:50% 20%}
+.lm-gema{z-index:2}
+.lm-gema i{position:absolute;left:50.2%;top:52%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border:1.5px solid #ffcf5a;border-radius:50%;opacity:0}
+.lm-pemukul{z-index:3}
+.lm-pemukul .k-gerak{transform-origin:0 100%}
+.lm-bulan::before{content:'';position:absolute;inset:-60%;background:radial-gradient(closest-side,#fff3d03d,#fff3d01a 55%,#fff3d000);opacity:0;transition:opacity 2s}
+.lm-bulan.jadi::before{opacity:1}
+.lm-kelip .k-gerak{animation:lm-kelip 4.6s ease-in-out infinite alternate paused}
+.lm-kelip:nth-child(2n) .k-gerak{animation-delay:-2.1s}
+.tampak .lm-kelip .k-gerak{animation-play-state:running}
+@keyframes lm-kelip{from{transform:scale(.86) rotate(-6deg);opacity:.72}to{transform:scale(1.05) rotate(6deg);opacity:1}}
+.gl .gl-angka{gap:7px;margin:16px -4px 18px!important}
+.gl .gl-angka>div{padding:7px 0 5px;border:9px solid #0000;border-image:url('/assets/lamiang/tepi-gelap.webp') 26/9px/0 round;border-radius:10px;background:var(--kain) padding-box,#171514 padding-box}
+.gl .gl-angka [data-count]{font-size:clamp(28px,8.9vw,44px);letter-spacing:-.02em;line-height:1.12}
+.gl .gl-angka small{font-size:clamp(14px,4vw,17px)}
+
+/* ---- events */
+.lm-upacara{--tinggi:122}
+.lm-manasai{--tinggi:120}
+.lm-manasai .lm-tanah{z-index:40}
+.lm-musik{--tinggi:84}
+.gl .gl-satu-acara{padding:34px 0 48px}
+.gl-hadir::before{content:'';position:absolute;z-index:3;left:0;right:0;top:0;height:calc(14*var(--u));background:url('/assets/lamiang/pita-sulur.webp') 50% 0/auto 100%;box-shadow:0 4px 8px #0a0a0a4d}
+.gl-acara::before{content:'';position:absolute;z-index:3;left:0;right:0;top:0;height:calc(14*var(--u));background:url('/assets/lamiang/pita-wajik.webp') 50% 0/auto 100%;box-shadow:0 4px 8px #0a0a0a4d}
+.gl .gl-satu-acara:first-child{padding-top:calc(14*var(--u) + 26px)}
+/* What has to be read stands on black cloth inside the beaded border of the card. */
+.gl-satu-acara>.gl-isi{--teks:#f6eddb;--kepala:#ffcf5a;--sorot:#ffcf5a;color:#f6eddb;margin:calc(-1*var(--u)) 14px 0;padding:2px 2px 6px;border:44px solid #0000;border-width:44px 40px;border-image:url('/assets/lamiang/kartu.webp') 148 142 fill/44px 40px/0 stretch round;filter:drop-shadow(0 10px 14px #0a0a0a59)}
+.lm-urutan{position:relative;z-index:2;margin:44px 28px 0;padding:12px 18px 18px;text-align:left;border:12px solid #0000;border-image:url('/assets/lamiang/tepi.webp') 26/12px/0 round;border-radius:13px;background:linear-gradient(#fff3dc9c,#fff3dc9c) padding-box,var(--kulit) padding-box,#ecd3a9 padding-box;box-shadow:0 12px 24px -4px #0a080659;--kepala:#8c1712;color:#2a1a10}
+.lm-urutan h3{font-size:31px;text-align:center}
+.lm-urutan ol{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.lm-urutan ol::before{content:'';position:absolute;left:11px;top:16px;bottom:24px;width:2px;background:#b98a3a}
+.lm-urutan li{position:relative;padding:8px 0 8px 38px}
+.lm-urutan li::before{content:'';position:absolute;left:0;top:10px;width:24px;height:24px;background:url('/assets/lamiang/manik.webp') calc(var(--geser,0)*-24px/80) 0/auto 24px no-repeat;rotate:90deg}
+.lm-urutan li:nth-child(4n+2)::before{--geser:82}.lm-urutan li:nth-child(4n+3)::before{--geser:162}.lm-urutan li:nth-child(4n)::before{--geser:579}
+.lm-urutan b{display:block;font-size:20px;line-height:1.3}
+.lm-urutan span{display:block;font-size:17px;line-height:1.45}
+.gl .gl-satu-acara h2{font-size:clamp(34px,10.6vw,50px)}
+.lm-penari .k-gerak{transform-origin:50% 100%}
+
+/* ---- answering: one bead for every guest */
+.gl .gl-hadir{padding:calc(14*var(--u) + 22px) 0 0}
+.gl .gl-hadir .lm-untai-tamu{--tinggi:92;margin-top:0!important}
+.lm-tali{position:absolute;z-index:3;left:calc(50% - 39*var(--s));width:calc(78*var(--s));top:calc(2*var(--s));height:calc(38*var(--s));filter:drop-shadow(0 2px 2px #0007);opacity:0;transition:opacity .7s}
+.lm-untai-tamu:has(.k-tegak.jadi) .lm-tali{opacity:1}
+.lm-tulisan{position:absolute;z-index:3;left:calc(50% - 35*var(--s));width:calc(70*var(--s));bottom:calc(20*var(--s));height:calc(18*var(--s));display:flex;align-items:center;justify-content:center;font:400 min(calc(10.4*var(--s)),calc(108*var(--s)/var(--panjang,11)))/1.1 var(--judul);color:#ffcf5a;white-space:nowrap;opacity:0;transition:opacity .45s}
+.lm-untai-tamu:has(.lm-papan.jadi) .lm-tulisan{opacity:1}
+.lm-untai-tamu[data-ganti] .lm-tulisan{opacity:0!important}
+.lm-jamuan{--tinggi:62;margin-top:40px}
+.gl-hadir .gl-kertas{margin-inline:-6px}
+
+/* ---- gifts: the lid is lifted and a card looks out */
+.gl .gl-hadiah{padding-bottom:52px}
+.gl .lm-guci{--tinggi:112;margin-top:0!important;padding-top:20px;box-sizing:content-box}
+.gl-hadiah .lm-guci .lm-tanah .k-isi>img{filter:brightness(.92)}
+.lm-surat{left:21%;top:0;width:58%;height:auto;transform:translateY(9%);transition:transform 1.5s cubic-bezier(.25,.6,.3,1) 1.1s}
+.jadi .lm-surat{transform:translateY(-34%)}
+.lm-tutup{left:21.5%;top:-20.5%;width:57%;height:auto;transform:scaleY(.36);transform-origin:50% 60%;transition:transform 1.4s cubic-bezier(.35,.1,.3,1) .5s}
+.jadi .lm-tutup{transform:translate(92%,-64%) rotate(24deg) scaleY(.5)}
+.gl-hadiah .gl-rekening{margin-top:28px!important}
+
+/* ---- wishes: every one lights a firefly */
+.gl .gl-ucapan{padding-top:44px}
+.lm-bulan-doa{--tinggi:29;margin-bottom:12px}
+.gl .gl-kain{position:relative;display:block;width:auto;height:calc(98*var(--u));margin:8px -28px 10px!important}
+.gl .gl-kain .lm-kunang{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*var(--u));aspect-ratio:1;translate:-50% -50%}
+.gl-kain .lm-kunang::before{inset:42%;border-radius:50%;background:#e9d58a;filter:none;opacity:.34}
+.gl-kain .lm-kunang::after{rotate:var(--miring);background:url('/assets/lamiang/kunang-1.webp') 50%/contain no-repeat;transform:scale(.3)}
+.gl-kain .lm-kunang-2::after{background-image:url('/assets/lamiang/kunang-2.webp')}
+.gl-kain .lm-kunang-3::after{background-image:url('/assets/lamiang/kunang-3.webp')}
+.gl-kain .lm-kunang[data-mekar]::before{inset:-75%;background:radial-gradient(closest-side,#ffe26a8c,#ffd84a33 45%,#ffd84a00);opacity:1;transition:opacity .8s var(--tunda,0ms);animation:lm-pijar 3.1s ease-in-out var(--d) infinite alternate}
+.gl-kain .lm-kunang[data-mekar]::after{opacity:1;transform:none;transition:transform .9s cubic-bezier(.25,.62,.25,1) var(--tunda,0ms),opacity .5s var(--tunda,0ms)}
+.gl-kain .lm-kunang[data-mekar]{animation:lm-terbang 7s ease-in-out var(--d) infinite alternate paused}
+.tampak .gl-kain .lm-kunang{animation-play-state:running}
+@keyframes lm-pijar{from{opacity:.35}to{opacity:1}}
+@keyframes lm-terbang{0%{transform:translate(-14%,8%)}35%{transform:translate(10%,-16%)}70%{transform:translate(20%,10%)}100%{transform:translate(-8%,-6%)}}
+.gl-ucapan .gl-daftar{margin-top:16px!important}
+
+/* ---- closing: the thread becomes a necklace around the last words */
+.lm-kalung{margin-top:calc(26*var(--u))}
+.gl .gl-penutup{padding-top:calc(16*var(--u))}
+.gl .gl-penutup .gl-isi{padding:calc(25*var(--u)) 46px 30px;background:radial-gradient(closest-side,#2a0709c4,#2a070999 60%,#2a070900)}
+.gl .gl-penutup :is(p,h2){text-shadow:0 1px 6px #2a0709}
+.lm-liontin img{position:absolute;left:50%;top:calc(100% - 1.4*var(--u));width:calc(12*var(--u));height:auto;translate:-50% 0;transform-origin:50% 0;animation:gl-gantung 4.8s ease-in-out infinite alternate}
+.gl .lm-pulang{--tinggi:126;margin-top:calc(20*var(--u))}
+.lm-senja .k-isi>img{filter:brightness(.5) saturate(.9)}
+
+@media(prefers-reduced-motion:reduce){.k-isi:not([data-mulai]){opacity:1!important}.lm-simpul{opacity:1!important;translate:none}.lm-siku{transform:translateX(-50%) scaleY(-1)!important}.lm-siku.k-cermin{transform:translateX(-50%) scale(-1,-1)!important}.lm-langit img+img,.lm-perahu>span,.lm-surat,.lm-tutup{transition:none!important}.gl-kain .lm-kunang::after{transition:none!important}:is(.lm-dalam img,.k-gerak,.lm-liontin img,.gl-kain .lm-kunang,.gl-kain .lm-kunang::before){animation:none!important}}
+@media(pointer:coarse){html:has(body[data-template=lamiang] .gl-sampul[data-buka]:not([data-tutup])){overflow:hidden}}

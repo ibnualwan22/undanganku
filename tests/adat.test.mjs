@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { customerAssets } from '../server/customer-access.mjs';
-import { newInvitation, validateInvitation } from '../server/schema.mjs';
+import { newInvitation, publicInvitation, validateInvitation } from '../server/schema.mjs';
 import { invitation } from '../src/invitation.js';
 import { ratioFor, ratioNote } from '../src/photo-ratio.js';
 import { getTemplate } from '../src/templates.js';
@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji', 'rwa-bhineda', 'ragi-hotang']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
@@ -26,7 +26,7 @@ for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
     await wear(id);
     const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
     for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
-    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of ['walasuji', 'rwa-bhineda', 'ragi-hotang'].includes(id) ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of ['walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang'].includes(id) ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
     for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
     // The engine brings in the first picture of a piece, so nothing may stand before the piece itself.
     for (const [, name, first] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"[^>]*><span class="k-gerak"><span class="k-isi">(<img[^>]*>)/g)) assert.ok(first.startsWith(`<img src="/assets/${id}/${name}.webp" alt="" width=`), `${name}: ${first}`);
@@ -111,4 +111,21 @@ test('a long name of several words may take two lines on the cover, and asks for
   const lines = (...names) => { const d = data(); d.couple.forEach((p, i) => { p.name = names[i]; }); return [...page(d).matchAll(/class="gl-nama-baris"( data-dua)? style="--huruf:([\d.]+);--kata:([\d.]+)"/g)].map(m => [!!m[1], +m[2], +m[3]]); };
   const [short, long] = lines('Tiur', 'Maria Magdalena Hotmauli'); assert.equal(short[0], false); assert.equal(long[0], true); assert.ok(long[2] > 8 && long[2] < long[1] * .7, String(long));
   assert.equal(lines('Fathurrahmansyah', 'Ana')[0][0], false, 'one word cannot be broken');
+});
+
+test('the order of the adat ceremony in Lamiang stands under the first event, can be rewritten, and can be hidden', async () => {
+  const { ADAT: steps, langkah } = await import('../src/lamiang-adat.js'), list = html => html.match(/class="lm-urutan"/g)?.length || 0; await wear('lamiang');
+  assert.deepEqual(langkah(steps).map(step => step.name), ['Lawang Sakepeng', 'Mamapas', 'Haluang Hapelek', 'Manasai']); assert.ok(langkah(steps).every(step => step.about)); assert.doesNotMatch(steps, /Manyaki/, 'a sacred rite is for the couple to add');
+  assert.deepEqual(langkah(' Mamapas \n\nDoa: pukul 9: tepat'), [{ name: 'Mamapas', about: '' }, { name: 'Doa', about: 'pukul 9: tepat' }]); assert.equal(langkah('a\n'.repeat(30)).length, 8); assert.deepEqual(langkah(undefined), []);
+  const events = [0, 1, 2].map(() => ({ ...invitation.events[0] })), html = page(data({ events })); assert.equal(list(html), 1); assert.ok(html.indexOf('lm-urutan') < html.lastIndexOf('gl-satu-acara'));
+  assert.equal(list(page(data({ rites: '' }))), 0); assert.equal(list(page(data({ sections: { ...ON, rites: false } }))), 0); assert.doesNotMatch(page(data({ rites: '<img src=x>: <script>' })), /<img src=x|<script/);
+  // Kept while another design is worn, but only sent to the guests of this one.
+  const draft = newInvitation('sample', 'lamiang'); assert.equal(draft.sections.rites, true); const saved = validateInvitation(draft, 'sample'); assert.equal(saved.rites, steps); assert.equal(publicInvitation(saved).rites, steps);
+  assert.equal(validateInvitation({ ...draft, rites: '' }, 'sample').rites, ''); assert.equal('rites' in publicInvitation({ ...saved, sections: { ...saved.sections, rites: false } }), false); assert.equal('rites' in publicInvitation({ ...saved, templateId: 'truntum' }), false);
+});
+
+test('a thread of beads runs through every point it is given, and its length only grows', async () => {
+  const { lintasan, urut, panjang } = await import('../src/manik.js'), points = [[10, 0, 0, 1], [90, 200, 0, 1], [90, 600, 0, 1], [40, 700, -1, 0]], line = lintasan(points);
+  for (const [x, y] of points) assert.ok(line.some(p => Math.hypot(p[0] - x, p[1] - y) < .01)); assert.ok(line.every((p, i) => !i || p[2] > line[i - 1][2] && Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) < 6)); assert.ok(line.at(-1)[2] > 700);
+  for (let i = 0; i < 200; i++) { const [kind, big] = urut(i); assert.ok(panjang(kind, 10 * big) > 3, `bead ${i}`); }
 });

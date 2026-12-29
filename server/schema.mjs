@@ -3,11 +3,12 @@ import { URUT as VILLAGERS } from '../src/kampung-tokoh.js';
 import { URUT as COURTIERS } from '../src/istana-tokoh.js';
 import { ARABIC_NAME } from '../src/arabic.js';
 import { invitation } from '../src/invitation.js';
+import { ADAT } from '../src/lamiang-adat.js';
 import { isFrame } from '../src/photobox-bingkai.js';
 import { shownPhotos, validPlan } from '../src/photobox-susunan.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate, getTemplate } from '../src/templates.js';
 
-export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true, leak: true };
+export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true };
 const FIGURES = [...VILLAGERS, ...COURTIERS];
 export class AppError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const text = (value, max = 2000) => String(value ?? '').trim().slice(0, max);
@@ -68,7 +69,7 @@ export function validateInvitation(input, id, assets = []) {
   const accounts = array(input.accounts, 8).map(account => ({ bank: required(account?.bank, 'Nama bank',80), holder: required(account?.holder,'Nama pemilik rekening',150), number: required(account?.number,'Nomor rekening',40).replace(/[ -]/g,''), qr: media(account?.qr) }));
   if (accounts.some(account => !/^\d{5,30}$/.test(account.number))) throw new AppError('Nomor rekening harus berupa 5–30 digit.');
   const volume = Number(input.music?.volume ?? 0.4);
-  return { id, demo: false, templateId: template.id, couple, brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
+  return { id, demo: false, templateId: template.id, couple, brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), rites: text(input.rites ?? ADAT,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
 }
 
 export function publicInvitation(input) {
@@ -83,6 +84,7 @@ export function publicInvitation(input) {
   if (!s.map) result.events = result.events.map(event => ({ ...event, mapEmbed: '' }));
   if (!s.quote) { result.quote = ''; result.introduction = ''; }
   if (!s.closing) result.closingText = '';
+  if (!s.rites || getTemplate(result.templateId).id !== 'lamiang') delete result.rites;
   return result;
 }
 
