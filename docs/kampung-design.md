@@ -16,7 +16,7 @@ Undangan ini adalah sebuah kampung Jawa yang sedang punya hajat. Tamu berjalan d
 | Meja kado | | Rekening dan QR |
 | Becak di parkiran | | Peta Google |
 
-Sisanya untuk suasana: panggung rebana (musik), bakso, es dawet, prasmanan, dapur rewang, seserahan, anak-anak, ayam, kucing, dan bebek. Bagian yang dimatikan di **Komponen** tidak punya penanda di peta.
+Sisanya untuk suasana: panggung rebana (musik), bakso, es dawet, prasmanan, dapur rewang, seserahan, anak-anak, ayam, kucing, dan bebek. Bagian yang dimatikan di **Bagian yang tampil** tidak punya penanda di peta.
 
 ## Perjalanan tamu
 
