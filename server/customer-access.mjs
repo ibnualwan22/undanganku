@@ -3,6 +3,8 @@ import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
 import { checkMember } from './members.mjs';
 import { buyerInfo, checkCustomer, customerScope } from './customers.mjs';
+import { workInfo } from './custom.mjs';
+import { hiddenDesigns } from './shop.mjs';
 
 export async function issueAccess(previous) {
   const username=previous?.username || 'aksara-'+randomBytes(12).toString('hex');
@@ -14,8 +16,8 @@ export function accessInfo(access) {
 }
 export function editorRecord(record,customer=false,state=null) {
   // What a member earns or owes is not the couple's business.
-  const {access,responses,ownerId=null,fee=null,customerId=null,...safe}=record;
-  return {...safe,responseCount:responses.length,...(customer?{}:{access:accessInfo(access),ownerId,fee,buyer:customerId&&state?buyerInfo(state,record):null})};
+  const {access,responses,ownerId=null,fee=null,customerId=null,custom=null,...safe}=record;
+  return {...safe,responseCount:responses.length,...(customer?{}:{...(custom?{custom:workInfo(state,record)}:{}),...(ownerId?{hidden:hiddenDesigns(state)}:{}),access:accessInfo(access),ownerId,fee,buyer:customerId&&state?buyerInfo(state,record):null})};
 }
 /** A session is only as good as the account behind it: ended, renewed or switched-off accounts lose it at once. */
 export function checkPrincipal(state,principal) {

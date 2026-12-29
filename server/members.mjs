@@ -1,13 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
-import { angka, hargaAnggota, hargaKini, potong, rupiah, setelanAwal, TINGKAT } from '../src/harga.js';
-import { availableTemplates, getTemplate, tierOf } from '../src/templates.js';
-
-const text = (value, max) => String(value ?? '').trim().slice(0, max);
-const day = value => { const result = text(value, 10); if (result && (!/^\d{4}-\d{2}-\d{2}$/.test(result) || !Number.isFinite(Date.parse(result)))) throw new AppError('Tanggal tidak valid.'); return result; };
-const MAX_PRICE = 50_000_000;
-const amount = (value, label) => { const result = angka(value); if (result != null && result > MAX_PRICE) throw new AppError(`${label} paling banyak ${rupiah(MAX_PRICE)}.`); return result; };
+import { amount, fromTiers, hasPromo, memberPromos, onSale, shopOf, text } from './shop.mjs';
+import { hargaAnggota, hargaDasar, hargaKini, potong, rupiah, setelanAwal } from '../src/harga.js';
+import { availableTemplates, CUSTOM, findOffer } from '../src/templates.js';
 
 /** Older data has no members and no settings. Both stores pass through here, so the rest of the code need not ask. */
 export function withDefaults(state) {
@@ -17,32 +13,12 @@ export function withDefaults(state) {
   state.customers ??= [];
   // Kept apart from the settings, which members get to read as well.
   state.payment = { on: false, qris: '', minutes: 30, key: null, seenAt: null, issue: '', ...state.payment };
-  state.settings = { ...base, ...kept, prices: { ...base.prices, ...kept.prices }, featured: { ...base.featured, ...kept.featured } };
+  state.promos ??= [];
+  // The two old prices stay where they are: an older deployment on the same database still reads them.
+  state.settings = { ...base, ...kept, shop: shopOf(kept), featured: { ...base.featured, ...kept.featured } };
+  for (const member of state.members) member.asks ??= Object.fromEntries(Object.entries(fromTiers(member.prices)).filter(([, price]) => price != null));
+  for (const { fee, published, draft } of state.invitations || []) if (fee) fee.templateId ??= (published || draft).templateId;
   return state;
-}
-
-// ---- settings
-export function savePrices(state, input) {
-  const { settings } = state, prices = {};
-  for (const tier of Object.keys(TINGKAT)) {
-    prices[tier] = amount(input?.prices?.[tier], `Harga ${TINGKAT[tier]}`);
-    if (prices[tier] === 0) throw new AppError(`Harga ${TINGKAT[tier]} tidak boleh nol. Kosongkan kalau belum ditentukan.`);
-  }
-  const percent = Number(input?.percent);
-  if (!Number.isInteger(percent) || percent < 0 || percent > 50) throw new AppError('Potongan diisi 0 sampai 50 persen.');
-  Object.assign(settings, { prices, strike: amount(input?.strike, 'Selisih harga coret') ?? 0, promoUntil: day(input?.promoUntil), percent });
-  // An invitation published before there was a price gets its share worked out now.
-  for (const record of state.invitations) if (record.fee && record.fee.price == null) setFee(state, record);
-}
-export function saveFeatured(state, input) {
-  const items = [], ids = new Set();
-  for (const item of Array.isArray(input?.items) ? input.items.slice(0, 6) : []) {
-    if (!availableTemplates.some(template => template.id === item?.id)) throw new AppError('Desain sorotan tidak ditemukan.');
-    if (ids.has(item.id)) continue;
-    ids.add(item.id); items.push({ id: item.id, label: text(item.label, 24) });
-  }
-  if (input?.on === true && !items.length) throw new AppError('Pilih minimal satu desain untuk disorot.');
-  state.settings.featured = { on: input?.on === true, title: text(input?.title, 60), intro: text(input?.intro, 160), until: day(input?.until), items };
 }
 
 // ---- members
@@ -70,7 +46,7 @@ export async function createMember(state, input) {
   if (usernameTaken(state, username)) throw new AppError('Username itu sudah dipakai.', 409);
   if (state.members.length >= 200) throw new AppError('Batas 200 anggota tercapai.');
   const { password, hash } = await newPassword(), id = randomUUID();
-  const member = { id, ...details(state, input, id), username, password: hash, version: 1, enabled: true, prices: { klasik: null, istimewa: null }, createdAt: new Date().toISOString() };
+  const member = { id, ...details(state, input, id), username, password: hash, version: 1, enabled: true, asks: {}, createdAt: new Date().toISOString() };
   state.members.push(member);
   return { member, credentials: { username, password } };
 }
@@ -98,12 +74,13 @@ function bankAccount(input) {
 /** What a member may change alone: the own prices, never below the admin's, the number buyers write to and the account money goes to. */
 export function updateOwn(state, id, input) {
   const member = findMember(state, id);
-  if (input?.prices) for (const tier of Object.keys(TINGKAT)) {
-    const base = state.settings.prices[tier], wanted = amount(input.prices[tier], `Harga ${TINGKAT[tier]}`);
-    if (base == null || wanted == null) { member.prices[tier] = null; continue; }
-    if (wanted < base) throw new AppError(`Harga ${TINGKAT[tier]} paling rendah ${rupiah(base)}.`);
+  if (input?.asks) for (const [id, value] of Object.entries(input.asks)) {
+    const offer = findOffer(id); if (!offer) continue;
+    const base = hargaDasar(state.settings, id), wanted = amount(value, `Harga ${offer.name}`);
     // The same as the admin's price means "follow it", also when that price changes later.
-    member.prices[tier] = wanted === base ? null : wanted;
+    if (base == null || wanted == null || wanted === base) { delete member.asks[id]; continue; }
+    if (wanted < base) throw new AppError(`Harga ${offer.name} paling rendah ${rupiah(base)}.`);
+    member.asks[id] = wanted;
   }
   if (input?.phone !== undefined) member.phone = phoneNumber(input.phone);
   if (input?.bank !== undefined) member.bank = bankAccount(input.bank);
@@ -116,15 +93,23 @@ export const checkMember = (state, principal) => {
 };
 
 // ---- the share of every sale
-/** Written once, the first time an invitation goes public. A later design in another price group corrects it until it is paid. */
+/** What was sold: a design, or the making of one. Work made to order keeps its price whatever design comes out. */
+export const soldAs = record => record.custom ? CUSTOM.id : record.draft.templateId;
+const sameValue = ({ settings }, member, a, b) => a === b || hargaDasar(settings, a) === hargaDasar(settings, b) && hargaAnggota(settings, a, member) === hargaAnggota(settings, b, member);
+const ownerOf = (state, record) => state.members.find(item => item.id === record.ownerId);
+/** A member may not move something sold to a design that costs more or less. */
+export const mayMove = (state, record, templateId) => !record.fee || Boolean(record.custom) || sameValue(state, ownerOf(state, record), record.fee.templateId, templateId);
+/** Written once, the first time an invitation goes public. A later design with another price corrects it until it is paid. */
 export function setFee(state, record) {
   if (!record.ownerId) return;
-  const member = state.members.find(item => item.id === record.ownerId), tier = tierOf(getTemplate(record.draft.templateId)), old = record.fee;
-  if (!member || (old && (old.paidAt || (old.price != null && old.tier === tier)))) return;
-  const price = hargaKini(state.settings, tier, member)?.now ?? null, { percent } = state.settings;
-  record.fee = { tier, price, percent, amount: price == null ? null : potong(price, percent).cut, at: old?.at || new Date().toISOString(), paidAt: null };
+  const member = ownerOf(state, record), id = soldAs(record), old = record.fee;
+  if (!member || (old && (old.paidAt || (old.price != null && sameValue(state, member, old.templateId, id))))) return;
+  const price = record.custom?.price ?? hargaKini(state.settings, id, member)?.now ?? null, { percent } = state.settings;
+  record.fee = { templateId: id, price, percent, amount: price == null ? null : potong(price, percent).cut, at: old?.at || new Date().toISOString(), paidAt: null };
 }
-const feeRow = (state, record) => ({ id: record.id, names: record.draft.couple.map(person => person.name).join(' & '), slug: record.slug, templateId: record.draft.templateId, memberId: record.ownerId, member: state.members.find(item => item.id === record.ownerId)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee });
+/** An invitation published before there was a price gets its share worked out as soon as there is one. */
+export const priceOpenFees = state => { for (const record of state.invitations) if (record.fee && record.fee.price == null) setFee(state, record); };
+const feeRow = (state, record) => ({ id: record.id, names: record.draft.couple.map(person => person.name).join(' & '), slug: record.slug, memberId: record.ownerId, member: ownerOf(state, record)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee, templateId: soldAs(record) });
 export const feeRows = (state, memberId = null) => state.invitations.filter(record => record.fee && (!memberId || record.ownerId === memberId)).map(record => feeRow(state, record)).sort((a, b) => b.at.localeCompare(a.at));
 export function settle(state, ids, paid) {
   if (!Array.isArray(ids) || !ids.length || typeof paid !== 'boolean') throw new AppError('Pilih setoran yang mau ditandai.');
@@ -154,11 +139,21 @@ export const totals = rows => rows.reduce((sum, row) => {
 }, { due: 0, paid: 0, sold: 0, count: 0, owed: 0, sent: 0 });
 
 export function memberInfo(state, member) {
-  return { id: member.id, name: member.name, username: member.username, code: member.code, phone: member.phone, enabled: member.enabled, createdAt: member.createdAt, prices: member.prices, bank: member.bank || null, sells: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaAnggota(state.settings, tier, member)])), invitations: state.invitations.filter(item => item.ownerId === member.id).length, totals: totals(feeRows(state, member.id)) };
+  // Only what the member really sells above the admin's price. The rest follows the catalogue.
+  const above = Object.keys(member.asks).map(id => ({ id, base: hargaDasar(state.settings, id), price: hargaAnggota(state.settings, id, member) })).filter(item => item.base != null && item.price > item.base);
+  return { id: member.id, name: member.name, username: member.username, code: member.code, phone: member.phone, enabled: member.enabled, createdAt: member.createdAt, asks: member.asks, above, bank: member.bank || null, invitations: state.invitations.filter(item => item.ownerId === member.id).length, totals: totals(feeRows(state, member.id)) };
 }
 /** The front page, for everyone. A switched-off or unknown member link quietly shows the main catalogue. */
 export function catalogue(state, code, today) {
-  const member = state.members.find(item => item.code === String(code || '').toLowerCase() && item.enabled) || null, { settings } = state, { featured } = settings;
-  const on = featured.on && !(featured.until && today > featured.until);
-  return { prices: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaKini(settings, tier, member, today)])), promoUntil: settings.promoUntil && today <= settings.promoUntil && settings.strike ? settings.promoUntil : '', seller: member ? { name: member.name, phone: member.phone, code: member.code } : null, featured: on ? { title: featured.title, intro: featured.intro, items: featured.items } : null, pay: Boolean(state.payment.on && state.payment.qris) };
+  const member = state.members.find(item => item.code === String(code || '').toLowerCase() && item.enabled) || null, { settings } = state, { featured, shop } = settings;
+  const price = id => hargaKini(settings, id, member, today), items = featured.items.filter(item => onSale(settings, item.id)), on = featured.on && items.length && !(featured.until && today > featured.until);
+  return {
+    categories: shop.categories,
+    designs: Object.fromEntries(availableTemplates.filter(({ id }) => onSale(settings, id)).map(({ id }) => [id, { category: shop.designs[id].category, price: price(id) }])),
+    custom: shop.custom.on ? { text: shop.custom.text, price: price(CUSTOM.id) } : null,
+    promoUntil: settings.promoUntil && today <= settings.promoUntil && settings.strike ? settings.promoUntil : '', seller: member ? { name: member.name, phone: member.phone, code: member.code } : null,
+    featured: on ? { title: featured.title, intro: featured.intro, items } : null, pay: Boolean(state.payment.on && state.payment.qris), promo: hasPromo(state, member, today),
+  };
 }
+/** A member's own page: what is sold, at which price, and the codes that lower it. */
+export const ownShop = (state, id) => ({ member: memberInfo(state, state.members.find(item => item.id === id)), settings: state.settings, promos: memberPromos(state) });

@@ -1,15 +1,17 @@
 import { issueAccess, editorRecord, checkPrincipal, checkLocked, allowedAssets, memberScope } from './customer-access.mjs';
-import { catalogue, createMember, feeRows, memberInfo, resetMember, saveFeatured, savePrices, setFee, settle, totals, updateMember, updateOwn } from './members.mjs';
+import { catalogue, createMember, feeRows, mayMove, memberInfo, ownShop, priceOpenFees, resetMember, setFee, settle, totals, updateMember, updateOwn } from './members.mjs';
+import { addPromo, changePromo, hiddenDesigns, promoRows, removePromo, saveFeatured, saveShop } from './shop.mjs';
+import { checkHandedOver, inProgress, progress, saveWork } from './custom.mjs';
 import { checkCustomer, customerPrincipal, customerScope, ownPage, prepare, register, resetCustomer, stopCustomer, updateCustomer } from './customers.mjs';
 import { createGoogle, googleReady } from './google.mjs';
 import { createOrdersAPI } from './orders-api.mjs';
 import { statusOf } from './orders.mjs';
-import { hariIni, TINGKAT } from '../src/harga.js';
+import { hariIni } from '../src/harga.js';
 import { AppError, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { blankRecord, findRecord, checkRevision } from './store.mjs';
 import { hashPassword, verifyPassword, createAuth } from './auth.mjs';
 import { isFrame } from '../src/photobox-bingkai.js';
-import { getTemplate, tierOf } from '../src/templates.js';
+import { CUSTOM } from '../src/templates.js';
 import { storageStatus, uploadMedia } from './uploads.mjs';
 import { signDirectUpload, completeDirectUpload } from './direct-uploads.mjs';
 
@@ -32,7 +34,7 @@ async function readJSON(req) {
   }
   try { return JSON.parse((await readBody(req)).toString('utf8')); } catch(error) { if(error instanceof AppError) throw error; throw new AppError('Data JSON tidak valid.'); }
 }
-const summary=record=>({id:record.id,slug:record.slug,names:record.draft.couple.map(person=>person.name).join(' & '),date:record.draft.date,templateId:record.draft.templateId||'floral-reverie',status:record.published?'published':'draft',revision:record.revision,updatedAt:record.updatedAt,publishedAt:record.publishedAt,responses:record.responses.length,ownerId:record.ownerId||null,fee:record.fee||null});
+const summary=record=>({id:record.id,slug:record.slug,names:record.draft.couple.map(person=>person.name).join(' & '),date:record.draft.date,templateId:inProgress(record)?CUSTOM.id:record.draft.templateId||'floral-reverie',made:Boolean(record.custom),status:record.published?'published':inProgress(record)?'proses':'draft',revision:record.revision,updatedAt:record.updatedAt,publishedAt:record.publishedAt,responses:record.responses.length,ownerId:record.ownerId||null,fee:record.fee||null});
 const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
 export async function createAPI({store,env,directory,google}) {
@@ -70,12 +72,12 @@ export async function createAPI({store,env,directory,google}) {
       const rows=feeRows(await store.read(),member?current.memberId:null);return answer(200,{fees:rows,totals:totals(rows)});
     }
     if(member && path==='/api/admin/me') {
-      const view=state=>({member:memberInfo(state,state.members.find(item=>item.id===current.memberId)),settings:state.settings});
+      const view=state=>ownShop(state,current.memberId);
       if(method==='GET')return answer(200,view(await store.read()));
       if(method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{updateOwn(state,current.memberId,input);return view(state);}));}
     }
-    const target=path.match(/^\/api\/admin\/members\/([a-f0-9-]{36})(\/password)?$/);
-    if(!(['/api/admin/settings','/api/admin/members','/api/admin/fees'].includes(path)||target))return false;
+    const target=path.match(/^\/api\/admin\/members\/([a-f0-9-]{36})(\/password)?$/), promo=path.match(/^\/api\/admin\/promos(?:\/([a-f0-9-]{36}))?$/);
+    if(!(['/api/admin/settings','/api/admin/members','/api/admin/fees'].includes(path)||target||promo))return false;
     if(!admin)throw new AppError('Halaman ini hanya untuk pengelola Aksara Invitation.',403);
     const list=state=>({members:state.members.map(item=>memberInfo(state,item))});
     if(path==='/api/admin/fees' && method==='PATCH') {
@@ -84,7 +86,16 @@ export async function createAPI({store,env,directory,google}) {
     }
     if(path==='/api/admin/settings') {
       if(method==='GET')return answer(200,{settings:(await store.read()).settings});
-      if(method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{if(input.featured)saveFeatured(state,input.featured);else savePrices(state,input);return {settings:state.settings};}));}
+      if(method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{if(input.featured)saveFeatured(state,input.featured);else{saveShop(state,input);priceOpenFees(state);}return {settings:state.settings};}));}
+    }
+    if(promo) {
+      const codes=state=>({promos:promoRows(state)}), [,id]=promo;
+      if(method==='GET'&&!id){const state=await store.read();return answer(200,{...codes(state),settings:state.settings});}
+      const input=await readJSON(req);
+      if(method==='POST'&&!id)return answer(201,await change(state=>{addPromo(state,input);return codes(state);}));
+      if(method==='PUT'&&id)return answer(200,await change(state=>{changePromo(state,id,input);return codes(state);}));
+      if(method==='DELETE'&&id)return answer(200,await change(state=>{removePromo(state,id);return codes(state);}));
+      return false;
     }
     if(path==='/api/admin/members') {
       if(method==='GET')return answer(200,list(await store.read()));
@@ -146,12 +157,12 @@ export async function createAPI({store,env,directory,google}) {
     }
     if(path==='/api/logout' && method==='POST') {await auth.require(req,true);await auth.logout(req,res);json(res,200,{ok:true});return;}
     if(path==='/api/catalogue' && method==='GET') {json(res,200,catalogue(await store.light(),url.searchParams.get('dari'),hariIni()));return;}
-    if(path.startsWith('/api/pesanan')&&await sales.buyer(req,res,path,method))return;
+    if((path==='/api/promo'||path.startsWith('/api/pesanan'))&&await sales.buyer(req,res,path,method,url))return;
     if(path.startsWith('/api/admin/')) {
       const current=await currentSession(req,true,!['GET','HEAD'].includes(method));
       const customer=current.role==='customer', member=current.role==='member';
       // Someone else's invitation is not refused but simply not there, so its existence stays private as well.
-      const ownRecord=(state,id)=>{const record=findRecord(state,id);if(member&&record.ownerId!==current.memberId||current.customerId&&record.customerId!==current.customerId)throw new AppError('Undangan tidak ditemukan.',404);return record;};
+      const ownRecord=(state,id)=>{const record=findRecord(state,id);if(member&&record.ownerId!==current.memberId||current.customerId&&record.customerId!==current.customerId)throw new AppError('Undangan tidak ditemukan.',404);if(customer)checkHandedOver(record);return record;};
       const theirs=path.match(/^\/api\/admin\/invitations\/([a-zA-Z0-9-]+)(?:\/(?:publish|unpublish|responses))?$/)?.[1];
       if(customer && (!editorRoute || !(theirs && (current.customerId || theirs===current.invitationId) || ['/api/admin/uploads','/api/admin/uploads/sign','/api/admin/uploads/complete'].includes(path))))throw new AppError('Anda hanya dapat mengelola undangan sendiri.',403);
       const scope=current.customerId?customerScope(current.customerId):customer?current.invitationId:member?memberScope(current.memberId):null;
@@ -163,9 +174,10 @@ export async function createAPI({store,env,directory,google}) {
       if(path==='/api/admin/invitations' && method==='POST') {
         const input=await readJSON(req);
         if(!input || typeof input!=='object' || Array.isArray(input))throw new AppError('Isi undangan tidak valid.');
+        if(member&&hiddenDesigns(await store.read()).includes(input.templateId))throw new AppError('Desain ini sedang tidak ditawarkan.',404);
         const record=blankRecord(input.templateId,member?current.memberId:null), issued=await issueAccess();record.access=issued.access;
         await store.change(state=>{checkPrincipal(state,current);if(state.invitations.length>=1000)throw new AppError('Batas 1.000 undangan tercapai.');state.invitations.push(record);});
-        json(res,201,{...editorRecord(record),credentials:issued.credentials});return;
+        json(res,201,{...editorRecord(record,false,await store.read()),credentials:issued.credentials});return;
       }
       if(path==='/api/admin/uploads' && method==='POST') {
         throttle(`upload:${current.username}`,80);
@@ -194,7 +206,9 @@ export async function createAPI({store,env,directory,google}) {
       if(match) {
         const [,id,action]=match;
         if(method==='GET' && (!action || action==='responses')) {
-          const state=await store.read(), record=ownRecord(state,id);
+          const state=await store.read(), mine=customer&&!action&&state.invitations.find(item=>item.id===id&&inProgress(item)&&(current.customerId?item.customerId===current.customerId:item.id===current.invitationId));
+          if(mine){json(res,200,progress(state,mine));return;}
+          const record=ownRecord(state,id);
           json(res,200,action==='responses'?{responses:record.responses}:editorRecord(record,customer,state));return;
         }
         const input=await readJSON(req);
@@ -221,9 +235,11 @@ export async function createAPI({store,env,directory,google}) {
             if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length>80 || slug.length<3) throw new AppError('Tautan undangan memakai 3–80 huruf kecil, angka, atau tanda hubung.');
             if(record.publishedAt && slug!==record.slug) throw new AppError('Tautan undangan yang pernah diterbitkan tetap agar tautan tamu tidak rusak.');
             if(state.invitations.some(item=>item.id!==id&&item.slug===slug)) throw new AppError('Tautan itu sudah dipakai undangan lain.',409);
-            const draft=validateInvitation(input.draft,id,allowedAssets(state,record,current)), tier=tierOf(getTemplate(draft.templateId));
+            const draft=validateInvitation(input.draft,id,allowedAssets(state,record,current));
             // The share was worked out for the design it was published with; a member may not move it to another price afterwards.
-            if(member&&record.fee&&tier!==record.fee.tier)throw new AppError(`Undangan ini sudah ${record.fee.payout?'dibayar':'terbit'} dengan harga ${TINGKAT[record.fee.tier]}. Untuk pindah ke desain ${TINGKAT[tier]}, hubungi pengelola Aksara Invitation.`,403);
+            if(member&&draft.templateId!==record.draft.templateId&&hiddenDesigns(state).includes(draft.templateId))throw new AppError('Desain itu sedang tidak ditawarkan.',403);
+            if(member&&!mayMove(state,record,draft.templateId))throw new AppError(`Undangan ini sudah ${record.fee.payout?'dibayar':'terbit'}, dan harga desain itu berbeda. Untuk pindah ke sana, hubungi pengelola Aksara Invitation.`,403);
+            if(record.custom&&!customer&&input.custom)saveWork(state,record,input.custom,current.role==='admin');
             record.draft=draft;record.slug=slug;record.revision++;record.updatedAt=new Date().toISOString();
             return editorRecord(record,customer,state);
           });json(res,200,result);return;
@@ -233,6 +249,7 @@ export async function createAPI({store,env,directory,google}) {
             checkPrincipal(state,current);
             const record=ownRecord(state,id);checkRevision(record,input.revision);
             if(action==='publish') {
+              if(member&&inProgress(record))throw new AppError('Undangan custom diterbitkan pertama kali oleh pengelola Aksara Invitation.',403);
               const draft=validateInvitation(record.draft,id,state.assets);
               if(current.customerId&&draft.couple.some(person=>/^Mempelai (Wanita|Pria)$/.test(person.name)||/^Nama lengkap mempelai (wanita|pria)$/.test(person.fullName)))throw new AppError('Isi nama kedua mempelai dulu sebelum menerbitkan.');
               if(draft.sections.gifts&&!draft.accounts.length)throw new AppError('Tambahkan rekening terlebih dahulu atau matikan bagian Hadiah digital.');

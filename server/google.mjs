@@ -4,7 +4,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { AppError } from './schema.mjs';
 import { byGoogle, customerPrincipal, customerScope } from './customers.mjs';
 
-const COOKIE = 'aksara_google', BACK = /^\/(masuk|pesan\/[a-z0-9-]{1,60}(\?dari=[a-z0-9-]{1,40})?)$/;
+const COOKIE = 'aksara_google', BACK = /^\/(masuk|pesan\/[a-z0-9-]{1,60}(\?(dari=[a-z0-9-]{1,40})?(&?kode=[A-Z0-9-]{3,20})?)?)$/;
 export const googleReady = env => Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim());
 const same = (a, b) => { const [x, y] = [a, b].map(value => createHash('sha256').update(String(value)).digest()); return timingSafeEqual(x, y); };
 const nonceOf = state => createHash('sha256').update('nonce:' + state).digest('hex');
@@ -14,7 +14,8 @@ export function createGoogle({ store, auth, env, throttle, visitor, google = {} 
   const secure = env.APP_ORIGIN?.startsWith('https://'), origin = req => env.APP_ORIGIN || `http://${req.headers.host}`;
   const cookie = (value, age) => `${COOKIE}=${value}; Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=${age}${secure ? '; Secure' : ''}`;
   /** The session cookie is not sent on a journey that began at Google, so the last step has to begin on this site. */
-  function land(res, path) {
+  function land(res, to) {
+    const path = to.replaceAll('&', '&amp;');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="refresh" content="0;url=${path}"/><title>Masuk · Aksara Invitation</title></head><body><p><a href="${path}">Lanjutkan</a></p></body></html>`);
   }
@@ -37,7 +38,7 @@ export function createGoogle({ store, auth, env, throttle, visitor, google = {} 
       res.writeHead(302, { Location: `${page}?${ask}`, 'Set-Cookie': cookie(`${state}.${Buffer.from(to).toString('base64url')}`, 600), 'Cache-Control': 'no-store' }); res.end(); return true;
     }
     const [state = '', kept = ''] = (req.headers.cookie?.split(';').map(part => part.trim()).find(part => part.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1) || '').split('.');
-    const asked = Buffer.from(kept, 'base64url').toString(), to = BACK.test(asked) ? asked : '/masuk', failed = why => { res.setHeader('Set-Cookie', cookie('', 0)); land(res, `${to}${to.includes('?') ? '&amp;' : '?'}google=${why}`); return true; };
+    const asked = Buffer.from(kept, 'base64url').toString(), to = BACK.test(asked) ? asked : '/masuk', failed = why => { res.setHeader('Set-Cookie', cookie('', 0)); land(res, `${to}${to.includes('?') ? '&' : '?'}google=${why}`); return true; };
     // Without this check somebody could sign a visitor in to an account that is not theirs.
     if (!state || !same(state, url.searchParams.get('state'))) return failed('ulang');
     const code = url.searchParams.get('code'); if (!code) return failed('batal');

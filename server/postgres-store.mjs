@@ -51,6 +51,8 @@ export async function createPostgresStore({env}) {
       if (!has('payment', 'id')) await client.query('CREATE TABLE undangan.payment (id smallint PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL)');
       if (!has('invitations', 'customer_id')) await client.query('ALTER TABLE undangan.invitations ADD COLUMN customer_id text');
       if (!has('customers', 'id')) await client.query('CREATE TABLE undangan.customers (id text PRIMARY KEY, data jsonb NOT NULL)');
+      if (!has('invitations', 'custom')) await client.query('ALTER TABLE undangan.invitations ADD COLUMN custom jsonb');
+      if (!has('promos', 'id')) await client.query('CREATE TABLE undangan.promos (id text PRIMARY KEY, data jsonb NOT NULL)');
       if (!has('orders', 'id')) await client.query('CREATE TABLE undangan.orders (id text PRIMARY KEY, data jsonb NOT NULL)');
     }, {write:true});
   } catch (error) { await pool.end(); throw error; }
@@ -91,7 +93,8 @@ async function readOffice(client) {
   const {rows:settings} = await client.query('SELECT data FROM undangan.settings');
   const {rows:payment} = await client.query('SELECT data FROM undangan.payment');
   const {rows:orders} = await client.query("SELECT id, data FROM undangan.orders ORDER BY data->>'createdAt', id");
-  return {members:members.map(row => ({id:row.id, ...row.data})), settings:settings[0]?.data, payment:payment[0]?.data, orders:orders.map(row => ({id:row.id, ...row.data}))};
+  const {rows:promos} = await client.query("SELECT id, data FROM undangan.promos ORDER BY data->>'createdAt', id");
+  return {promos:promos.map(row => ({id:row.id, ...row.data})), members:members.map(row => ({id:row.id, ...row.data})), settings:settings[0]?.data, payment:payment[0]?.data, orders:orders.map(row => ({id:row.id, ...row.data}))};
 }
 async function readState(client) {
   const {rows:admins} = await client.query('SELECT username, password_hash FROM undangan.admins');
@@ -108,7 +111,7 @@ async function readState(client) {
     version:1,
     admin:admins[0] ? {username:admins[0].username, password:admins[0].password_hash} : null,
     assets:assets.map(row => ({id:row.id, kind:row.kind, name:row.name, size:Number(row.size), mime:row.mime, createdAt:iso(row.created_at), provider:row.provider, url:row.url, ...(row.invitation_id == null ? {} : {invitationId:row.invitation_id}), ...(row.public_id == null ? {} : {publicId:row.public_id})})),
-    invitations:invitations.map(row => ({id:row.id, slug:row.slug, revision:row.revision, createdAt:iso(row.created_at), updatedAt:iso(row.updated_at), publishedAt:iso(row.published_at), draft:row.draft, published:row.published, ...(row.access == null ? {} : {access:row.access}), ...(row.owner_id == null ? {} : {ownerId:row.owner_id}), ...(row.fee == null ? {} : {fee:row.fee}), ...(row.customer_id == null ? {} : {customerId:row.customer_id}), responses:grouped.get(row.id) || []})),
+    invitations:invitations.map(row => ({id:row.id, slug:row.slug, revision:row.revision, createdAt:iso(row.created_at), updatedAt:iso(row.updated_at), publishedAt:iso(row.published_at), draft:row.draft, published:row.published, ...(row.access == null ? {} : {access:row.access}), ...(row.owner_id == null ? {} : {ownerId:row.owner_id}), ...(row.fee == null ? {} : {fee:row.fee}), ...(row.customer_id == null ? {} : {customerId:row.customer_id}), ...(row.custom == null ? {} : {custom:row.custom}), responses:grouped.get(row.id) || []})),
     customers:customers.map(row => ({id:row.id, ...row.data})),
     ...await readOffice(client),
   });
@@ -132,7 +135,7 @@ async function syncRows(client, table, keys, before, after) {
 }
 async function persist(client, before, after) {
   const adminRows = state => state.admin ? [{id:1, username:state.admin.username, password_hash:state.admin.password}] : [];
-  const invitationRows = state => state.invitations.map((item, position) => ({id:item.id, slug:item.slug, revision:item.revision, created_at:item.createdAt, updated_at:item.updatedAt, published_at:item.publishedAt, draft:item.draft, published:item.published, access:item.access ?? null, owner_id:item.ownerId ?? null, fee:item.fee ?? null, customer_id:item.customerId ?? null, position}));
+  const invitationRows = state => state.invitations.map((item, position) => ({id:item.id, slug:item.slug, revision:item.revision, created_at:item.createdAt, updated_at:item.updatedAt, published_at:item.publishedAt, draft:item.draft, published:item.published, access:item.access ?? null, owner_id:item.ownerId ?? null, fee:item.fee ?? null, customer_id:item.customerId ?? null, custom:item.custom ?? null, position}));
   const assetRows = state => state.assets.map((item, position) => ({id:item.id, kind:item.kind, name:item.name, size:item.size, mime:item.mime, created_at:item.createdAt, provider:item.provider, url:item.url, public_id:item.publicId ?? null, invitation_id:item.invitationId ?? null, position}));
   const responseRows = state => state.invitations.flatMap(item => item.responses.map((response, position) => ({invitation_id:item.id, id:response.id, name:response.name, attendance:response.attendance, guests:response.guests, message:response.message, visible:response.visible, created_at:response.createdAt, figure:response.figure ?? null, position})));
   const memberRows = state => state.members.map(({id, ...data}, position) => ({id, data, position}));
@@ -144,6 +147,8 @@ async function persist(client, before, after) {
   await syncRows(client, 'settings', ['id'], settingsRows(before), settingsRows(after));
   await syncRows(client, 'payment', ['id'], [{id:1, data:before.payment}], [{id:1, data:after.payment}]);
   await syncRows(client, 'customers', ['id'], customerRows(before), customerRows(after));
+  const promoRows = state => state.promos.map(({id, ...data}) => ({id, data}));
+  await syncRows(client, 'promos', ['id'], promoRows(before), promoRows(after));
   await syncRows(client, 'orders', ['id'], orderRows(before), orderRows(after));
   await syncRows(client, 'invitations', ['id'], invitationRows(before), invitationRows(after));
   await syncRows(client, 'assets', ['id'], assetRows(before), assetRows(after));

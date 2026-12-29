@@ -51,17 +51,31 @@ Mati sampai kedua variabel di bawah diisi. Setelah diisi, tombolnya muncul sendi
 - Google menolak dibuka di dalam aplikasi seperti Instagram dan TikTok. Di sana tombolnya diganti dengan saran membuka Chrome atau Safari, dan username serta password tetap bisa dipakai.
 - Pengelola dan anggota tetap masuk dengan username dan password.
 
+## Katalog, kode promo, dan undangan custom
+
+Semuanya diatur di admin, menu **Katalog**.
+
+- **Kategori:** dibuat, diganti namanya, diurutkan, dan dihapus sendiri. Setiap desain masuk ke satu kategori. Kategori yang dihapus tidak menghapus desainnya; desainnya pindah ke kategori lain. Desain baru yang ditambahkan ke kode otomatis masuk ke kategori bawaannya (`group` di `src/templates.js`) dan belum punya harga.
+- **Harga per desain:** diisi di baris masing-masing. **Satu harga untuk semua** mengisi seluruh desain di satu kategori sekaligus, lalu tetap bisa diubah satu per satu. Tidak ada yang berubah di katalog sampai **Simpan katalog** ditekan. Desain tanpa harga menampilkan "Tanya harga".
+- **Tampil:** desain yang dimatikan hilang dari katalog dan tidak bisa dipesan, tetapi undangan yang sudah memakainya tetap jalan. Hanya pengelola yang bisa membuat undangan dengan desain itu, misalnya desain yang dibuat khusus untuk satu pasangan.
+- **Undangan custom:** kartu tersendiri di katalog. Kalau harganya kosong, tombolnya **Konsultasi lewat WhatsApp**. Kalau diisi, pembeli menulis keinginannya, membayar, lalu masuk ke halaman status.
+- **Pengerjaan custom:** pembeli hanya melihat status, perkiraan selesai, dan kabar yang ditulis di tab **Pengerjaan**. API menolak permintaan lainnya. Undangannya terbuka setelah pengelola **menerbitkannya pertama kali**; anggota tidak bisa menerbitkannya. Untuk pesanan lewat WhatsApp, buat sesinya di **Undangan → Buat undangan → Custom**. Isinya memakai salah satu desain di `src/templates.js`; desain yang benar-benar baru ditambahkan dulu ke kode.
+- **Kode promo:** potongan rupiah atau persen (1 sampai 90), dengan atau tanpa tanggal berakhir (menurut WIB, sampai pukul 23.59). Satu kode untuk satu pesanan. Harga setelah dipotong paling rendah Rp1.000. Kode baru berlaku di katalog anggota kalau pilihannya dinyalakan, karena bagian anggota dihitung dari harga yang dibayar pembeli. Tautan `/pesan/ID-DESAIN?kode=KODE` langsung memasang kodenya.
+- Kode diperiksa di server saat pesanan dibuat. Pesanan menyimpan salinan potongannya, jadi mengubah atau menghapus kode tidak mengubah pesanan yang sudah ada.
+
+Aturannya ada di `server/shop.mjs` dan `server/custom.mjs`. Saat pertama kali terhubung, aplikasi menambah tabel `promos` dan kolom `custom` di `invitations`. Harga dua tingkat dari versi sebelumnya (Klasik dan Istimewa) otomatis menjadi harga awal setiap desain.
+
 ## Harga, anggota, dan bagi hasil
 
 Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pembeli** hanya membuka undangannya sendiri.
 
-- **Harga:** dua tingkat, **Klasik** (Floral Reverie, Sunset Bloom, Monochrome Vows, Champagne Vows) dan **Istimewa** (desain lainnya; `tier` di `src/templates.js`). Setiap kartu katalog menampilkan harga sekarang dan harga normal yang dicoret. Selisihnya awalnya Rp100.000. Selama harga belum diisi, kartu menampilkan "Tanya harga".
-- **Promo sampai tanggal:** setelah tanggal itu lewat, harga normal yang berlaku dan coretannya hilang. Tanpa tanggal, coretannya tampil terus. Tanggal dihitung menurut WIB.
+- **Harga coret:** setiap kartu katalog menampilkan harga sekarang dan harga normal yang dicoret. Selisihnya awalnya Rp100.000.
+- **Coretan sampai tanggal:** setelah tanggal itu lewat, harga normal yang berlaku dan coretannya hilang. Tanpa tanggal, coretannya tampil terus. Tanggal dihitung menurut WIB.
 - **Sorotan:** paling banyak enam desain baru atau musiman, tampil di halaman depan tepat di bawah bagian adat. Judul, kalimat, label, urutan, dan tanggal selesainya diatur di admin.
 - **Anggota:** pengelola membuat akunnya dan bisa menonaktifkannya. Password hanya ditampilkan sekali. Kalau dinonaktifkan, sesi anggota langsung berakhir dan tautan katalognya menampilkan katalog biasa; undangan pembelinya tetap jalan.
 - **Tautan katalog anggota:** `/dari/KODE`. Tampilannya sama dengan halaman depan, dengan harga dan nomor WhatsApp anggota itu.
-- **Harga anggota:** anggota mengatur harganya sendiri. Harga pengelola adalah batas terendah, diperiksa di server. Kalau pengelola menaikkan harga, harga anggota yang di bawahnya ikut naik.
-- **Potongan:** awalnya 10%, dihitung dari harga jual anggota saat undangannya **pertama kali** terbit. Angkanya tetap walaupun harga berubah kemudian. Anggota langsung melihat simulasinya setelah masuk.
+- **Harga anggota:** anggota mengatur harganya sendiri per desain, atau sekaligus per kategori. Harga pengelola adalah batas terendah, diperiksa di server. Kalau pengelola menaikkan harga, harga anggota yang di bawahnya ikut naik.
+- **Potongan:** awalnya 10%, dihitung dari harga jual anggota saat undangannya **pertama kali** terbit. Untuk penjualan di web, dihitung dari harga yang dibayar, sesudah kode promo. Angkanya tetap walaupun harga berubah kemudian. Anggota langsung melihat simulasinya setelah masuk.
 - **Bagi hasil:** penjualan yang dibayar di web tercatat sebagai uang yang harus ditransfer pengelola ke anggota, ke rekening yang diisi anggota sendiri. Penjualan lewat WhatsApp anggota tercatat sebagai potongan yang disetor anggota. Aplikasi hanya mencatat; transfernya dilakukan sendiri.
 
 Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. Saat pertama kali terhubung, aplikasi menambah tabel `members`, `settings`, `orders`, dan `payment` serta kolom `owner_id` dan `fee` di `invitations` secara otomatis (`server/postgres-store.mjs`). Data yang sudah ada tidak diubah, dan versi lama aplikasi mengabaikan tambahan ini. Tidak ada variabel lingkungan baru.
@@ -73,7 +87,7 @@ Awalnya mati, dan tombol Pesan membuka WhatsApp. Setelah dinyalakan di **Pesanan
 1. Pembeli memilih desain di `/pesan/ID-DESAIN` (dari tautan anggota: `?dari=KODE`), lalu membuat akun atau masuk. Tanpa akun, pesanan tidak bisa dibuat.
 2. Situs membuat QRIS sesuai harga, ditambah 1 sampai 500 rupiah. Tidak ada dua pesanan yang menunggu nominal yang sama, dan nominal itu tetap dicadangkan sehari setelah waktunya habis.
 3. Pendengar di VPS melaporkan pembayaran masuk ke `POST /api/pendengar`. Pesanan yang nominalnya sama menjadi lunas, dan halaman `/bayar/...` berubah sendiri.
-4. Undangannya langsung muncul di akun pembeli untuk diisi, juga di daftar penjualnya. Bagian anggota tercatat di **Bagi hasil**.
+4. Undangannya langsung muncul di akun pembeli untuk diisi, juga di daftar penjualnya. Undangan custom menampilkan status pengerjaan dulu. Bagian anggota tercatat di **Bagi hasil**.
 
 Pemasangan di VPS: [tools/pendengar-gopay](tools/pendengar-gopay/README.md). Kalau pendengar diam, pengelola menandai pesanan lunas sendiri.
 
@@ -294,16 +308,19 @@ src/aksara-bali.js                        Alih aksara Bali untuk nama mempelai
 src/aksara-batak.js                       Alih aksara Batak Toba untuk nama mempelai
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
-src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, dan beranda anggota
+src/admin-katalog.js        Halaman katalog, kode promo, dan harga anggota
+src/admin-kantor.js, src/admin-ikon.js    Halaman sorotan, anggota, dan beranda anggota
 src/admin-pesanan.js        Halaman pesanan, pengaturan pembayaran, dan bagi hasil
 pesan.html, src/pesan.js    Halaman pesan dan bayar untuk pembeli
 src/qris.js                 Membaca QRIS statis dan mengisinya dengan nominal
 server/customers.mjs        Akun pembeli: daftar, masuk, ganti password; server/google.mjs untuk masuk dengan Google
 src/admin-pembeli.js        Undanganku dan Akun untuk pembeli; src/akun.js untuk tombol Google
 privasi.html                Data yang disimpan, ditautkan dari halaman daftar
+server/shop.mjs             Kategori, harga per desain, sorotan, dan kode promo
+server/custom.mjs           Undangan custom: status untuk pembeli, catatan untuk pengelola
 server/orders.mjs           Pesanan, kode unik, pencocokan pembayaran; server/orders-api.mjs untuk rutenya
 tools/pendengar-gopay/      Pendengar pembayaran untuk VPS
-src/harga.js                              Harga, harga coret, dan potongan; dipakai server dan browser
+src/harga.js                              Harga, harga coret, kode promo, dan potongan; dipakai server dan browser
 src/foto-tempat.js                        Daftar tempat foto di setiap desain
 src/foto-editor.js, src/foto-langsung.js  Editor foto di admin, dan bagiannya yang berjalan di dalam undangan
 src/portraits.js                          Normalisasi potret dan posisi foto dalam bingkai

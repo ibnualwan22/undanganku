@@ -83,7 +83,7 @@ export function ownPage(state, customer, { summary, statusOf }, now = Date.now()
   const seller = id => { const member = state.members.find(item => item.id === id); return member ? { name: member.name, phone: member.phone } : null; };
   return {
     account: { name: customer.name, phone: customer.phone, username: customer.username, email: customer.google?.email || '' },
-    invitations: state.invitations.filter(item => item.customerId === customer.id).map(record => { const { ownerId, fee, ...rest } = summary(record); return { ...rest, seller: seller(ownerId) }; }),
+    invitations: state.invitations.filter(item => item.customerId === customer.id).map(record => { const { ownerId, fee, ...rest } = summary(record); return { ...rest, ...(rest.status === 'proses' ? { eta: record.custom.eta } : {}), seller: seller(ownerId) }; }),
     orders: state.orders.filter(item => item.customerId === customer.id && statusOf(item, now) === 'menunggu').map(order => ({ code: order.code, token: order.token, templateId: order.templateId, amount: order.amount, expiresAt: order.expiresAt, seller: seller(order.ownerId) })),
   };
 }

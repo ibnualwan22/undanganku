@@ -7,21 +7,19 @@ import { createServer } from 'node:http';
 import { createStore } from '../server/store.mjs';
 import { createAPI, json } from '../server/api.mjs';
 import { angka, hargaKini, potong, rupiah, setelanAwal } from '../src/harga.js';
-import { availableTemplates, tierOf } from '../src/templates.js';
+import { shopInput } from './toko.mjs';
+import { shopOf } from '../server/shop.mjs';
 
-test('price groups: the four plain designs are Klasik, everything else Istimewa', () => {
-  assert.deepEqual(availableTemplates.filter(item => tierOf(item) === 'klasik').map(item => item.id).sort(), ['champagne-vows', 'floral-reverie', 'monochrome-vows', 'sunset-bloom']);
-});
 test('the struck price is always the normal price, and becomes the real one after the promo', () => {
-  const settings = { ...setelanAwal(), prices: { klasik: 99000, istimewa: 149000 } };
-  assert.deepEqual(hargaKini(settings, 'klasik'), { now: 99000, normal: 199000 });
-  assert.deepEqual(hargaKini(settings, 'klasik', { prices: { klasik: 150000 } }), { now: 150000, normal: 250000 });
-  assert.deepEqual(hargaKini(settings, 'istimewa', { prices: { istimewa: 1000 } }), { now: 149000, normal: 249000 }, 'never below the admin');
-  assert.deepEqual(hargaKini({ ...settings, strike: 0 }, 'klasik'), { now: 99000, normal: null });
+  const plain = 'floral-reverie', rich = 'truntum', settings = { ...setelanAwal(), ...{ shop: shopInput(99000, 149000) } };
+  assert.deepEqual(hargaKini(settings, plain), { now: 99000, normal: 199000 });
+  assert.deepEqual(hargaKini(settings, plain, { asks: { [plain]: 150000 } }), { now: 150000, normal: 250000 });
+  assert.deepEqual(hargaKini(settings, rich, { asks: { [rich]: 1000 } }), { now: 149000, normal: 249000 }, 'never below the admin');
+  assert.deepEqual(hargaKini({ ...settings, strike: 0 }, plain), { now: 99000, normal: null });
   const promo = { ...settings, promoUntil: '2027-01-31' };
-  assert.deepEqual(hargaKini(promo, 'klasik', null, '2027-01-31'), { now: 99000, normal: 199000 });
-  assert.deepEqual(hargaKini(promo, 'klasik', null, '2027-02-01'), { now: 199000, normal: null });
-  assert.equal(hargaKini(setelanAwal(), 'klasik'), null);
+  assert.deepEqual(hargaKini(promo, plain, null, '2027-01-31'), { now: 99000, normal: 199000 });
+  assert.deepEqual(hargaKini(promo, plain, null, '2027-02-01'), { now: 199000, normal: null });
+  assert.equal(hargaKini(setelanAwal(), plain), null); assert.equal(hargaKini(settings, 'custom'), null); assert.equal(hargaKini(settings, 'tidak-ada'), null);
   assert.equal(angka('Rp 149.000'), 149000); assert.equal(angka(' '), null); assert.equal(rupiah(149000), 'Rp149.000');
   assert.deepEqual(potong(149000, 10), { cut: 14900, keep: 134100 });
 });
@@ -69,16 +67,16 @@ test('members sell, earn and settle inside their own corner', async t => {
     await t.test('a sale before there is a price gets its share once the price is known', async () => {
       own = { ...own, ...await ok(rina, `/api/admin/invitations/${own.id}/publish`, 'POST', { revision: own.revision }) };
       let fee = (await ok(admin, '/api/admin/fees')).fees[0]; assert.equal(fee.price, null); assert.equal((await ask(admin, '/api/admin/fees', 'PATCH', { ids: [own.id], paid: true })).status, 400);
-      for (const bad of [{ prices: { klasik: 0 }, percent: 10 }, { prices: { klasik: 1 }, percent: 60 }, { prices: { klasik: 99_000_000 }, percent: 10 }, { prices: {}, percent: 10, promoUntil: 'besok' }]) assert.equal((await ask(admin, '/api/admin/settings', 'PUT', bad)).status, 400, JSON.stringify(bad));
-      const { settings } = await ok(admin, '/api/admin/settings', 'PUT', { prices: { klasik: '99.000', istimewa: '149.000' }, strike: '100.000', percent: 10, promoUntil: '' }); assert.deepEqual(settings.prices, { klasik: 99000, istimewa: 149000 });
+      for (const bad of [shopInput(0, 1000), shopInput(1000, 1000, { percent: 60 }), shopInput(99_000_000, 1000), shopInput(1000, 1000, { promoUntil: 'besok' }), {}]) assert.equal((await ask(admin, '/api/admin/settings', 'PUT', bad)).status, 400, JSON.stringify(bad));
+      const { settings } = await ok(admin, '/api/admin/settings', 'PUT', shopInput('99.000', '149.000', { strike: '100.000' })); assert.deepEqual([settings.shop.designs['floral-reverie'], settings.shop.designs.truntum], [{ category: 'bunga', price: 99000, hidden: false }, { category: 'adat', price: 149000, hidden: false }]);
       [fee] = (await ok(rina, '/api/admin/fees')).fees; assert.equal(fee.price, 99000); assert.equal(fee.amount, 9900); assert.equal((await ok(dimas, '/api/admin/fees')).fees.length, 0);
     });
     await t.test('own prices never go below the admin; the share follows the price of that day and is counted once', async () => {
-      assert.equal((await ask(rina, '/api/admin/me', 'PUT', { prices: { klasik: 98999, istimewa: 149000 } })).status, 400);
-      const me = await ok(rina, '/api/admin/me', 'PUT', { prices: { klasik: 99000, istimewa: 200000 }, phone: '0813-1111-2222' }); assert.deepEqual(me.member.prices, { klasik: null, istimewa: 200000 }); assert.deepEqual(me.member.sells, { klasik: 99000, istimewa: 200000 }); assert.equal(me.member.phone, '6281311112222');
+      assert.equal((await ask(rina, '/api/admin/me', 'PUT', { asks: { 'floral-reverie': 98999 } })).status, 400);
+      const me = await ok(rina, '/api/admin/me', 'PUT', { asks: { 'floral-reverie': 99000, truntum: 200000, priangan: '200.000', custom: 90000, 'tidak-ada': 5 }, phone: '0813-1111-2222' }); assert.deepEqual(me.member.asks, { truntum: 200000, priangan: 200000 }); assert.deepEqual(me.member.above, [{ id: 'truntum', base: 149000, price: 200000 }, { id: 'priangan', base: 149000, price: 200000 }]); assert.equal(me.member.phone, '6281311112222');
       let next = await ok(rina, '/api/admin/invitations', 'POST', { templateId: 'truntum' });
       next = { ...next, ...await ok(rina, `/api/admin/invitations/${next.id}/publish`, 'POST', { revision: next.revision }) }; assert.equal(next.fee.amount, 20000);
-      await ok(admin, '/api/admin/settings', 'PUT', { prices: { klasik: 99000, istimewa: 300000 }, strike: 100000, percent: 10 });
+      await ok(admin, '/api/admin/settings', 'PUT', shopInput(99000, 300000));
       next = { ...next, ...await ok(rina, `/api/admin/invitations/${next.id}/publish`, 'POST', { revision: next.revision }) }; assert.equal(next.fee.amount, 20000, 'publishing again costs nothing more');
       const record = await ok(rina, `/api/admin/invitations/${next.id}`), moved = structuredClone(record); moved.draft.templateId = 'sunset-bloom'; moved.draft.decoration = '/assets/sunset-bloom.webp'; assert.equal((await ask(rina, `/api/admin/invitations/${next.id}`, 'PUT', moved)).status, 403);
       record.draft.templateId = 'priangan'; assert.equal((await ask(rina, `/api/admin/invitations/${next.id}`, 'PUT', record)).status, 200, 'another design at the same price is fine');
@@ -87,14 +85,14 @@ test('members sell, earn and settle inside their own corner', async t => {
       const direct = await ok(admin, '/api/admin/invitations', 'POST', { templateId: 'lamiang' }); await ok(admin, `/api/admin/invitations/${direct.id}/publish`, 'POST', { revision: direct.revision }); assert.equal((await ok(admin, '/api/admin/fees')).fees.length, 2, 'the admin owes nothing');
     });
     await t.test('the public catalogue shows the member behind the link, and nothing private', async () => {
-      const main = await ok(null, '/api/catalogue'); assert.equal(main.seller, null); assert.deepEqual(main.prices.istimewa, { now: 300000, normal: 400000 }); assert.equal(main.featured, null);
-      const mine = await ok(null, '/api/catalogue?dari=RINA'); assert.deepEqual(mine.seller, { name: 'Rina', phone: '6281311112222', code: 'rina' }); assert.equal(mine.prices.istimewa.now, 300000, 'raised with the new floor');
+      const main = await ok(null, '/api/catalogue'); assert.equal(main.seller, null); assert.deepEqual(main.designs.truntum, { category: 'adat', price: { now: 300000, normal: 400000 } }); assert.equal(main.featured, null);
+      const mine = await ok(null, '/api/catalogue?dari=RINA'); assert.deepEqual(mine.seller, { name: 'Rina', phone: '6281311112222', code: 'rina' }); assert.equal(mine.designs.truntum.price.now, 300000, 'raised with the new floor');
       assert.equal((await ok(null, '/api/catalogue?dari=siapa')).seller, null); assert.ok(!JSON.stringify(mine).includes('username'));
     });
     await t.test('featured designs are checked, ordered and end on their day', async () => {
       const featured = { on: true, title: 'Baru bulan ini', intro: 'Dua desain adat terbaru.', until: '', items: [{ id: 'lamiang', label: 'Baru' }, { id: 'ragi-hotang' }, { id: 'lamiang' }] };
       assert.equal((await ask(admin, '/api/admin/settings', 'PUT', { featured: { ...featured, items: [{ id: 'tidak-ada' }] } })).status, 400); assert.equal((await ask(admin, '/api/admin/settings', 'PUT', { featured: { ...featured, items: [] } })).status, 400);
-      const { settings } = await ok(admin, '/api/admin/settings', 'PUT', { featured }); assert.equal(settings.prices.klasik, 99000, 'prices stay as they are');
+      const { settings } = await ok(admin, '/api/admin/settings', 'PUT', { featured }); assert.equal(settings.shop.designs['floral-reverie'].price, 99000, 'prices stay as they are');
       assert.deepEqual((await ok(null, '/api/catalogue')).featured.items, [{ id: 'lamiang', label: 'Baru' }, { id: 'ragi-hotang', label: '' }]);
       await ok(admin, '/api/admin/settings', 'PUT', { featured: { ...featured, until: '2020-01-01' } }); assert.equal((await ok(null, '/api/catalogue')).featured, null);
     });
@@ -106,7 +104,7 @@ test('members sell, earn and settle inside their own corner', async t => {
     });
     await t.test('data from before members existed opens with empty defaults', async () => {
       const path = join(directory, 'store.json'), old = JSON.parse(await readFile(path, 'utf8')); delete old.members; delete old.settings; await writeFile(path, JSON.stringify(old));
-      store = await createStore(directory); assert.deepEqual((await store.read()).members, []); assert.deepEqual((await store.read()).settings, setelanAwal());
+      store = await createStore(directory); assert.deepEqual((await store.read()).members, []); assert.deepEqual((await store.read()).settings, { ...setelanAwal(), shop: shopOf({}) });
     });
   } finally { await new Promise(done => server.close(done)); await store.close(); await rm(directory, { recursive: true, force: true }); }
 });
