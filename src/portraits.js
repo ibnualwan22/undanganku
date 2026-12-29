@@ -14,6 +14,17 @@ export function portraitStyle(value) {
   const p = normalizePortrait(value);
   return `--portrait-x:${p.x}%;--portrait-y:${p.y}%;--portrait-zoom:${p.zoom}`;
 }
+/** The place a couple gave any other photo inside its frame. Nothing at all for a photo nobody moved, so the design decides. */
+export function cropStyle(photo) {
+  if (![photo?.x, photo?.y, photo?.zoom].some(value => typeof value === 'number')) return '';
+  const { x, y, zoom } = normalizePortrait(photo, 2);
+  return `object-position:${x}% ${y}%${zoom > 1 ? `;transform:scale(${zoom});transform-origin:${x}% ${y}%` : ''}`;
+}
+/** Moves the crop with a finger or the mouse: the photo follows the pointer. */
+export function dragCrop({ x, y, zoom }, [dx, dy], [w, h], ratio) {
+  const wide = Math.max(w, h * ratio) * zoom - w, high = Math.max(h, w / ratio) * zoom - h, go = (at, by, room) => room < 1 ? at : Math.round(Math.max(0, Math.min(100, at - by / room * 100)) * 10) / 10;
+  return { x: go(x, dx, wide), y: go(y, dy, high) };
+}
 // Changing design moves only a crop nobody has touched yet.
 export function recropPortraits(couple, from, to) {
   if (isFramed(from) === isFramed(to)) return;

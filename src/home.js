@@ -1,13 +1,20 @@
-import { availableTemplates, groups } from './templates.js';
+import { availableTemplates, groups, tierOf } from './templates.js';
+import { rupiah, tanggal, TINGKAT } from './harga.js';
 import { escapeHTML as e } from './utils.js';
 
 const $ = selector => document.querySelector(selector);
-const contact = message => 'https://wa.me/6281227225453?text=' + encodeURIComponent(message);
 const legacyPreview = new URLSearchParams(location.search).get('preview');
 if (legacyPreview) { const target = new URL('/demo/' + encodeURIComponent(legacyPreview), location.origin), to = new URLSearchParams(location.search).get('to'); if (to) target.searchParams.set('to', to); location.replace(target); }
-for (const link of document.querySelectorAll('[data-consult]')) link.href = contact('Halo Aksara Invitation, saya ingin konsultasi undangan pernikahan digital.');
 $('#current-year').textContent = new Date().getFullYear();
 
+// /dari/KODE is the same page with a member's prices and phone number. Unknown links show the main catalogue.
+const code = location.pathname.match(/^\/dari\/([a-z0-9-]+)\/?$/i)?.[1] || '';
+let seller = null;
+const contact = message => `https://wa.me/${seller?.phone || '6281227225453'}?text=${encodeURIComponent(`Halo ${seller?.name || 'Aksara Invitation'}, ${message}`)}`;
+function link() {
+  for (const a of document.querySelectorAll('[data-consult]')) a.href = contact('saya ingin konsultasi undangan pernikahan digital.');
+  for (const a of document.querySelectorAll('[data-order]')) a.href = contact(`saya tertarik dengan desain ${a.dataset.order}. Boleh dibantu informasi selanjutnya?`);
+}
 const cover = id => `/assets/katalog/${id}.webp`, still = matchMedia('(prefers-reduced-motion: reduce)');
 const kind = category => ({ Floral: 'Bunga', Portrait: 'Potret', 'Arab 3D': 'Arab', Wayang: 'Wayang Jawa', Interaktif: 'Peta pixel' })[category] || category;
 
@@ -47,7 +54,7 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { vi
 
 /* Catalogue, grouped the way couples look for it */
 const order = Object.keys(groups), place = item => order.indexOf(item.group) * 2 + (item.group === 'adat' && !item.category.startsWith('Adat')), designs = [...availableTemplates].sort((a, b) => place(a) - place(b)), grid = $('#catalog-grid'), filters = $('#filters');
-grid.innerHTML = designs.map(item => `<article class="design-card" data-group="${e(item.group)}"><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" width="600" height="800" alt="" loading="lazy"/></a><h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="kind">${e(kind(item.category))}</p><p class="short">${e(item.short)}</p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a href="${e(contact(`Halo Aksara Invitation, saya tertarik dengan desain ${item.name}. Boleh dibantu informasi selanjutnya?`))}" target="_blank" rel="noopener" aria-label="Pesan ${e(item.name)} lewat WhatsApp">Pesan</a></div></article>`).join('');
+grid.innerHTML = designs.map(item => `<article class="design-card" data-group="${e(item.group)}"><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" width="600" height="800" alt="" loading="lazy"/></a><h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="kind">${e(kind(item.category))}</p><p class="price" data-tier="${tierOf(item)}"></p><p class="short">${e(item.short)}</p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${e(item.name)}" href="#" target="_blank" rel="noopener" aria-label="Pesan ${e(item.name)} lewat WhatsApp">Pesan</a></div></article>`).join('');
 filters.innerHTML = [['', 'Semua'], ...Object.entries(groups)].map(([id, label]) => `<button type="button" data-group="${id}" aria-pressed="${!id}">${e(label)}<small>${id ? designs.filter(item => item.group === id).length : designs.length}</small></button>`).join('');
 filters.addEventListener('click', event => {
   const button = event.target.closest('button'); if (!button) return;
@@ -62,3 +69,33 @@ filters.addEventListener('click', event => {
 
 /* Real screens from inside the designs: tools/katalog/gambar.cjs */
 $('#screens').innerHTML = [['priangan', 'Mempelai', 'Foto, nama lengkap, dan orang tua'], ['lamiang', 'Cerita kalian', 'Dari awal bertemu sampai hari ini'], ['truntum', 'Galeri', 'Fotonya berganti sendiri'], ['ragi-hotang', 'Hitung mundur', 'Sampai hari acaranya tiba'], ['palang-pintu', 'Konfirmasi hadir', 'Jawaban dan ucapan tamu tercatat']].map(([id, title, text]) => `<figure><img src="/assets/katalog/isi-${id}.webp" width="520" height="920" alt="" loading="lazy"/><figcaption><b>${title}</b>${text}</figcaption></figure>`).join('');
+
+/* Prices, the featured designs and the member behind the link all come from the admin. */
+const amount = price => price ? `${price.normal ? `<s><span class="sr">Harga normal </span>${rupiah(price.normal)}</s> ` : ''}<strong>${price.normal ? '<span class="sr">sekarang </span>' : ''}${rupiah(price.now)}</strong>` : 'Tanya harga';
+function prices(list, until) {
+  for (const line of document.querySelectorAll('.price')) line.innerHTML = amount(list[line.dataset.tier]);
+  const known = Object.keys(TINGKAT).filter(tier => list[tier]), of = tier => designs.filter(item => tierOf(item) === tier), end = until ? `Harga ini berlaku sampai ${tanggal(until)}.` : '';
+  if (!known.length) return;
+  $('#tiers').innerHTML = known.map(tier => `<p><b>${TINGKAT[tier]}</b><span class="amount">${amount(list[tier])}</span><small>${of(tier).length} desain</small></p>`).join('') + (end ? `<p class="until">${end}</p>` : '');
+  $('#faq-price').textContent = `${known.map(tier => `Desain ${TINGKAT[tier]} ${rupiah(list[tier].now)}`).join(', ')}. ${end ? end + ' ' : ''}Harga setiap desain tertulis di bawah namanya.`;
+}
+function feature({ title, intro, items }) {
+  const picked = items.map(({ id, label }) => ({ label, item: designs.find(item => item.id === id) })).filter(({ item }) => item); if (!picked.length) return;
+  $('#featured-title').textContent = title || 'Sedang kami unggulkan'; $('#featured-intro').textContent = intro; $('#featured-intro').hidden = !intro;
+  $('#featured-list').innerHTML = picked.map(({ item, label }) => `<article><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 64vw, 300px" width="600" height="800" alt="" loading="lazy"/></a>${label ? `<p class="label">${e(label)}</p>` : ''}<h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="price" data-tier="${tierOf(item)}"></p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${e(item.name)}" href="#" target="_blank" rel="noopener" aria-label="Pesan ${e(item.name)} lewat WhatsApp">Pesan</a></div></article>`).join('');
+  $('#featured-list').dataset.count = picked.length; $('#sorotan').hidden = false;
+}
+link();
+try {
+  const answer = await fetch(`/api/catalogue${code ? `?dari=${encodeURIComponent(code)}` : ''}`); if (!answer.ok) throw new Error(answer.status);
+  const found = await answer.json(); seller = found.seller;
+  if (found.featured) feature(found.featured);
+  prices(found.prices, found.promoUntil);
+  if (seller) {
+    // Whoever came through a member stays with that member, also after tapping the logo.
+    for (const brand of document.querySelectorAll('.brand')) brand.href = `/dari/${seller.code}`;
+    $('#seller').textContent = `Pesananmu dilayani ${seller.name}, anggota Kabinet Aksara.`; $('#seller').hidden = false;
+    $('#presented').textContent = `Dipersembahkan oleh Kabinet Aksara. Pesanan di halaman ini dilayani ${seller.name}.`;
+  }
+  link();
+} catch { prices({}, ''); }

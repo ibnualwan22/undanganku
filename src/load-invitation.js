@@ -5,6 +5,8 @@ import { findTemplate, getTemplate } from './templates.js';
 export const route=location.pathname.match(/^\/(u|preview)\/([a-zA-Z0-9-]+)$/);
 export const isLive=route?.[1]==='u';
 export const isPreview=route?.[1]==='preview';
+// Inside the photo editor this page shows the draft on the screen of the editor, saved or not.
+export const studio=(()=>{try{return isPreview&&new URLSearchParams(location.search).has('foto')&&window.parent!==window?window.parent.fotoStudio||null:null;}catch{return null;}})();
 export async function loadInvitation(){
   let data=structuredClone(invitation);
   if (!route) {
@@ -46,7 +48,8 @@ export async function loadInvitation(){
       data.couple[1].portrait={src:portraitDemoAssets[1],x:92,y:42,zoom:1.05};
     }
   }
-  if(route){
+  if(studio)data=studio.draft();
+  else if(route){
     try{
       const response=await fetch(isLive?`/api/invitations/${route[2]}`:`/api/editor/invitations/${route[2]}`);
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Undangan belum tersedia.');
@@ -58,5 +61,6 @@ export async function loadInvitation(){
   data.couplePhoto??=data.gallery?.[0]?.src||'';
   data.coverPhoto??='';data.decoration??=getTemplate(data.templateId).decoration;data.accounts??=[];
   data.music??={src:'',volume:0.4,name:''};
+  if(studio)(await import('./foto-langsung.js')).siapkan(data);
   return data;
 }

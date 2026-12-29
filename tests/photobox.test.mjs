@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapGuests, newInvitation, publicInvitation, validateInvitation, validateResponse } from '../server/schema.mjs';
 import { BINGKAI, bingkaiFor, latar, WARNA } from '../src/photobox-bingkai.js';
-import { dragCrop } from '../src/photobox-editor.js';
+import { dragCrop } from '../src/portraits.js';
 import { fitted, potongan } from '../src/photobox-isi.js';
 import { arah, KERTAS, kebutuhan, MAKS, PAKET, planOf, rapikan, RASIO, SARAN, shownPhotos, susun, tidakPas } from '../src/photobox-susunan.js';
 import { ratioFor, ratioNote, shapeOf, sizeOf } from '../src/photo-ratio.js';

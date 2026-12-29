@@ -41,6 +41,14 @@
     {
       "source": "/akun/",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/dari/:kode",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dari/:kode/",
+      "destination": "/index.html"
     }
   ],
   "functions": {

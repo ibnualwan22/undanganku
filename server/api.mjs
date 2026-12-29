@@ -144,7 +144,7 @@ export async function createAPI({store,env,directory}) {
         json(res,201,{...editorRecord(record),credentials:issued.credentials});return;
       }
       if(path==='/api/admin/uploads' && method==='POST') {
-        throttle(`upload:${req.socket.remoteAddress}`,80);
+        throttle(`upload:${current.username}`,80);
         const type=req.headers['content-type'];
         if(!type?.startsWith('multipart/form-data')) throw new AppError('Pilih file untuk diunggah.',415);
         const body=await readBody(req,21*1024*1024);
@@ -156,11 +156,11 @@ export async function createAPI({store,env,directory}) {
         await store.change(state=>{checkPrincipal(state,current);state.assets.push(asset);});json(res,201,{asset});return;
       }
       if(path==='/api/admin/uploads/sign' && method==='POST') {
-        throttle(`upload-sign:${req.socket.remoteAddress}`,80);
+        throttle(`upload-sign:${current.username}`,80);
         json(res,200,signDirectUpload(await readJSON(req),env,Date.now(),scope));return;
       }
       if(path==='/api/admin/uploads/complete' && method==='POST') {
-        throttle(`upload-complete:${req.socket.remoteAddress}`,120);
+        throttle(`upload-complete:${current.username}`,120);
         const input=await readJSON(req), asset=await completeDirectUpload(input.ticket,env,{scope});
         if(scope)asset.invitationId=scope;
         await store.change(state=>{checkPrincipal(state,current);if(!state.assets.some(item=>item.id===asset.id))state.assets.push(asset);});

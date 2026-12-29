@@ -116,15 +116,15 @@ export async function build({ scene, renderer, data, keys }) {
   const gate = names ? lettering([names.join(' ')], { font: '400 $px Lalezar', size: 420, rtl: true }) : lettering([latin.join(' & ')], { font: '900 $px Kufam', size: 260 }); { const w = Math.min(5.5, 1.75 * gate.ratio); paint(gate, w, '#ffe3cf', m => m.position.set(0, 7.55, .03)); }
 
   // --- portraits and gallery
-  const pictures = [], hang = ({ w, h, position, turn, src, crop, plain, initial }) => {
+  const pictures = [], hang = ({ w, h, position, turn, src, crop, plain, initial, place }) => {
     const group = new T.Group(), line = arch(w, h, plain ? { pointed: .3 } : undefined).reverse(), outer = offsetOutline(line, -.17), rim = archShape(outer.map(([x, y]) => [x, y])); rim.holes.push(new T.Path(line.map(p => new T.Vector2(...p))));
     const picture = new T.Mesh(new T.ShapeGeometry(archShape(line)), photoMaterial(shared, { warm: '#ffeee2', idle: plain ? '#a81a1d' : '#7d1014' })); picture.position.z = .03; const box = { x: -w / 2, y: 0, w, h };
     const frame = new T.Mesh(new T.ExtrudeGeometry(rim, { depth: .13, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 2, curveSegments: 1 }), litMaterial(shared, { color: plain ? '#a81a1d' : PAINT.plaster, sky: .7, lamp: .42 })); frame.castShadow = frame.receiveShadow = true; group.add(picture, frame);
     if (initial) { const l = lettering([initial.text], { font: initial.font, size: 420, rtl: initial.rtl }); const m = new T.Mesh(new T.PlaneGeometry(1, 1 / l.ratio), litMaterial(shared, { color: PAINT.pale, alphaMap: l.texture, transparent: true, depthWrite: false, sky: .7, lamp: .5 })); const k = Math.min(w * .7, h * .42 * l.ratio); m.scale.setScalar(k); m.position.set(0, h * .47, .06); group.add(m); picture.userData.initial = m; }
-    group.position.set(...position); group.rotation.y = turn; scene.add(group); pictures.push(picture); picture.userData.load = () => { picture.userData.load = null; loadPhoto(picture, box, src, crop); }; if (!src) picture.userData.load = null; return group;
+    group.position.set(...position); group.rotation.y = turn; scene.add(group); pictures.push(picture); picture.userData.load = src ? () => { picture.userData.load = null; loadPhoto(picture, box, src, crop); } : null; picture.userData.box = box; picture.userData.place = place; return group;
   };
-  PORTRAITS.forEach(({ p, side }, i) => { const person = data.couple[i]; hang({ w: 2.7, h: 4.05, position: [p[0] + side * .045, 1.5, p[2]], turn: -side * Math.PI / 2, src: data.sections.couplePhoto === false ? '' : person.portrait?.src, crop: person.portrait, initial: names ? { text: person.nameArabic.trim(), font: '400 $px Lalezar', rtl: true } : { text: person.name, font: '900 $px Kufam' } }); });
-  const photos = data.sections.gallery === false ? [] : data.gallery.slice(0, GALLERY.z.length); photos.forEach((photo, i) => hang({ w: 1.72, h: 2.3, plain: true, position: [GALLERY.x + .12, GALLERY.y - 1.05, GALLERY.z[i]], turn: -Math.PI / 2, src: photo.src, crop: { x: 50, y: 50, zoom: 1 } }));
+  PORTRAITS.forEach(({ p, side }, i) => { const person = data.couple[i]; hang({ w: 2.7, h: 4.05, position: [p[0] + side * .045, 1.5, p[2]], turn: -side * Math.PI / 2, src: data.sections.couplePhoto === false ? '' : person.portrait?.src, crop: person.portrait, place: `potret-${i}`, initial: names ? { text: person.nameArabic.trim(), font: '400 $px Lalezar', rtl: true } : { text: person.name, font: '900 $px Kufam' } }); });
+  const photos = data.sections.gallery === false ? [] : data.gallery.slice(0, GALLERY.z.length); photos.forEach((photo, i) => hang({ w: 1.72, h: 2.3, plain: true, position: [GALLERY.x + .12, GALLERY.y - 1.05, GALLERY.z[i]], turn: -Math.PI / 2, src: photo.src, crop: photo, place: `galeri-${i}` }));
 
   // --- a few pigeons over the square by day
   const flock = Array.from({ length: 11 }, () => [R() * 6.283, 5 + R() * 5, R() * 2.4, .85 + R() * .3]), wing = new T.BufferGeometry(); wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.16, 0, 0, .2, -.46, 0, .02, 0, 0, .2, 0, 0, -.16, .46, 0, .02], 3)); wing.computeVertexNormals();
@@ -158,6 +158,7 @@ export async function build({ scene, renderer, data, keys }) {
   daylight(hours[0]); unroll(1, 0); tie(0);
   return {
     rail, state, hours, openSeconds: 2.6,
+    foto: pictures,
     setWishes(count) { wanted = Math.min(far.length, count); if (!wish) wish = wanted; },
     simplify() { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; },
     update({ dt, time, value, opening, camera, moving, reduced }) {

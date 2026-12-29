@@ -7,7 +7,7 @@ function portrait(person,side,index,templateId) {
   if(champagne&&!p.src)return '';
   const fallback=champagne?'':`<span class="mono-portrait-fallback" aria-hidden="true">${e(person.name.slice(0,1))}</span>`;
   const caption=champagne?'':`<figcaption>${e(person.name)}</figcaption>`;
-  return `<figure class="mono-portrait mono-${side} ${p.src?'':'mono-empty'}" style="${portraitStyle(p)}">${fallback}${p.src?`<img src="${e(p.src)}" alt="Potret ${e(person.name)}" fetchpriority="high"/>`:''}${caption}</figure>`;
+  return `<figure class="mono-portrait mono-${side} ${p.src?'':'mono-empty'}" style="${portraitStyle(p)}">${fallback}${p.src?`<img data-tempat="potret-${index}" src="${e(p.src)}" alt="Potret ${e(person.name)}" fetchpriority="high"/>`:''}${caption}</figure>`;
 }
 export function prepareMonochrome(data) {
   const cover=document.querySelector('.cover'), [bride,groom]=data.couple;
@@ -21,7 +21,7 @@ export function prepareMonochrome(data) {
   document.querySelectorAll('.floral,.story-flower-wrap').forEach(el=>el.remove());
   document.querySelectorAll('.person').forEach((el,index)=>{
     const person=data.couple[index],p=normalizePortrait(person.portrait,index);
-    if(p.src && data.templateId!=='champagne-vows')el.insertAdjacentHTML('afterbegin',`<div class="mono-profile-photo" style="${portraitStyle(p)}"><img src="${e(p.src)}" alt="${e(person.name)}" loading="lazy"/></div>`);
+    if(p.src && data.templateId!=='champagne-vows')el.insertAdjacentHTML('afterbegin',`<div class="mono-profile-photo" style="${portraitStyle(p)}"><img data-tempat="potret-${index}" src="${e(p.src)}" alt="${e(person.name)}" loading="lazy"/></div>`);
     el.classList.add('reveal');
   });
   document.querySelector('.couple-layout').classList.add('mono-couple-layout');

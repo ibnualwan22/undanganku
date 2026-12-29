@@ -1,8 +1,9 @@
 import { bankLogo } from './banks.js';
 import { prepareMonochrome, animateMonochrome } from './monochrome.js';
 import { getTemplate } from './templates.js';
-import { loadInvitation, isLive, isPreview } from './load-invitation.js';
+import { loadInvitation, isLive, isPreview, studio } from './load-invitation.js';
 import { shownPhotos } from './photobox-susunan.js';
+import { cropStyle } from './portraits.js';
 import { escapeHTML as esc, getGuest, countdownTo, formatDate, formatTime, createCalendar } from './utils.js';
 import { createMusic } from './music.js';
 
@@ -13,7 +14,7 @@ const layout = data && getTemplate(data.templateId).layout;
 const immersive = layout === 'immersive' ? await import('./immersive.js') : layout === 'gulir' ? await import('./gulir.js') : null;
 if (immersive) await immersive.loadStyle(getTemplate(data.templateId).id);
 // The pixel village is a page of its own: a map to walk through instead of sections to scroll.
-if (layout === 'peta') await (await import('./peta-awal.js')).openPeta(data);
+if (layout === 'peta') { const peta = await (await import('./peta-awal.js')).openPeta(data); if (studio) (await import('./foto-langsung.js')).mulai({ data, peta }); }
 else if (data) renderInvitation(data);
 
 function renderInvitation(data) {
@@ -58,7 +59,7 @@ const classicPage = () => `<main>
       <div class="cover-line cover-line-left" aria-hidden="true"></div><div class="cover-line cover-line-right" aria-hidden="true"></div>
       <span class="cover-side-note" aria-hidden="true">A CELEBRATION OF LOVE</span>
       ${floral('cover-flower-left')}${floral('cover-flower-right')}
-      <div class="cover-arch" aria-hidden="true"></div>${data.coverPhoto ? `<img class="cover-background-photo" src="${esc(data.coverPhoto)}" alt=""/>` : ''}
+      <div class="cover-arch" aria-hidden="true"></div>${data.coverPhoto ? `<img class="cover-background-photo" data-tempat="cover" src="${esc(data.coverPhoto)}" alt="" style="${cropStyle(data.coverCrop)}"/>` : ''}
       <div class="cover-content">
         ${template.id === 'sunset-bloom' ? '<div class="sunset-sun" aria-hidden="true"><span></span></div>' : ''}
         <div class="botanical-mark">${icon('leaf')}</div>
@@ -82,7 +83,7 @@ const classicPage = () => `<main>
         <div class="section-heading reveal"><p class="eyebrow">DENGAN HATI YANG BERBAHAGIA</p><h2 id="couple-title">Kami yang <em>berbahagia</em></h2><p>Dua cerita yang bertemu, satu perjalanan yang dimulai.</p></div>
         <div class="couple-layout reveal">
           <div class="person person-bride"><span class="person-label">THE BRIDE</span><h3>${esc(bride.name)}</h3><p class="full-name">${esc(bride.fullName)}</p><span class="small-rule"></span><p class="family">${esc(bride.family).replace(/\n/g, '<br>')}</p></div>
-          <div class="couple-photo-wrap"><div class="couple-photo"><img src="${esc(data.couplePhoto || '/assets/favicon.svg')}" alt="${data.demo ? 'Foto referensi pernikahan' : 'Foto pasangan mempelai'}" width="1000" height="1200" loading="lazy" /><span class="photo-monogram">${esc(initials[0])} <i>&</i> ${esc(initials[1])}</span></div>${floral('couple-flower')}</div>
+          <div class="couple-photo-wrap"><div class="couple-photo"><img data-tempat="berdua" style="${cropStyle(data.coupleCrop)}" src="${esc(data.couplePhoto || '/assets/favicon.svg')}" alt="${data.demo ? 'Foto referensi pernikahan' : 'Foto pasangan mempelai'}" width="1000" height="1200" loading="lazy" /><span class="photo-monogram">${esc(initials[0])} <i>&</i> ${esc(initials[1])}</span></div>${floral('couple-flower')}</div>
           <div class="person person-groom"><span class="person-label">THE GROOM</span><h3>${esc(groom.name)}</h3><p class="full-name">${esc(groom.fullName)}</p><span class="small-rule"></span><p class="family">${esc(groom.family).replace(/\n/g, '<br>')}</p></div>
         </div>
       </section>
@@ -99,7 +100,7 @@ const classicPage = () => `<main>
         <div class="story-timeline">${data.story.map(item => `<article class="story-item reveal"><span class="story-year">${esc(item.year)}</span><div><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p></div></article>`).join('')}</div>
       </section>
       <section class="gallery-section section" id="galeri" aria-labelledby="gallery-title"><div class="section-heading reveal"><p class="eyebrow">MOMENTS TO REMEMBER</p><h2 id="gallery-title">Sepotong <em>cerita kita</em></h2><p>Karena ada kenangan yang ingin disimpan selamanya.</p></div>
-        <div class="gallery-grid reveal">${data.gallery.map((photo,i) => `<button class="gallery-item gallery-item-${i}" data-gallery="${i}" aria-label="Perbesar foto ${i+1}: ${esc(photo.alt)}"><img src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="1000" height="1200" loading="lazy"/><span class="gallery-expand">${icon('expand')}</span><span class="gallery-caption">${esc(photo.caption)}</span></button>`).join('')}</div>
+        <div class="gallery-grid reveal">${data.gallery.map((photo,i) => `<button class="gallery-item gallery-item-${i}" data-gallery="${i}" aria-label="Perbesar foto ${i+1}: ${esc(photo.alt)}"><img data-tempat="galeri-${i}" style="${cropStyle(photo)}" src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="1000" height="1200" loading="lazy"/><span class="gallery-expand">${icon('expand')}</span><span class="gallery-caption">${esc(photo.caption)}</span></button>`).join('')}</div>
         ${data.demo ? '<p class="subtle-note">Foto referensi · nantinya diganti dengan foto pasangan.</p>' : ''}
       </section>
       <section class="rsvp-section section" id="rsvp" aria-labelledby="rsvp-title">
@@ -204,6 +205,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener(
   if (target !== '#cover' || walk) { event.preventDefault(); openInvitation(target); }
 }));
 if (['#mempelai', '#acara', '#galeri', '#rsvp'].includes(location.hash)) openInvitation(location.hash);
+if (studio) import('./foto-langsung.js').then(({ mulai }) => mulai({ data, walk, buka: openInvitation }));
 
 const activeObserver = new IntersectionObserver(entries => entries.forEach(entry => {
   if (entry.isIntersecting) document.querySelectorAll('.mobile-nav a').forEach(link => {
