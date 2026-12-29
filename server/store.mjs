@@ -3,10 +3,19 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { newInvitation, AppError } from './schema.mjs';
 import { withDefaults } from './members.mjs';
+import { findTemplate } from '../src/templates.js';
 
 export function initialState() {
   const now = new Date().toISOString(), id = randomUUID();
   return withDefaults({ version:1, admin:null, assets:[], invitations:[{id, slug:'contoh-undangan', revision:1, createdAt:now, updatedAt:now, publishedAt:null, draft:newInvitation(id), published:null, responses:[]}] });
+}
+/** A new invitation the way the office hands it over: the design is chosen, the names and photos are still to come. */
+export function blankRecord(templateId, ownerId = null) {
+  const id = randomUUID(), now = new Date().toISOString(), draft = newInvitation(id, templateId);
+  draft.couple = [{name:'Mempelai Wanita',fullName:'Nama lengkap mempelai wanita',family:''},{name:'Mempelai Pria',fullName:'Nama lengkap mempelai pria',family:''}];
+  Object.assign(draft, { gallery:[], couplePhoto:'', story:[] });
+  draft.sections.story = false; draft.sections.gallery = Boolean(findTemplate(draft.templateId)?.sheets);
+  return { id, slug:`undangan-${id.slice(0,8)}`, revision:1, createdAt:now, updatedAt:now, publishedAt:null, draft, published:null, responses:[], ...(ownerId ? {ownerId} : {}) };
 }
 export const isEmptyState = state => !state.admin && !state.assets.length && !state.invitations.length;
 
@@ -43,6 +52,7 @@ export async function createStore(directory) {
     provider: 'json',
     close: async () => { await queue; },
     read: () => structuredClone(state),
+    light: () => structuredClone({ members: state.members, settings: state.settings, orders: state.orders, payment: state.payment }),
     change: function(mutator) {
       const next = queue.then(async () => {
         const draft = structuredClone(state), result = await mutator(draft);

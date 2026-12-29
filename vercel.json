@@ -49,6 +49,14 @@
     {
       "source": "/dari/:kode/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/pesan/:desain",
+      "destination": "/pesan.html"
+    },
+    {
+      "source": "/bayar/:pesanan",
+      "destination": "/pesan.html"
     }
   ],
   "functions": {

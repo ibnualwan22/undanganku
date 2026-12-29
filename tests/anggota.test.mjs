@@ -82,7 +82,7 @@ test('members sell, earn and settle inside their own corner', async t => {
       next = { ...next, ...await ok(rina, `/api/admin/invitations/${next.id}/publish`, 'POST', { revision: next.revision }) }; assert.equal(next.fee.amount, 20000, 'publishing again costs nothing more');
       const record = await ok(rina, `/api/admin/invitations/${next.id}`), moved = structuredClone(record); moved.draft.templateId = 'sunset-bloom'; moved.draft.decoration = '/assets/sunset-bloom.webp'; assert.equal((await ask(rina, `/api/admin/invitations/${next.id}`, 'PUT', moved)).status, 403);
       record.draft.templateId = 'priangan'; assert.equal((await ask(rina, `/api/admin/invitations/${next.id}`, 'PUT', record)).status, 200, 'another design at the same price is fine');
-      const paid = await ok(admin, '/api/admin/fees', 'PATCH', { ids: [next.id], paid: true }); assert.deepEqual(paid.totals, { due: 9900, paid: 20000, sold: 299000, count: 2 });
+      const paid = await ok(admin, '/api/admin/fees', 'PATCH', { ids: [next.id], paid: true }); assert.deepEqual(paid.totals, { due: 9900, paid: 20000, sold: 299000, count: 2, owed: 0, sent: 0 });
       assert.equal((await ok(admin, '/api/admin/fees', 'PATCH', { ids: [next.id], paid: false })).totals.due, 29900);
       const direct = await ok(admin, '/api/admin/invitations', 'POST', { templateId: 'lamiang' }); await ok(admin, `/api/admin/invitations/${direct.id}/publish`, 'POST', { revision: direct.revision }); assert.equal((await ok(admin, '/api/admin/fees')).fees.length, 2, 'the admin owes nothing');
     });

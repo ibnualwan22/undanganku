@@ -1,5 +1,6 @@
-import { availableTemplates, groups, tierOf } from './templates.js';
+import { availableTemplates, findTemplate, groups, tierOf } from './templates.js';
 import { rupiah, tanggal, TINGKAT } from './harga.js';
+import { nada } from './nada.js';
 import { escapeHTML as e } from './utils.js';
 
 const $ = selector => document.querySelector(selector);
@@ -9,18 +10,21 @@ $('#current-year').textContent = new Date().getFullYear();
 
 // /dari/KODE is the same page with a member's prices and phone number. Unknown links show the main catalogue.
 const code = location.pathname.match(/^\/dari\/([a-z0-9-]+)\/?$/i)?.[1] || '';
-let seller = null;
+let seller = null, payable = () => false;
 const contact = message => `https://wa.me/${seller?.phone || '6281227225453'}?text=${encodeURIComponent(`Halo ${seller?.name || 'Aksara Invitation'}, ${message}`)}`;
 function link() {
   for (const a of document.querySelectorAll('[data-consult]')) a.href = contact('saya ingin konsultasi undangan pernikahan digital.');
-  for (const a of document.querySelectorAll('[data-order]')) a.href = contact(`saya tertarik dengan desain ${a.dataset.order}. Boleh dibantu informasi selanjutnya?`);
+  for (const a of document.querySelectorAll('[data-order]')) {
+    const { name, id } = findTemplate(a.dataset.order), here = payable(id);
+    a.href = here ? `/pesan/${id}${seller ? `?dari=${seller.code}` : ''}` : contact(`saya tertarik dengan desain ${name}. Boleh dibantu informasi selanjutnya?`);
+    a.target = here ? '' : '_blank'; a.setAttribute('aria-label', here ? `Pesan ${name}` : `Pesan ${name} lewat WhatsApp`);
+  }
 }
 const cover = id => `/assets/katalog/${id}.webp`, still = matchMedia('(prefers-reduced-motion: reduce)');
 const kind = category => ({ Floral: 'Bunga', Portrait: 'Potret', 'Arab 3D': 'Arab', Wayang: 'Wayang Jawa', Interaktif: 'Peta pixel' })[category] || category;
 
 /* Hero: one adat design at a time. The band takes its colour and its name is set in its own letters. */
-const tones = { truntum: ['#16264a', '#f5ecd8'], priangan: ['#1f4a34', '#f3ecdb'], suntiang: ['#33070d', '#f4dfb4'], 'palang-pintu': ['#20655f', '#fbefd2'], walasuji: ['#7d0f46', '#f8e9cf'], 'rwa-bhineda': ['#8a2417', '#f6e3bd'], 'ragi-hotang': ['#1c5a78', '#f4efe2'], lamiang: ['#171514', '#f0cd7a'] };
-const shown = Object.keys(tones).map(id => availableTemplates.find(item => item.id === id)), hero = $('#hero'), stage = $('#stage'), tribes = $('#tribes'), pause = $('#pause');
+const shown = Object.keys(nada).map(id => availableTemplates.find(item => item.id === id)), hero = $('#hero'), stage = $('#stage'), tribes = $('#tribes'), pause = $('#pause');
 $('.hero-color').innerHTML = '<i></i><i></i>';
 stage.innerHTML = shown.map((item, i) => `<a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Buka contoh ${e(item.name)}, ${e(item.category)} (tab baru)"><img src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 60vw, 34vw" width="600" height="800" alt="" ${i > 2 ? 'loading="lazy"' : ''}/><span>Buka contohnya</span></a>`).join('');
 tribes.innerHTML = shown.map(item => `<button type="button" style="font-family:'${e(item.letters)}'">${e(item.category.replace('Adat ', ''))}</button>`).join('');
@@ -28,7 +32,7 @@ const cards = [...stage.children], names = [...tribes.children], layers = [...$(
 let now = -1, layer = 0, timer = 0, held = still.matches, visible = true;
 function show(index) {
   now = (index + count) % count;
-  const [ground, ink] = tones[shown[now].id];
+  const [ground, ink] = nada[shown[now].id];
   layers[layer].classList.remove('on'); layer ^= 1; layers[layer].style.background = ground; layers[layer].classList.add('on');
   hero.style.setProperty('--hero-ink', ink); hero.style.setProperty('--hero-ground', ground); hero.dataset.now = shown[now].id;
   $('meta[name=theme-color]').content = ground;
@@ -54,7 +58,7 @@ if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { vi
 
 /* Catalogue, grouped the way couples look for it */
 const order = Object.keys(groups), place = item => order.indexOf(item.group) * 2 + (item.group === 'adat' && !item.category.startsWith('Adat')), designs = [...availableTemplates].sort((a, b) => place(a) - place(b)), grid = $('#catalog-grid'), filters = $('#filters');
-grid.innerHTML = designs.map(item => `<article class="design-card" data-group="${e(item.group)}"><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" width="600" height="800" alt="" loading="lazy"/></a><h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="kind">${e(kind(item.category))}</p><p class="price" data-tier="${tierOf(item)}"></p><p class="short">${e(item.short)}</p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${e(item.name)}" href="#" target="_blank" rel="noopener" aria-label="Pesan ${e(item.name)} lewat WhatsApp">Pesan</a></div></article>`).join('');
+grid.innerHTML = designs.map(item => `<article class="design-card" data-group="${e(item.group)}"><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" width="600" height="800" alt="" loading="lazy"/></a><h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="kind">${e(kind(item.category))}</p><p class="price" data-tier="${tierOf(item)}"></p><p class="short">${e(item.short)}</p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${item.id}" href="#" target="_blank" rel="noopener">Pesan</a></div></article>`).join('');
 filters.innerHTML = [['', 'Semua'], ...Object.entries(groups)].map(([id, label]) => `<button type="button" data-group="${id}" aria-pressed="${!id}">${e(label)}<small>${id ? designs.filter(item => item.group === id).length : designs.length}</small></button>`).join('');
 filters.addEventListener('click', event => {
   const button = event.target.closest('button'); if (!button) return;
@@ -82,7 +86,7 @@ function prices(list, until) {
 function feature({ title, intro, items }) {
   const picked = items.map(({ id, label }) => ({ label, item: designs.find(item => item.id === id) })).filter(({ item }) => item); if (!picked.length) return;
   $('#featured-title').textContent = title || 'Sedang kami unggulkan'; $('#featured-intro').textContent = intro; $('#featured-intro').hidden = !intro;
-  $('#featured-list').innerHTML = picked.map(({ item, label }) => `<article><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 64vw, 300px" width="600" height="800" alt="" loading="lazy"/></a>${label ? `<p class="label">${e(label)}</p>` : ''}<h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="price" data-tier="${tierOf(item)}"></p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${e(item.name)}" href="#" target="_blank" rel="noopener" aria-label="Pesan ${e(item.name)} lewat WhatsApp">Pesan</a></div></article>`).join('');
+  $('#featured-list').innerHTML = picked.map(({ item, label }) => `<article><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 64vw, 300px" width="600" height="800" alt="" loading="lazy"/></a>${label ? `<p class="label">${e(label)}</p>` : ''}<h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="price" data-tier="${tierOf(item)}"></p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${item.id}" href="#" target="_blank" rel="noopener">Pesan</a></div></article>`).join('');
   $('#featured-list').dataset.count = picked.length; $('#sorotan').hidden = false;
 }
 link();
@@ -91,6 +95,11 @@ try {
   const found = await answer.json(); seller = found.seller;
   if (found.featured) feature(found.featured);
   prices(found.prices, found.promoUntil);
+  if (found.pay) {
+    payable = id => Boolean(found.prices[tierOf(findTemplate(id))]);
+    $('#faq-pay').hidden = false;
+    $('#how-order').textContent = 'Coba contohnya, ketuk Pesan, lalu bayar dengan QRIS dari aplikasi bank atau dompet digital apa pun.';
+  }
   if (seller) {
     // Whoever came through a member stays with that member, also after tapping the logo.
     for (const brand of document.querySelectorAll('.brand')) brand.href = `/dari/${seller.code}`;

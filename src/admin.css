@@ -251,6 +251,19 @@ h1[tabindex="-1"]:focus{outline:none}
 .setoran-grup li strong{display:block;overflow-wrap:anywhere}.setoran-grup li small{font-size:14px;color:var(--soft)}
 .setoran-grup li>b{font-variant-numeric:tabular-nums;text-align:right}.setoran-grup li>b small{display:block;font-weight:400}
 .setoran-grup li .studio-button{min-height:38px;padding:6px 14px;font-size:14px}
+.setoran-grup header p b{color:var(--ink)}.rekening{display:flex;align-items:center;gap:4px 18px;font-size:14.5px;line-height:1.45}.rekening b{font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* Orders paid on the site */
+.pesanan-baris{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding:14px 18px;border-top:1px solid #ebede5}.pesanan-baris:first-child{border-top:0}
+.pesanan-baris>img{grid-row:1/3;align-self:start;width:54px;height:72px;border-radius:6px;object-fit:cover;background:var(--mist)}
+.pesanan-baris h2{font-size:17px;overflow-wrap:anywhere}.pesanan-baris p{margin-top:2px;color:var(--soft);font-size:14.5px}
+.pesanan-uang{text-align:right;display:grid;justify-items:end;gap:6px}.pesanan-uang b{font-size:18px;font-variant-numeric:tabular-nums}
+.pesanan-aksi{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.pesanan-aksi .studio-button{min-height:40px;padding:6px 14px;font-size:14.5px}.pesanan-aksi .text-button{font-size:14.5px}.pesanan-aksi:empty{display:none}
+.bayar-keadaan p:first-child{display:flex;flex-wrap:wrap;gap:8px}.bayar-keadaan p+p{margin-top:10px;color:var(--soft)}
+.langkah p{color:var(--soft)}.langkah>*+*{margin-top:14px}.langkah>h2+p{margin-top:6px}.langkah code,.bayar-keadaan code{color:var(--ink);font-size:.93em}
+.unggah-qris{cursor:pointer}.unggah-qris input{position:absolute;width:1px;height:1px;opacity:0}.unggah-qris:has(input:focus-visible){outline:2px solid var(--leaf);outline-offset:3px}
+.qris-nama{padding:12px 16px;border-radius:10px;background:var(--mist)}.qris-nama b{display:block;color:var(--ink);font-size:17px}
+.kunci-baru{padding:16px;border-radius:12px;background:var(--gold-soft)}.kunci-baru label{font-weight:600}.kunci-baru .muted{margin-top:10px;color:var(--gold)}.kunci-baru input{font:14px/1.5 ui-monospace,Menlo,monospace}
 .sorot-pilihan{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:14px}
 .sorot-pilihan button{position:relative;display:flex;flex-direction:column;justify-content:flex-start;padding:0;border:0;background:none;text-align:left;font-size:14px;line-height:1.35}
 .sorot-pilihan img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:6px}
@@ -270,6 +283,7 @@ h1[tabindex="-1"]:focus{outline:none}
  .sidebar-account{margin:0;padding:0;border:0;display:flex}.sidebar-account>div{display:none}.sidebar-account .sidebar-item{width:auto;padding:9px 10px;font-size:14px}
  .menu{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
  .menu .sidebar-item{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:4px 2px;font-size:13px;line-height:1.2;text-align:center}.menu .sidebar-item .icon{width:22px;height:22px}
+ .menu:has(>:nth-child(6)){padding-inline:2px}.menu:has(>:nth-child(6)) .sidebar-item{font-size:clamp(11px,3.05vw,13px);letter-spacing:-.01em;padding-inline:0}
  .menu .sidebar-item small{position:absolute;top:2px;left:calc(50% + 7px);margin:0;padding:0 6px;font-size:12px}
  .studio-main{padding-bottom:110px}
  .workspace{padding-top:24px}.workspace-heading h1{font-size:27px}
@@ -286,6 +300,7 @@ h1[tabindex="-1"]:focus{outline:none}
  .studio-toast{bottom:calc(84px + env(safe-area-inset-bottom))}
  .kolom,.kolom.lebar-kiri,.simulasi{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:380px){.sidebar-account .sidebar-item .icon{display:none}}
 @media(max-width:620px){
  .form-grid{grid-template-columns:minmax(0,1fr)}
  .form-section,.repeat-card,.panel,.access-panel{padding-inline:16px}
@@ -294,6 +309,8 @@ h1[tabindex="-1"]:focus{outline:none}
  .template-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.template-option>div{flex-direction:column}
  .workspace-heading .studio-button{width:100%}
  .anggota-baris{grid-template-columns:46px minmax(0,1fr)}.anggota-baris>:nth-child(n+3){grid-column:2;justify-self:start}
+ .pesanan-baris{grid-template-columns:54px minmax(0,1fr);padding:14px}.pesanan-uang{grid-column:2;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:10px}.pesanan-aksi{grid-column:1/-1}
+ .setoran-grup li>.badge{justify-self:start}
  .setoran-grup li{grid-template-columns:minmax(0,1fr) auto}.setoran-grup li .studio-button{grid-column:1/-1;justify-self:start}
  .guest-link-rows li{flex-direction:column;align-items:stretch}.guest-link-actions{justify-content:flex-end}
  .auth-layout{grid-template-columns:minmax(0,1fr)}.auth-art{padding:26px 20px;gap:18px}.auth-art .logo{height:48px}.auth-covers{display:none}.auth-form-wrap{margin:0 auto}

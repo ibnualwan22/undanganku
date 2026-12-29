@@ -1,0 +1,124 @@
+// Orders paid on the site. The buyer pays the price plus a few rupiah; those few rupiah are how the payment is
+// recognised in the merchant's history. Who recognises it does not matter here: the listener on the VPS now, a
+// payment gateway later. Both end in pay().
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
+import { AppError } from './schema.mjs';
+import { blankRecord } from './store.mjs';
+import { phoneNumber } from './members.mjs';
+import { hargaKini, potong } from '../src/harga.js';
+import { qrisFor, readQris } from '../src/qris.js';
+import { findTemplate, tierOf } from '../src/templates.js';
+
+const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
+/** An amount stays reserved this long after its order has run out, so money that arrives late still finds its order. */
+const LATE = DAY;
+const CODES = 500, MAX_OPEN = 300, MAX_PER_PHONE = 3, TEST_PRICE = 1000;
+/** The listener reports at least every half hour. After this long without a word nobody is confirming payments. */
+const SILENT = 70 * MINUTE;
+const letters = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const text = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const digest = value => createHash('sha256').update(value).digest();
+const ms = iso => Date.parse(iso);
+
+export const isOpen = state => state.payment.on && Boolean(state.payment.qris);
+/** True while payments are confirmed without anybody looking. */
+export const isListening = (payment, now = Date.now()) => Boolean(payment.key && payment.seenAt && !payment.issue && now - ms(payment.seenAt) < SILENT);
+const holds = (order, now) => order.status === 'menunggu' ? now <= ms(order.expiresAt) + LATE : order.status === 'lunas' && now <= ms(order.paidAt) + LATE;
+export const statusOf = (order, now = Date.now()) => order.status === 'menunggu' && now > ms(order.expiresAt) ? 'habis' : order.status;
+
+function place(state, order, now) {
+  // Unpaid orders carry a name and a phone number. Nobody needs those once the money can no longer arrive.
+  state.orders = state.orders.filter(item => item.status === 'lunas' || now <= ms(item.expiresAt) + 2 * LATE);
+  const taken = new Set(state.orders.filter(item => holds(item, now)).map(item => item.amount)), free = [];
+  for (let extra = 1; extra <= CODES; extra++) if (!taken.has(order.price + extra)) free.push(order.price + extra);
+  if (!free.length) throw new AppError('Pesanan sedang penuh. Coba lagi nanti, atau pesan lewat WhatsApp.', 409);
+  let code; do code = 'AKS-' + Array.from({ length: 5 }, () => letters[randomInt(letters.length)]).join(''); while (state.orders.some(item => item.code === code));
+  const made = { id: randomUUID(), code, token: randomBytes(18).toString('base64url'), ...order, amount: free[randomInt(free.length)], percent: state.settings.percent, status: 'menunggu', createdAt: new Date(now).toISOString(), expiresAt: new Date(now + state.payment.minutes * MINUTE).toISOString(), paidAt: null, ref: null, via: null, invitationId: null };
+  state.orders.push(made);
+  return made;
+}
+export function createOrder(state, input, now = Date.now()) {
+  if (!isOpen(state)) throw new AppError('Pembayaran di web sedang tutup. Silakan pesan lewat WhatsApp.', 409);
+  const template = findTemplate(input?.templateId); if (!template) throw new AppError('Desain tidak ditemukan.', 404);
+  const member = state.members.find(item => item.enabled && item.code === text(input.dari, 40).toLowerCase()) || null, tier = tierOf(template), price = hargaKini(state.settings, tier, member)?.now;
+  if (!price) throw new AppError('Harga desain ini belum ditentukan. Silakan tanya lewat WhatsApp.', 409);
+  // The price may have changed while the page was open. The buyer agrees to a price, not to a surprise.
+  if (input.price !== price) throw new AppError('Harganya baru saja berubah. Muat ulang halaman untuk melihat harga terbaru.', 409);
+  const name = text(input.name, 60), phone = phoneNumber(input.phone);
+  if (name.length < 2) throw new AppError('Isi namamu.');
+  const waiting = state.orders.filter(item => !item.test && statusOf(item, now) === 'menunggu');
+  if (waiting.filter(item => item.buyer.phone === phone).length >= MAX_PER_PHONE) throw new AppError('Nomor ini masih punya pesanan yang belum dibayar. Selesaikan dulu, atau tunggu sampai waktunya habis.', 409);
+  if (waiting.length >= MAX_OPEN || state.invitations?.length + waiting.length >= 1000) throw new AppError('Pesanan sedang penuh. Silakan pesan lewat WhatsApp.', 409);
+  return place(state, { templateId: template.id, tier, ownerId: member?.id || null, buyer: { name, phone }, price }, now);
+}
+/** A small real payment to see whether everything is connected. It makes no invitation and counts nowhere. */
+export function createTestOrder(state, now = Date.now()) {
+  if (!state.payment.qris) throw new AppError('Unggah QRIS dulu.');
+  return place(state, { test: true, templateId: 'truntum', tier: 'istimewa', ownerId: null, buyer: { name: 'Uji coba', phone: '' }, price: TEST_PRICE }, now);
+}
+
+/** The money is in: the invitation appears with whoever sold it, and the member's part is written down. */
+export function pay(state, order, { ref = null, via, at = new Date().toISOString() }) {
+  Object.assign(order, { status: 'lunas', paidAt: at, ref, via });
+  if (order.test) return;
+  const record = blankRecord(order.templateId, order.ownerId);
+  if (order.ownerId) {
+    const { cut, keep } = potong(order.price, order.percent);
+    // The buyer paid the admin, so the admin's part is already in and the rest is owed to the member.
+    record.fee = { tier: order.tier, price: order.price, percent: order.percent, amount: cut, at, paidAt: at, payout: { amount: keep, paidAt: null } };
+  }
+  state.invitations.push(record); order.invitationId = record.id;
+}
+/** One line of the merchant's history. The answer goes back to the listener's log. */
+export function receive(state, line, now = Date.now()) {
+  const ref = text(line?.ref, 200), amount = line?.amount, at = ms(line?.time);
+  if (!ref || !Number.isSafeInteger(amount) || amount <= 0 || !Number.isFinite(at)) return { ref, result: 'tidak terbaca' };
+  const used = state.orders.find(order => order.ref === ref); if (used) return { ref, result: 'sudah dipakai', code: used.code };
+  // Clocks differ a little, so a payment may seem to come up to a minute before its order.
+  const order = state.orders.find(item => item.status === 'menunggu' && item.amount === amount && at >= ms(item.createdAt) - MINUTE && at <= ms(item.expiresAt) + LATE && now <= ms(item.expiresAt) + 2 * LATE);
+  if (!order) return { ref, result: 'bukan pesanan' };
+  pay(state, order, { ref, via: 'gopay', at: new Date(at).toISOString() });
+  return { ref, result: 'lunas', code: order.code };
+}
+export function decide(state, id, action) {
+  const order = state.orders.find(item => item.id === id); if (!order) throw new AppError('Pesanan tidak ditemukan. Mungkin sudah lewat dan terhapus.', 404);
+  if (order.status !== 'menunggu') throw new AppError(order.status === 'lunas' ? 'Pesanan ini sudah lunas.' : 'Pesanan ini sudah dibatalkan.', 409);
+  if (action === 'lunas') pay(state, order, { via: 'manual' });
+  else if (action === 'batal') order.status = 'batal';
+  else throw new AppError('Tindakan tidak dikenali.');
+}
+
+// ---- settings and the listener's key
+export function savePayment(state, input) {
+  const { payment } = state;
+  if (input.qris !== undefined) { try { payment.qris = input.qris ? readQris(input.qris).text : ''; } catch (error) { throw new AppError(error.message); } }
+  if (input.minutes !== undefined) { const minutes = Number(input.minutes); if (!Number.isInteger(minutes) || minutes < 10 || minutes > 180) throw new AppError('Waktu bayar diisi 10 sampai 180 menit.'); payment.minutes = minutes; }
+  if (input.on !== undefined) payment.on = input.on === true;
+  if (payment.on && !payment.qris) throw new AppError('Unggah QRIS dulu sebelum pembayaran dinyalakan.');
+  if (payment.on && !Object.values(state.settings.prices).some(Boolean)) throw new AppError('Isi harga di menu Harga dulu sebelum pembayaran dinyalakan.');
+}
+export function newKey(state) {
+  const key = randomBytes(32).toString('base64url');
+  Object.assign(state.payment, { key: { hash: digest(key).toString('hex'), createdAt: new Date().toISOString() }, seenAt: null, issue: '' });
+  return key;
+}
+export function checkKey(payment, header) {
+  const given = /^Bearer ([\w-]{20,100})$/.exec(header || '')?.[1];
+  if (!given || !payment.key || !timingSafeEqual(digest(given), Buffer.from(payment.key.hash, 'hex'))) throw new AppError('Kunci pendengar tidak cocok.', 401);
+}
+export function heard(state, issue, now = Date.now()) { Object.assign(state.payment, { seenAt: new Date(now).toISOString(), issue: text(issue, 160) }); }
+
+// ---- what each side gets to see
+export function paymentInfo(state, now = Date.now()) {
+  const { on, qris, minutes, key, seenAt, issue } = state.payment, shop = qris ? readQris(qris) : null;
+  return { on, minutes, merchant: shop && { name: shop.merchant, city: shop.city }, keyAt: key?.createdAt || null, seenAt, issue, listening: isListening(state.payment, now) };
+}
+/** For whoever holds the link of the order. No name or phone number of the buyer: links get forwarded. */
+export function buyerView(state, order, now = Date.now()) {
+  const status = statusOf(order, now), seller = state.members.find(item => item.id === order.ownerId);
+  return { code: order.code, templateId: order.templateId, test: Boolean(order.test), price: order.price, amount: order.amount, status, expiresAt: order.expiresAt, left: Math.max(0, ms(order.expiresAt) - now), auto: isListening(state.payment, now), seller: seller ? { name: seller.name, phone: seller.phone, code: seller.code } : null, ...(status === 'menunggu' && state.payment.qris ? { qris: qrisFor(state.payment.qris, order.amount), merchant: readQris(state.payment.qris).merchant } : {}) };
+}
+export function orderRows(state, memberId = null, now = Date.now()) {
+  const names = new Map(state.members.map(item => [item.id, item.name])), records = new Map(state.invitations.map(item => [item.id, item]));
+  return state.orders.filter(order => !memberId || order.ownerId === memberId).map(order => ({ id: order.id, code: order.code, templateId: order.templateId, buyer: order.buyer, price: order.price, amount: order.amount, status: statusOf(order, now), createdAt: order.createdAt, expiresAt: order.expiresAt, paidAt: order.paidAt, via: order.via, test: Boolean(order.test), memberId: order.ownerId, member: names.get(order.ownerId) || null, invitationId: order.invitationId, waiting: order.status === 'lunas' && !order.test && !records.get(order.invitationId)?.publishedAt })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

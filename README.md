@@ -26,7 +26,7 @@ Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan
 - Migrasi PostgreSQL `003-customer-access.sql` otomatis menambah kolom akses, pemilik media, dan principal sesi pada saat aplikasi terhubung. Isi undangan dan URL media yang sudah ada dipertahankan. Sesi pelanggan tetap dikenali lintas instance Vercel.
 - Perubahan ini perlu di-deploy ke Vercel agar muncul pada domain produksi. Tetap gunakan `DATABASE_URL`, `APP_ORIGIN`, `ADMIN_PASSWORD`, dan konfigurasi Cloudinary yang ada; tidak ada variabel rahasia pelanggan baru di frontend.
 
-## Harga, anggota, dan setoran
+## Harga, anggota, dan bagi hasil
 
 Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pasangan** hanya membuka undangannya.
 
@@ -37,9 +37,24 @@ Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan men
 - **Tautan katalog anggota:** `/dari/KODE`. Tampilannya sama dengan halaman depan, dengan harga dan nomor WhatsApp anggota itu.
 - **Harga anggota:** anggota mengatur harganya sendiri. Harga pengelola adalah batas terendah, diperiksa di server. Kalau pengelola menaikkan harga, harga anggota yang di bawahnya ikut naik.
 - **Potongan:** awalnya 10%, dihitung dari harga jual anggota saat undangannya **pertama kali** terbit. Angkanya tetap walaupun harga berubah kemudian. Anggota langsung melihat simulasinya setelah masuk.
-- **Setoran:** pengelola menandai potongan yang sudah diterima. Uangnya sendiri tidak lewat aplikasi ini.
+- **Bagi hasil:** penjualan yang dibayar di web tercatat sebagai uang yang harus ditransfer pengelola ke anggota, ke rekening yang diisi anggota sendiri. Penjualan lewat WhatsApp anggota tercatat sebagai potongan yang disetor anggota. Aplikasi hanya mencatat; transfernya dilakukan sendiri.
 
-Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. Saat pertama kali terhubung, aplikasi menambah tabel `members` dan `settings` serta kolom `owner_id` dan `fee` di `invitations` secara otomatis (`server/postgres-store.mjs`). Data yang sudah ada tidak diubah, dan versi lama aplikasi mengabaikan tambahan ini. Tidak ada variabel lingkungan baru.
+Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. Saat pertama kali terhubung, aplikasi menambah tabel `members`, `settings`, `orders`, dan `payment` serta kolom `owner_id` dan `fee` di `invitations` secara otomatis (`server/postgres-store.mjs`). Data yang sudah ada tidak diubah, dan versi lama aplikasi mengabaikan tambahan ini. Tidak ada variabel lingkungan baru.
+
+## Pembayaran di web (uji coba)
+
+Awalnya mati, dan tombol Pesan membuka WhatsApp. Setelah dinyalakan di **Pesanan → Pengaturan pembayaran**, alurnya begini:
+
+1. Pembeli memilih desain di `/pesan/ID-DESAIN` (dari tautan anggota: `?dari=KODE`), lalu mengisi nama dan nomor WhatsApp.
+2. Situs membuat QRIS sesuai harga, ditambah 1 sampai 500 rupiah. Tidak ada dua pesanan yang menunggu nominal yang sama, dan nominal itu tetap dicadangkan sehari setelah waktunya habis.
+3. Pendengar di VPS melaporkan pembayaran masuk ke `POST /api/pendengar`. Pesanan yang nominalnya sama menjadi lunas, dan halaman `/bayar/...` berubah sendiri.
+4. Draft undangan langsung dibuat untuk penjualnya, dan bagian anggota tercatat di **Bagi hasil**.
+
+Pemasangan di VPS: [tools/pendengar-gopay](tools/pendengar-gopay/README.md). Kalau pendengar diam, pengelola menandai pesanan lunas sendiri.
+
+- Kunci pendengar ditampilkan sekali. Yang disimpan hanya sidik SHA-256-nya.
+- Satu nomor referensi hanya berlaku untuk satu pesanan. Pesanan yang tidak dibayar, beserta nama dan nomornya, terhapus setelah dua hari saat ada pesanan baru.
+- Untuk pindah ke Midtrans, ganti pembuatan QR di `buyerView()` dan panggil `pay()` dari webhook Midtrans. Pesanan, draft, dan bagi hasil tidak berubah.
 
 ## Pilihan desain
 
@@ -140,7 +155,7 @@ Migrasi hanya berjalan ke database aplikasi yang kosong. Hash password, slug, dr
 
 Ketika `DATABASE_URL` terisi, aplikasi memakai PostgreSQL dan tidak beralih diam-diam ke JSON jika koneksi gagal. Jika kosong, mode lokal tetap memakai JSON. Vercel mewajibkan PostgreSQL. Pada database kosong tanpa data JSON lama, contoh undangan dibuat saat startup.
 
-Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, `sessions`, `members`, dan `settings`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
+Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, `sessions`, `members`, `settings`, `orders`, dan `payment`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
 
 ## Upload musik di Vercel
 
@@ -198,6 +213,7 @@ Tes mencakup input, zona waktu, kalender, validasi peta/media, login dan CSRF, u
 DATABASE_URL= APP_ORIGIN= VERCEL= MEDIA_STORAGE=local CLOUDINARY_CLOUD_NAME= CLOUDINARY_API_KEY= CLOUDINARY_API_SECRET= ADMIN_USERNAME=admin ADMIN_PASSWORD=local-browser-test-password PORT=4180 DATA_DIR=./test-results/admin-browser-data npm run dev
 # Jalankan Chromium terpisah dengan --remote-debugging-port=9222.
 node tests/browser.mjs
+node tests/pembayaran-browser.mjs # pesan, bayar, pendengar, dan transfer anggota; perlu data uji yang masih kosong
 node tests/kantor-browser.mjs     # harga, sorotan, anggota, setoran, editor foto, dan halaman depan; perlu data uji yang masih kosong
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
@@ -253,7 +269,12 @@ src/aksara-bali.js                        Alih aksara Bali untuk nama mempelai
 src/aksara-batak.js                       Alih aksara Batak Toba untuk nama mempelai
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
-src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, setoran, dan beranda anggota
+src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, dan beranda anggota
+src/admin-pesanan.js        Halaman pesanan, pengaturan pembayaran, dan bagi hasil
+pesan.html, src/pesan.js    Halaman pesan dan bayar untuk pembeli
+src/qris.js                 Membaca QRIS statis dan mengisinya dengan nominal
+server/orders.mjs           Pesanan, kode unik, pencocokan pembayaran; server/orders-api.mjs untuk rutenya
+tools/pendengar-gopay/      Pendengar pembayaran untuk VPS
 src/harga.js                              Harga, harga coret, dan potongan; dipakai server dan browser
 src/foto-tempat.js                        Daftar tempat foto di setiap desain
 src/foto-editor.js, src/foto-langsung.js  Editor foto di admin, dan bagiannya yang berjalan di dalam undangan

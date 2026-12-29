@@ -48,12 +48,16 @@ export async function createPostgresStore({env}) {
       if (!has('invitations', 'fee')) await client.query('ALTER TABLE undangan.invitations ADD COLUMN fee jsonb');
       if (!has('members', 'id')) await client.query('CREATE TABLE undangan.members (id text PRIMARY KEY, data jsonb NOT NULL, position integer NOT NULL)');
       if (!has('settings', 'id')) await client.query('CREATE TABLE undangan.settings (id smallint PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL)');
+      if (!has('payment', 'id')) await client.query('CREATE TABLE undangan.payment (id smallint PRIMARY KEY CHECK (id = 1), data jsonb NOT NULL)');
+      if (!has('orders', 'id')) await client.query('CREATE TABLE undangan.orders (id text PRIMARY KEY, data jsonb NOT NULL)');
     }, {write:true});
   } catch (error) { await pool.end(); throw error; }
 
   return {
     provider:'postgres',
     read: () => transaction(readState),
+    /** Prices, members and orders without a single invitation: a buyer's page asks every few seconds. */
+    light: () => transaction(async client => withDefaults(await readOffice(client))),
     async change(mutator) {
       return transaction(async client => {
         const before = await readState(client), state = structuredClone(before);
@@ -80,13 +84,18 @@ export async function createPostgresStore({env}) {
   };
 }
 
+async function readOffice(client) {
+  const {rows:members} = await client.query('SELECT id, data FROM undangan.members ORDER BY position, id');
+  const {rows:settings} = await client.query('SELECT data FROM undangan.settings');
+  const {rows:payment} = await client.query('SELECT data FROM undangan.payment');
+  const {rows:orders} = await client.query("SELECT id, data FROM undangan.orders ORDER BY data->>'createdAt', id");
+  return {members:members.map(row => ({id:row.id, ...row.data})), settings:settings[0]?.data, payment:payment[0]?.data, orders:orders.map(row => ({id:row.id, ...row.data}))};
+}
 async function readState(client) {
   const {rows:admins} = await client.query('SELECT username, password_hash FROM undangan.admins');
   const {rows:invitations} = await client.query('SELECT * FROM undangan.invitations ORDER BY position, id');
   const {rows:assets} = await client.query('SELECT * FROM undangan.assets ORDER BY position, id');
   const {rows:responses} = await client.query('SELECT * FROM undangan.responses ORDER BY invitation_id, position, id');
-  const {rows:members} = await client.query('SELECT id, data FROM undangan.members ORDER BY position, id');
-  const {rows:settings} = await client.query('SELECT data FROM undangan.settings');
   const grouped = new Map();
   for (const row of responses) {
     if (!grouped.has(row.invitation_id)) grouped.set(row.invitation_id, []);
@@ -97,8 +106,7 @@ async function readState(client) {
     admin:admins[0] ? {username:admins[0].username, password:admins[0].password_hash} : null,
     assets:assets.map(row => ({id:row.id, kind:row.kind, name:row.name, size:Number(row.size), mime:row.mime, createdAt:iso(row.created_at), provider:row.provider, url:row.url, ...(row.invitation_id == null ? {} : {invitationId:row.invitation_id}), ...(row.public_id == null ? {} : {publicId:row.public_id})})),
     invitations:invitations.map(row => ({id:row.id, slug:row.slug, revision:row.revision, createdAt:iso(row.created_at), updatedAt:iso(row.updated_at), publishedAt:iso(row.published_at), draft:row.draft, published:row.published, ...(row.access == null ? {} : {access:row.access}), ...(row.owner_id == null ? {} : {ownerId:row.owner_id}), ...(row.fee == null ? {} : {fee:row.fee}), responses:grouped.get(row.id) || []})),
-    members:members.map(row => ({id:row.id, ...row.data})),
-    settings:settings[0]?.data,
+    ...await readOffice(client),
   });
 }
 
@@ -125,9 +133,12 @@ async function persist(client, before, after) {
   const responseRows = state => state.invitations.flatMap(item => item.responses.map((response, position) => ({invitation_id:item.id, id:response.id, name:response.name, attendance:response.attendance, guests:response.guests, message:response.message, visible:response.visible, created_at:response.createdAt, figure:response.figure ?? null, position})));
   const memberRows = state => state.members.map(({id, ...data}, position) => ({id, data, position}));
   const settingsRows = state => [{id:1, data:state.settings}];
+  const orderRows = state => state.orders.map(({id, ...data}) => ({id, data}));
   await syncRows(client, 'admins', ['id'], adminRows(before), adminRows(after));
   await syncRows(client, 'members', ['id'], memberRows(before), memberRows(after));
   await syncRows(client, 'settings', ['id'], settingsRows(before), settingsRows(after));
+  await syncRows(client, 'payment', ['id'], [{id:1, data:before.payment}], [{id:1, data:after.payment}]);
+  await syncRows(client, 'orders', ['id'], orderRows(before), orderRows(after));
   await syncRows(client, 'invitations', ['id'], invitationRows(before), invitationRows(after));
   await syncRows(client, 'assets', ['id'], assetRows(before), assetRows(after));
   await syncRows(client, 'responses', ['invitation_id','id'], responseRows(before), responseRows(after));

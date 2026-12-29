@@ -1,0 +1,2 @@
+// The ground colour and the ink of each adat design, for the pages around the invitations.
+export const nada = { truntum: ['#16264a', '#f5ecd8'], priangan: ['#1f4a34', '#f3ecdb'], suntiang: ['#33070d', '#f4dfb4'], 'palang-pintu': ['#20655f', '#fbefd2'], walasuji: ['#7d0f46', '#f8e9cf'], 'rwa-bhineda': ['#8a2417', '#f6e3bd'], 'ragi-hotang': ['#1c5a78', '#f4efe2'], lamiang: ['#171514', '#f0cd7a'] };
