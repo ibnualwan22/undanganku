@@ -51,6 +51,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/privasi",
+      "destination": "/privasi.html"
+    },
+    {
       "source": "/pesan/:desain",
       "destination": "/pesan.html"
     },

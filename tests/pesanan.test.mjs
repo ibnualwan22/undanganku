@@ -28,15 +28,17 @@ function shop() {
   state.members.push({ id: 'm1', name: 'Rina', code: 'rina', phone: '6281311112222', enabled: true, prices: { klasik: null, istimewa: 250000 } }, { id: 'm2', name: 'Dimas', code: 'dimas', phone: '6281311113333', enabled: false, prices: {} });
   savePayment(state, { qris: SAMPLE, on: true }); return state;
 }
-const order = (state, more = {}, now = Date.now()) => createOrder(state, { templateId: 'truntum', name: 'Budi Santoso', phone: '0812 3456 7890', price: 199000, ...more }, now);
+/** Every phone number stands for one buyer's account. */
+const order = (state, { phone = '0812', name = 'Budi Santoso', ...more } = {}, now = Date.now()) => createOrder(state, { templateId: 'truntum', price: 199000, ...more }, { id: 'akun-' + phone, name, phone }, now);
 const line = (made, more = {}) => ({ ref: `ref-${made.code}`, amount: made.amount, time: iso(Date.parse(made.createdAt) + MIN), ...more });
 
 test('an order has its own amount, and the seller behind the link', () => {
   const state = shop(), main = order(state); assert.equal(main.ownerId, null); assert.ok(main.amount > 199000 && main.amount <= 199500);
   const hers = order(state, { dari: 'RINA', price: 250000, phone: '081200000001' }); assert.equal(hers.ownerId, 'm1'); assert.equal(hers.price, 250000);
   assert.equal(order(state, { dari: 'dimas', phone: '081200000002' }).ownerId, null, 'a switched-off member sells nothing');
-  assert.throws(() => order(state, { dari: 'rina' }), /berubah/, 'the buyer agreed to another price'); assert.throws(() => order(state, { templateId: 'tidak-ada' }), /tidak ditemukan/); assert.throws(() => order(state, { phone: '12' }), /WhatsApp/); assert.throws(() => order(state, { name: ' ' }), /nama/);
-  order(state); order(state); assert.throws(() => order(state), /belum dibayar/, 'three waiting orders a number');
+  assert.throws(() => order(state, { dari: 'rina' }), /berubah/, 'the buyer agreed to another price'); assert.throws(() => order(state, { templateId: 'tidak-ada' }), /tidak ditemukan/); assert.throws(() => order(state, { phone: '' }), /WhatsApp/); assert.throws(() => order(state, { name: '' }), /nama/);
+  assert.equal(order(state), main, 'the same again is the order that still waits'); assert.notEqual(order(state, {}, Date.parse(main.expiresAt) - 2 * MIN), main, 'but not when its time is nearly up');
+  order(state, { templateId: 'hanami' }); assert.throws(() => order(state, { templateId: 'lamiang' }), /belum dibayar/, 'three waiting orders a buyer');
   state.payment.on = false; assert.throws(() => order(state, { phone: '081200000009' }), /tutup/);
 });
 test('no two orders wait for the same amount, not even across prices, and a full house says so', () => {
@@ -66,7 +68,7 @@ test('money that arrives after the clock ran out still counts, cancelled orders 
   const state = shop(), made = order(state), later = Date.parse(made.expiresAt) + 3 * 60 * MIN; assert.equal(statusOf(made, later), 'habis'); assert.equal(buyerView(state, made, later).qris, undefined);
   assert.equal(receive(state, line(made, { time: iso(later) }), later).result, 'lunas');
   const other = order(state, { phone: '081200000006' }); decide(state, other.id, 'batal'); assert.equal(receive(state, line(other)).result, 'bukan pesanan'); assert.throws(() => decide(state, other.id, 'lunas'), /dibatalkan/);
-  const cash = order(state, { phone: '081200000007' }); decide(state, cash.id, 'lunas'); assert.equal(cash.via, 'manual'); assert.throws(() => decide(state, cash.id, 'batal'), /lunas/);
+  const cash = order(state, { phone: '081200000007' }); decide(state, cash.id, 'lunas'); assert.equal(cash.via, 'manual'); assert.equal(state.invitations.at(-1).customerId, 'akun-081200000007', 'the invitation belongs to whoever ordered it'); assert.throws(() => decide(state, cash.id, 'batal'), /lunas/);
 });
 test('what the admin owes a member and what a member owes the admin stay apart', () => {
   const state = shop(), made = order(state, { dari: 'rina', price: 250000 }); receive(state, line(made)); const id = made.invitationId;
@@ -94,9 +96,9 @@ test('buying over the network: key, privacy and roles', async t => {
   try {
     const admin = await login({ username: 'admin', password: env.ADMIN_PASSWORD }), made = await ok(admin, '/api/admin/members', 'POST', { name: 'Rina', code: 'rina', phone: '081311112222', username: 'rina' }), rina = await login(made.credentials);
     await ok(admin, '/api/admin/settings', 'PUT', { prices: { klasik: 99000, istimewa: 199000 }, strike: 100000, percent: 10 });
-    const buy = { templateId: 'lamiang', dari: 'rina', name: 'Budi', phone: '081234567890', price: 199000 }; let key;
+    const buy = { templateId: 'lamiang', dari: 'rina', price: 199000 }, entry = await ask(null, '/api/daftar', 'POST', { username: 'budi', password: 'sandi-budi-1', name: 'Budi', phone: '081234567890' }), budi = { cookie: entry.cookie, csrf: entry.body.csrf }; let key;
     await t.test('nothing can be bought before the admin opens it', async () => {
-      assert.equal((await ok(null, '/api/catalogue')).pay, false); assert.equal((await ask(null, '/api/pesanan', 'POST', buy)).status, 409);
+      assert.equal((await ok(null, '/api/catalogue')).pay, false); assert.equal((await ask(budi, '/api/pesanan', 'POST', buy)).status, 409);
       assert.equal((await ask(admin, '/api/admin/payment', 'PUT', { on: true })).status, 400); assert.equal((await ask(admin, '/api/admin/payment', 'PUT', { qris: 'bukan' })).status, 400);
       const { payment } = await ok(admin, '/api/admin/payment', 'PUT', { qris: SAMPLE, on: true, minutes: 30 }); assert.deepEqual(payment.merchant, { name: 'AKSARA CONTOH', city: 'KEDIRI' }); assert.equal((await ok(null, '/api/catalogue')).pay, true);
     });
@@ -111,8 +113,8 @@ test('buying over the network: key, privacy and roles', async t => {
       await listen(key, { masalah: 'Login GoBiz berakhir' }); const { payment } = await ok(admin, '/api/admin/payment'); assert.equal(payment.issue, 'Login GoBiz berakhir'); assert.equal(payment.listening, false); await listen(key, {});
     });
     await t.test('order, pay, and everybody sees their own side', async () => {
-      assert.equal((await ask(null, '/api/pesanan', 'POST', { ...buy, website: 'x' })).status, 400); assert.equal((await ask(null, '/api/pesanan', 'POST', buy, { origin: 'https://lain.id' })).status, 403);
-      const { token } = await ok(null, '/api/pesanan', 'POST', buy), view = await ok(null, `/api/pesanan/${token}`); assert.equal(view.status, 'menunggu'); assert.equal(view.auto, true); assert.equal(view.seller.name, 'Rina'); assert.equal(qrisFor(SAMPLE, view.amount), view.qris); assert.ok(!/Budi|0812|6281234/.test(JSON.stringify(view)), 'the link shows no buyer details');
+      assert.equal((await ask(null, '/api/pesanan', 'POST', buy)).status, 401, 'an account comes first'); assert.equal((await ask(rina, '/api/pesanan', 'POST', buy)).status, 403); assert.equal((await ask(budi, '/api/pesanan', 'POST', buy, { origin: 'https://lain.id' })).status, 403);
+      const { token } = await ok(budi, '/api/pesanan', 'POST', buy), view = await ok(null, `/api/pesanan/${token}`); assert.equal(view.status, 'menunggu'); assert.equal(view.auto, true); assert.equal(view.seller.name, 'Rina'); assert.equal(qrisFor(SAMPLE, view.amount), view.qris); assert.ok(!/Budi|0812|6281234/.test(JSON.stringify(view)), 'the link shows no buyer details');
       assert.equal((await ask(null, `/api/pesanan/${'a'.repeat(24)}`)).status, 404);
       const time = iso(Date.now()), answer = await listen(key, { mutasi: [{ ref: 'A', amount: 15000, time }, { ref: 'B', amount: view.amount, time }] }); assert.deepEqual(answer.body.results.map(item => item.result), ['bukan pesanan', 'lunas']);
       assert.equal((await listen(key, { mutasi: [{ ref: 'B', amount: view.amount, time }] })).body.results[0].result, 'sudah dipakai'); const paid = await ok(null, `/api/pesanan/${token}`); assert.equal(paid.status, 'lunas'); assert.equal(paid.qris, undefined);
@@ -127,6 +129,6 @@ test('buying over the network: key, privacy and roles', async t => {
       const { fees } = await ok(admin, '/api/admin/fees'); await ok(admin, '/api/admin/payouts', 'PATCH', { ids: [fees[0].id], sent: true }); assert.deepEqual((await ok(rina, '/api/admin/fees')).totals, { due: 0, paid: 19900, sold: 199000, count: 1, owed: 0, sent: 179100 });
       const view = await ok(null, '/api/catalogue?dari=rina'); assert.ok(!JSON.stringify(view).includes('1234567890'));
     });
-    await t.test('orders cannot be made without end from one place', async () => { let last; for (let i = 0; i < 9; i++) last = await ask(null, '/api/pesanan', 'POST', { ...buy, phone: `0812999900${i}` }); assert.equal(last.status, 429); });
+    await t.test('orders cannot be made without end from one place', async () => { let last; for (let i = 0; i < 21; i++) last = await ask(budi, '/api/pesanan', 'POST', buy); assert.equal(last.status, 429); });
   } finally { await new Promise(done => server.close(done)); await store.close(); await rm(directory, { recursive: true, force: true }); }
 });

@@ -2,8 +2,8 @@ import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { AppError } from './schema.mjs';
 const derive = promisify(scrypt);
-export async function hashPassword(password) {
-  if (typeof password !== 'string' || password.length < 12 || password.length > 200) throw new AppError('Password harus terdiri dari 12–200 karakter.');
+export async function hashPassword(password, least = 12) {
+  if (typeof password !== 'string' || password.length < least || password.length > 200) throw new AppError(`Password harus terdiri dari ${least}–200 karakter.`);
   const salt = randomBytes(16).toString('hex');
   return `${salt}:${(await derive(password,salt,64)).toString('hex')}`;
 }
@@ -29,9 +29,10 @@ export function createAuth(secure = false, persistentSessions = null) {
       for (const [key,value] of sessions) if (value.expires < Date.now()) sessions.delete(key);
       if (sessions.size >= 50) sessions.delete(sessions.keys().next().value);
       const token = randomBytes(32).toString('hex'), csrf = randomBytes(24).toString('hex');
-      const value={username,csrf,principal,expires:Date.now()+12*3600_000};
+      // Buyers come back for days to finish their invitation; the office signs in again every day.
+      const hours=principal.customerId?7*24:12, value={username,csrf,principal,expires:Date.now()+hours*3600_000};
       if(persistentSessions)await persistentSessions.set(tokenHash(token),value);else sessions.set(token,value);
-      res.setHeader('Set-Cookie',cookie(token,12*3600)); return {username,csrf,...principal};
+      res.setHeader('Set-Cookie',cookie(token,hours*3600)); return {username,csrf,...principal};
     },
     async require(req, mutation = false) {
       const current = await session(req);

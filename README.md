@@ -16,19 +16,44 @@ Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan
 
 ## Akses pelanggan
 
-- Halaman publik: `/`. Login pelanggan: `/masuk` (alias `/akun`). Admin: `/admin`.
-- Nomor konsultasi: **6281227225453**. Katalog memakai daftar yang sama dengan pemilih desain di admin (`src/templates.js`); desain berstatus `planned` tidak dapat dipesan atau dipreview.
-- Setelah admin membuat undangan, sistem otomatis membuat username dan password khusus. Dialog **Akses pembeli siap** menampilkan detail login **sekali**. Salin dan simpan secara pribadi; lengkapi nama mempelai, desain, dan tautan sebelum membagikan akses.
-- Untuk undangan lama, buka undangannya, lalu **Akses pembeli → Buat akses pembeli**. Admin dapat membuat password baru atau menonaktifkan akses. Reset dan penonaktifan langsung membatalkan sesi pelanggan lama; undangan yang sudah terbit tetap dapat dibuka tamu.
-- Pelanggan langsung masuk ke undangannya sendiri. Foto, musik, acara, peta, cerita, rekening, komponen, tautan tamu, dan moderasi respons dapat dikelola. Pelanggan juga dapat menyimpan draft, menerbitkan perubahan, dan membatalkan publikasi.
-- **Nama panggilan dan nama lengkap kedua mempelai, desain, serta tautan utama dikunci untuk pelanggan.** Kunci berlaku pada UI dan API. Admin tetap bisa mengoreksi identitas/desain; tautan utama tetap tidak dapat diganti setelah pernah terbit.
-- Password hanya disimpan sebagai hash scrypt. API pembacaan undangan tidak mengirim hash atau password. API `/api/admin/*` untuk pengelola dan anggota, dan anggota hanya mendapat undangan, harga, dan setorannya sendiri; `/api/editor/*` membatasi pelanggan pada undangannya. Tiket upload Cloudinary dan aset pelanggan terikat pada undangan pemiliknya.
-- Migrasi PostgreSQL `003-customer-access.sql` otomatis menambah kolom akses, pemilik media, dan principal sesi pada saat aplikasi terhubung. Isi undangan dan URL media yang sudah ada dipertahankan. Sesi pelanggan tetap dikenali lintas instance Vercel.
-- Perubahan ini perlu di-deploy ke Vercel agar muncul pada domain produksi. Tetap gunakan `DATABASE_URL`, `APP_ORIGIN`, `ADMIN_PASSWORD`, dan konfigurasi Cloudinary yang ada; tidak ada variabel rahasia pelanggan baru di frontend.
+Halaman publik: `/`. Masuk: `/masuk` (alias `/akun`), dipakai pembeli, anggota, dan pengelola. Admin: `/admin`. Nomor konsultasi: **6281227225453**. Katalog memakai daftar yang sama dengan pemilih desain di admin (`src/templates.js`); desain berstatus `planned` tidak dapat dipesan atau dipreview.
+
+Pembeli mendapat akses dengan dua cara.
+
+**Akun yang dibuat pembeli sendiri** (`server/customers.mjs`), dipakai untuk semua pesanan di web:
+
+- Pembeli membuat akun di `/pesan/ID-DESAIN` sebelum membayar: nama, nomor WhatsApp, username, dan password (minimal 8 karakter). Pembeli lama cukup masuk. Satu akun bisa punya beberapa undangan.
+- Begitu lunas, undangannya muncul di menu **Undanganku**. Pengelola dan anggota tidak perlu mengirim username atau password.
+- Nama mempelai dan tautan diisi pembeli sendiri, dan **dikunci setelah undangannya pertama kali terbit**. Desainnya selalu dikunci. Kunci berlaku di tampilan dan di API. Undangan tidak bisa terbit selama namanya belum diisi.
+- Lupa password: buka undangannya, lalu **Akses pembeli → Buat password baru**. Anggota hanya bisa melakukannya kalau semua pesanan pembeli itu dijualnya sendiri; selain itu pengelola yang mengerjakan.
+- **Nonaktifkan akun** langsung mengakhiri sesi pembeli. Undangan yang sudah terbit tetap bisa dibuka tamu.
+- Akun tanpa pesanan dan undangan dihapus setelah 30 hari, saat ada akun baru yang dibuat.
+
+**Akses per undangan**, untuk undangan yang dibuat pengelola atau anggota di admin, termasuk yang dijual lewat WhatsApp:
+
+- Saat undangan dibuat, sistem membuat username dan password khusus. Dialog **Akses pembeli siap** menampilkannya **sekali**. Lengkapi nama mempelai, desain, dan tautan sebelum mengirimnya.
+- Untuk undangan lama, buka undangannya, lalu **Akses pembeli → Buat akses pembeli**. Password baru dan penonaktifan langsung membatalkan sesi yang lama.
+- Pelanggan langsung masuk ke satu undangan itu. Nama kedua mempelai, desain, dan tautan utamanya dikunci.
+
+Untuk keduanya: password hanya disimpan sebagai hash scrypt dan tidak pernah dikirim oleh API. `/api/editor/*` membatasi pelanggan pada undangannya sendiri, dan foto serta musik terikat pada pemiliknya. Tabel `customers` dan kolom `customer_id` di `invitations` ditambahkan otomatis saat aplikasi terhubung ke PostgreSQL; data yang sudah ada tidak diubah. Sesi pelanggan berlaku tujuh hari.
+
+### Masuk dengan Google
+
+Mati sampai kedua variabel di bawah diisi. Setelah diisi, tombolnya muncul sendiri di `/pesan/...` dan `/masuk`.
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/), buat atau pilih proyek, lalu buka **Google Auth platform**.
+2. **Branding:** isi nama aplikasi, email dukungan, alamat halaman depan, dan halaman privasi `https://DOMAIN/privasi`.
+3. **Audience:** pilih **External**, lalu **Publish app**. Situs ini hanya meminta nama, email, dan profil.
+4. **Clients → Create client → Web application.** Di **Authorized redirect URIs**, isi `https://DOMAIN/api/google/kembali`, sama persis dengan `APP_ORIGIN` ditambah `/api/google/kembali`.
+5. Di Vercel, isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` untuk Production, lalu deploy ulang. Jangan menyimpan secret di repositori.
+
+- Akun dikenali dari nomor akun Google (`sub`), bukan dari email. Akun yang dibuat dengan password tidak digabung otomatis dengan akun Google.
+- Google menolak dibuka di dalam aplikasi seperti Instagram dan TikTok. Di sana tombolnya diganti dengan saran membuka Chrome atau Safari, dan username serta password tetap bisa dipakai.
+- Pengelola dan anggota tetap masuk dengan username dan password.
 
 ## Harga, anggota, dan bagi hasil
 
-Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pasangan** hanya membuka undangannya.
+Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pembeli** hanya membuka undangannya sendiri.
 
 - **Harga:** dua tingkat, **Klasik** (Floral Reverie, Sunset Bloom, Monochrome Vows, Champagne Vows) dan **Istimewa** (desain lainnya; `tier` di `src/templates.js`). Setiap kartu katalog menampilkan harga sekarang dan harga normal yang dicoret. Selisihnya awalnya Rp100.000. Selama harga belum diisi, kartu menampilkan "Tanya harga".
 - **Promo sampai tanggal:** setelah tanggal itu lewat, harga normal yang berlaku dan coretannya hilang. Tanpa tanggal, coretannya tampil terus. Tanggal dihitung menurut WIB.
@@ -45,15 +70,15 @@ Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. 
 
 Awalnya mati, dan tombol Pesan membuka WhatsApp. Setelah dinyalakan di **Pesanan → Pengaturan pembayaran**, alurnya begini:
 
-1. Pembeli memilih desain di `/pesan/ID-DESAIN` (dari tautan anggota: `?dari=KODE`), lalu mengisi nama dan nomor WhatsApp.
+1. Pembeli memilih desain di `/pesan/ID-DESAIN` (dari tautan anggota: `?dari=KODE`), lalu membuat akun atau masuk. Tanpa akun, pesanan tidak bisa dibuat.
 2. Situs membuat QRIS sesuai harga, ditambah 1 sampai 500 rupiah. Tidak ada dua pesanan yang menunggu nominal yang sama, dan nominal itu tetap dicadangkan sehari setelah waktunya habis.
 3. Pendengar di VPS melaporkan pembayaran masuk ke `POST /api/pendengar`. Pesanan yang nominalnya sama menjadi lunas, dan halaman `/bayar/...` berubah sendiri.
-4. Draft undangan langsung dibuat untuk penjualnya, dan bagian anggota tercatat di **Bagi hasil**.
+4. Undangannya langsung muncul di akun pembeli untuk diisi, juga di daftar penjualnya. Bagian anggota tercatat di **Bagi hasil**.
 
 Pemasangan di VPS: [tools/pendengar-gopay](tools/pendengar-gopay/README.md). Kalau pendengar diam, pengelola menandai pesanan lunas sendiri.
 
 - Kunci pendengar ditampilkan sekali. Yang disimpan hanya sidik SHA-256-nya.
-- Satu nomor referensi hanya berlaku untuk satu pesanan. Pesanan yang tidak dibayar, beserta nama dan nomornya, terhapus setelah dua hari saat ada pesanan baru.
+- Satu nomor referensi hanya berlaku untuk satu pesanan. Satu akun paling banyak punya tiga pesanan yang menunggu. Pesanan yang tidak dibayar terhapus setelah dua hari saat ada pesanan baru.
 - Untuk pindah ke Midtrans, ganti pembuatan QR di `buyerView()` dan panggil `pay()` dari webhook Midtrans. Pesanan, draft, dan bagi hasil tidak berubah.
 
 ## Pilihan desain
@@ -213,7 +238,7 @@ Tes mencakup input, zona waktu, kalender, validasi peta/media, login dan CSRF, u
 DATABASE_URL= APP_ORIGIN= VERCEL= MEDIA_STORAGE=local CLOUDINARY_CLOUD_NAME= CLOUDINARY_API_KEY= CLOUDINARY_API_SECRET= ADMIN_USERNAME=admin ADMIN_PASSWORD=local-browser-test-password PORT=4180 DATA_DIR=./test-results/admin-browser-data npm run dev
 # Jalankan Chromium terpisah dengan --remote-debugging-port=9222.
 node tests/browser.mjs
-node tests/pembayaran-browser.mjs # pesan, bayar, pendengar, dan transfer anggota; perlu data uji yang masih kosong
+node tests/pembayaran-browser.mjs # akun, pesan, bayar, isi, terbit, pendengar, dan transfer anggota; perlu data uji yang masih kosong
 node tests/kantor-browser.mjs     # harga, sorotan, anggota, setoran, editor foto, dan halaman depan; perlu data uji yang masih kosong
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
@@ -273,6 +298,9 @@ src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, dan b
 src/admin-pesanan.js        Halaman pesanan, pengaturan pembayaran, dan bagi hasil
 pesan.html, src/pesan.js    Halaman pesan dan bayar untuk pembeli
 src/qris.js                 Membaca QRIS statis dan mengisinya dengan nominal
+server/customers.mjs        Akun pembeli: daftar, masuk, ganti password; server/google.mjs untuk masuk dengan Google
+src/admin-pembeli.js        Undanganku dan Akun untuk pembeli; src/akun.js untuk tombol Google
+privasi.html                Data yang disimpan, ditautkan dari halaman daftar
 server/orders.mjs           Pesanan, kode unik, pencocokan pembayaran; server/orders-api.mjs untuk rutenya
 tools/pendengar-gopay/      Pendengar pembayaran untuk VPS
 src/harga.js                              Harga, harga coret, dan potongan; dipakai server dan browser

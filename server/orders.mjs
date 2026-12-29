@@ -4,7 +4,6 @@
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { AppError } from './schema.mjs';
 import { blankRecord } from './store.mjs';
-import { phoneNumber } from './members.mjs';
 import { hargaKini, potong } from '../src/harga.js';
 import { qrisFor, readQris } from '../src/qris.js';
 import { findTemplate, tierOf } from '../src/templates.js';
@@ -12,7 +11,7 @@ import { findTemplate, tierOf } from '../src/templates.js';
 const MINUTE = 60_000, DAY = 24 * 60 * MINUTE;
 /** An amount stays reserved this long after its order has run out, so money that arrives late still finds its order. */
 const LATE = DAY;
-const CODES = 500, MAX_OPEN = 300, MAX_PER_PHONE = 3, TEST_PRICE = 1000;
+const CODES = 500, MAX_OPEN = 300, MAX_PER_BUYER = 3, TEST_PRICE = 1000;
 /** The listener reports at least every half hour. After this long without a word nobody is confirming payments. */
 const SILENT = 70 * MINUTE;
 const letters = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -38,19 +37,20 @@ function place(state, order, now) {
   state.orders.push(made);
   return made;
 }
-export function createOrder(state, input, now = Date.now()) {
+export function createOrder(state, input, customer, now = Date.now()) {
   if (!isOpen(state)) throw new AppError('Pembayaran di web sedang tutup. Silakan pesan lewat WhatsApp.', 409);
   const template = findTemplate(input?.templateId); if (!template) throw new AppError('Desain tidak ditemukan.', 404);
   const member = state.members.find(item => item.enabled && item.code === text(input.dari, 40).toLowerCase()) || null, tier = tierOf(template), price = hargaKini(state.settings, tier, member)?.now;
   if (!price) throw new AppError('Harga desain ini belum ditentukan. Silakan tanya lewat WhatsApp.', 409);
   // The price may have changed while the page was open. The buyer agrees to a price, not to a surprise.
   if (input.price !== price) throw new AppError('Harganya baru saja berubah. Muat ulang halaman untuk melihat harga terbaru.', 409);
-  const name = text(input.name, 60), phone = phoneNumber(input.phone);
-  if (name.length < 2) throw new AppError('Isi namamu.');
-  const waiting = state.orders.filter(item => !item.test && statusOf(item, now) === 'menunggu');
-  if (waiting.filter(item => item.buyer.phone === phone).length >= MAX_PER_PHONE) throw new AppError('Nomor ini masih punya pesanan yang belum dibayar. Selesaikan dulu, atau tunggu sampai waktunya habis.', 409);
+  const { name, phone } = customer; if (name.length < 2 || !phone) throw new AppError('Lengkapi nama dan nomor WhatsApp-mu dulu.');
+  const waiting = state.orders.filter(item => !item.test && statusOf(item, now) === 'menunggu'), mine = waiting.filter(item => item.customerId === customer.id);
+  // Going back and ordering the same again returns to the order that still waits, as long as there is time to pay it.
+  const again = mine.find(item => item.templateId === template.id && item.ownerId === (member?.id || null) && item.price === price && ms(item.expiresAt) - now > 5 * MINUTE); if (again) return again;
+  if (mine.length >= MAX_PER_BUYER) throw new AppError('Kamu masih punya pesanan yang belum dibayar. Selesaikan dulu dari halaman Undanganku, atau tunggu sampai waktunya habis.', 409);
   if (waiting.length >= MAX_OPEN || state.invitations?.length + waiting.length >= 1000) throw new AppError('Pesanan sedang penuh. Silakan pesan lewat WhatsApp.', 409);
-  return place(state, { templateId: template.id, tier, ownerId: member?.id || null, buyer: { name, phone }, price }, now);
+  return place(state, { templateId: template.id, tier, ownerId: member?.id || null, customerId: customer.id, buyer: { name, phone }, price }, now);
 }
 /** A small real payment to see whether everything is connected. It makes no invitation and counts nowhere. */
 export function createTestOrder(state, now = Date.now()) {
@@ -62,7 +62,7 @@ export function createTestOrder(state, now = Date.now()) {
 export function pay(state, order, { ref = null, via, at = new Date().toISOString() }) {
   Object.assign(order, { status: 'lunas', paidAt: at, ref, via });
   if (order.test) return;
-  const record = blankRecord(order.templateId, order.ownerId);
+  const record = blankRecord(order.templateId, order.ownerId, order.customerId);
   if (order.ownerId) {
     const { cut, keep } = potong(order.price, order.percent);
     // The buyer paid the admin, so the admin's part is already in and the rest is owed to the member.
@@ -117,9 +117,9 @@ export function paymentInfo(state, now = Date.now()) {
 /** For whoever holds the link of the order. No name or phone number of the buyer: links get forwarded. */
 export function buyerView(state, order, now = Date.now()) {
   const status = statusOf(order, now), seller = state.members.find(item => item.id === order.ownerId);
-  return { code: order.code, templateId: order.templateId, test: Boolean(order.test), price: order.price, amount: order.amount, status, expiresAt: order.expiresAt, left: Math.max(0, ms(order.expiresAt) - now), auto: isListening(state.payment, now), seller: seller ? { name: seller.name, phone: seller.phone, code: seller.code } : null, ...(status === 'menunggu' && state.payment.qris ? { qris: qrisFor(state.payment.qris, order.amount), merchant: readQris(state.payment.qris).merchant } : {}) };
+  return { code: order.code, templateId: order.templateId, test: Boolean(order.test), own: Boolean(order.customerId), price: order.price, amount: order.amount, status, expiresAt: order.expiresAt, left: Math.max(0, ms(order.expiresAt) - now), auto: isListening(state.payment, now), seller: seller ? { name: seller.name, phone: seller.phone, code: seller.code } : null, ...(status === 'menunggu' && state.payment.qris ? { qris: qrisFor(state.payment.qris, order.amount), merchant: readQris(state.payment.qris).merchant } : {}) };
 }
 export function orderRows(state, memberId = null, now = Date.now()) {
   const names = new Map(state.members.map(item => [item.id, item.name])), records = new Map(state.invitations.map(item => [item.id, item]));
-  return state.orders.filter(order => !memberId || order.ownerId === memberId).map(order => ({ id: order.id, code: order.code, templateId: order.templateId, buyer: order.buyer, price: order.price, amount: order.amount, status: statusOf(order, now), createdAt: order.createdAt, expiresAt: order.expiresAt, paidAt: order.paidAt, via: order.via, test: Boolean(order.test), memberId: order.ownerId, member: names.get(order.ownerId) || null, invitationId: order.invitationId, waiting: order.status === 'lunas' && !order.test && !records.get(order.invitationId)?.publishedAt })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return state.orders.filter(order => !memberId || order.ownerId === memberId).map(order => ({ id: order.id, code: order.code, templateId: order.templateId, buyer: order.buyer, price: order.price, amount: order.amount, status: statusOf(order, now), createdAt: order.createdAt, expiresAt: order.expiresAt, paidAt: order.paidAt, via: order.via, test: Boolean(order.test), own: Boolean(order.customerId), memberId: order.ownerId, member: names.get(order.ownerId) || null, invitationId: order.invitationId, waiting: order.status === 'lunas' && !order.test && !records.get(order.invitationId)?.publishedAt })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
