@@ -37,6 +37,9 @@ test('PostgreSQL migration, transactions, concurrent writes, persistent sessions
       record.responses.push({id:responseId,name:'Tamu & Keluarga',attendance:'yes',guests:2,message:'Selamat!',visible:true,createdAt:new Date().toISOString(),figure:{kind:'peci',color:1}});
       record.responses.push({id:randomUUID(),name:'Tanpa tokoh',attendance:'no',guests:0,message:'',visible:false,createdAt:new Date().toISOString()});
       record.draft.couple[0].name='Draft baru';
+      const member={id:randomUUID(),name:'Rina',code:'rina',phone:'6281200000000',username:'rina',password,version:1,enabled:true,prices:{klasik:null,istimewa:175000},createdAt:new Date().toISOString()};
+      state.members.push(member);record.ownerId=member.id;record.fee={tier:'klasik',price:99000,percent:10,amount:9900,at:new Date().toISOString(),paidAt:null};
+      state.settings.prices.klasik=99000;state.settings.featured={on:true,title:'Baru',intro:'',until:'',items:[{id:'lamiang',label:''}]};
     });
     const original=await readFile(join(directory,'store.json'),'utf8');
     const a=await createPostgresStore({env});stores.push(a);

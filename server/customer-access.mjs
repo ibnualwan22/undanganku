@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
+import { checkMember } from './members.mjs';
 
 export async function issueAccess(previous) {
   const username=previous?.username || 'aksara-'+randomBytes(12).toString('hex');
@@ -11,10 +12,13 @@ export function accessInfo(access) {
   return access ? {username:access.username,enabled:access.enabled,createdAt:access.createdAt} : null;
 }
 export function editorRecord(record,customer=false) {
-  const {access,responses,...safe}=record;
-  return {...safe,responseCount:responses.length,...(customer?{}:{access:accessInfo(access)})};
+  // What a member earns or owes is not the couple's business.
+  const {access,responses,ownerId=null,fee=null,...safe}=record;
+  return {...safe,responseCount:responses.length,...(customer?{}:{access:accessInfo(access),ownerId,fee})};
 }
-export function checkCustomer(state,principal) {
+/** A session is only as good as the account behind it: ended, renewed or switched-off accounts lose it at once. */
+export function checkPrincipal(state,principal) {
+  if(principal.role==='member'){checkMember(state,principal);return;}
   if(principal.role!=='customer')return;
   const access=state.invitations.find(item=>item.id===principal.invitationId)?.access;
   if(!access?.enabled || access.version!==principal.accessVersion || access.username!==principal.username)throw new AppError('Akses telah diperbarui atau dinonaktifkan. Silakan hubungi Aksara Invitation.',401);
@@ -22,10 +26,13 @@ export function checkCustomer(state,principal) {
 export function checkLocked(record,input) {
   if(input.slug!==record.slug || input.draft?.templateId!==record.draft.templateId || !Array.isArray(input.draft?.couple) || input.draft.couple.length!==2 || record.draft.couple.some((person,i)=>person.name!==input.draft.couple[i]?.name || person.fullName!==input.draft.couple[i]?.fullName))throw new AppError('Nama mempelai, desain, dan tautan undangan hanya dapat diubah oleh admin.',403);
 }
-export function customerAssets(state,record) {
-  const urls=new Set();
+/** Files a member uploaded carry this mark instead of an invitation, because one member keeps several. */
+export const memberScope=id=>`anggota:${id}`;
+export function allowedAssets(state,record,principal) {
+  if(principal.role==='admin')return state.assets;
+  const urls=new Set(),scope=principal.role==='member'?memberScope(principal.memberId):record.id;
   for(const draft of [record.draft,record.published].filter(Boolean)){
     [draft.coverPhoto,draft.couplePhoto,draft.decoration,draft.music?.src,...(draft.couple||[]).map(person=>person.portrait?.src),...(draft.gallery||[]).map(photo=>photo.src),...(draft.story||[]).map(item=>item.photo),...(draft.accounts||[]).map(account=>account.qr)].filter(Boolean).forEach(url=>urls.add(url));
   }
-  return state.assets.filter(asset=>asset.invitationId===record.id || urls.has(asset.url));
+  return state.assets.filter(asset=>asset.invitationId===record.id || asset.invitationId===scope || urls.has(asset.url));
 }

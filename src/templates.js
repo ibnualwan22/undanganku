@@ -1,4 +1,6 @@
 export const DEFAULT_TEMPLATE_ID = 'floral-reverie';
+/** The price group of a design (see src/harga.js). Only the four plain page designs are 'klasik'. */
+export const tierOf = template => template?.tier || 'istimewa';
 
 // Only ready templates can create or render an invitation. Planned concepts
 // remain visible in the catalogue without pretending to have a working preview.
@@ -9,6 +11,7 @@ export const groups = { adat: 'Adat Nusantara', bunga: 'Bunga & taman', arab: 'A
 export const templates = [
   {
     id: DEFAULT_TEMPLATE_ID,
+    tier: 'klasik',
     group: 'bunga', letters: 'Cormorant', short: 'Bunga cat air dengan hijau sage yang tenang.',
     name: 'Floral Reverie',
     description: 'Bunga cat air, ivory hangat, dan hijau sage. Romantis dan tenang.',
@@ -19,6 +22,7 @@ export const templates = [
   },
   {
     id: 'sunset-bloom',
+    tier: 'klasik',
     group: 'bunga', letters: 'Cormorant', short: 'Bunga jingga dan terakota, hangat seperti sore.',
     name: 'Sunset Bloom',
     description: 'Bunga taman yang rimbun, terracotta, jingga, dan kuning lembut. Hangat dan penuh perayaan.',
@@ -28,14 +32,14 @@ export const templates = [
     preview: '/demo/sunset-bloom',
   },
   {
-    id: 'monochrome-vows', name: 'Monochrome Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
+    id: 'monochrome-vows', tier: 'klasik', name: 'Monochrome Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
     group: 'foto', letters: 'Cormorant', short: 'Potret hitam putih yang tegas.',
     description: 'Potret separuh wajah, hitam-putih, dan tipografi editorial. Intim, tegas, dan sinematik.',
     palette: ['#111111', '#ffffff', '#999999'], decoration: '',
     preview: '/demo/monochrome-vows',
   },
   {
-    id: 'champagne-vows', name: 'Champagne Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
+    id: 'champagne-vows', tier: 'klasik', name: 'Champagne Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
     group: 'foto', letters: 'Cormorant', short: 'Potret lembut dengan aksen emas.',
     description: 'Potret separuh wajah, ivory, charcoal, dan aksen champagne gold. Hangat, anggun, dan personal.',
     palette: ['#f5f0e5', '#282725', '#c5a86b'], decoration: '',
