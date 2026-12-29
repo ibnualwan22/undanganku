@@ -23,7 +23,7 @@ const root=document.querySelector('#admin-root');
 // The parts of the editor: id, name in the address, label, icon.
 const parts=[['couple','pasangan','Pasangan & teks','heart'],['events','acara','Acara & peta','calendar'],['photos','foto','Foto','image'],['music','musik','Musik','music'],['story','cerita','Cerita cinta','book'],['gifts','hadiah','Rekening','gift'],['sections','bagian','Bagian yang tampil','sliders'],['guests','tamu','Link tamu','link'],['responses','respons','RSVP & ucapan','chat'],['access','akses','Akses pembeli','lock']];
 const tabsNow=()=>parts.filter(([id])=>id!=='access'||!isCustomer());
-const menus={admin:[['undangan','Undangan','grid'],['harga','Harga','tag'],['sorotan','Sorotan','star'],['anggota','Anggota','people'],['setoran','Setoran','coins']],member:[['beranda','Beranda','home'],['undangan','Undangan','grid'],['harga-saya','Harga saya','tag'],['setoran','Setoran','coins']]};
+const menus={admin:[['undangan','Undangan','grid'],['pesanan','Pesanan','receipt'],['harga','Harga','tag'],['sorotan','Sorotan','star'],['anggota','Anggota','people'],['setoran','Bagi hasil','coins']],member:[['beranda','Beranda','home'],['pesanan','Pesanan','receipt'],['undangan','Undangan','grid'],['harga-saya','Harga saya','tag'],['setoran','Bagi hasil','coins']]};
 const sectionInfo=[['quote','Kata pembuka','Kutipan dan kalimat pembuka undangan.'],['couplePhoto','Foto pasangan','Foto utama pada bagian profil mempelai.'],['countdown','Hitung mundur','Menghitung waktu menuju tanggal pernikahan.'],['calendar','Simpan kalender','Tombol untuk menyimpan jadwal acara.'],['map','Peta lokasi','Menampilkan peta embed di dalam undangan.'],['story','Cerita cinta','Perjalanan dan momen penting pasangan.'],['gallery','Galeri foto','Koleksi foto yang dapat diperbesar.'],['music','Musik latar','Musik otomatis dengan tombol melayang untuk jeda/putar.'],['rsvp','Konfirmasi kehadiran','Formulir kehadiran dan jumlah tamu.'],['wishes','Ucapan & doa','Tamu menulis pesan; tayangkan setelah kamu setujui.'],['gifts','Hadiah digital','Rekening dan QR yang kamu tambahkan.'],['closing','Penutup','Ucapan terima kasih di akhir undangan.']];
 // What only one design has, and can therefore only be switched off there. They are on unless the couple says no.
 const ownSections={'sungai-nil':['hieroglyphs','Nama dalam hieroglif','Nama panggilan ditulis menurut bunyinya di sampul, profil, dan penutup.'],'rwa-bhineda':['leak','Leak','Topeng leak di sampul dan hitung mundur, berhadapan dengan barong. Tanpa leak, barong tampil sendiri.'],lamiang:['rites','Urutan adat','Daftar tahap adat di bawah acara pertama. Isinya diatur di Acara & peta.']};
@@ -70,7 +70,7 @@ function shell(content,active='',tabs=''){
     frame=root.querySelector('.studio-shell');
   }
   frame.querySelectorAll('[data-go]').forEach(item=>{const on=item.dataset.go===active;item.classList.toggle('active',on);if(on)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});
-  const coins=frame.querySelector('.menu [data-go=setoran]');if(coins){coins.querySelector('small')?.remove();if(due)coins.insertAdjacentHTML('beforeend',`<small aria-label="${due} belum disetor">${due}</small>`);}
+  for(const [name,count,label] of [['setoran',due,'belum beres'],['pesanan',state.todo||0,'perlu dikerjakan']]){const item=frame.querySelector(`.menu [data-go=${name}]`);if(!item)continue;item.querySelector('small')?.remove();if(count)item.insertAdjacentHTML('beforeend',`<small aria-label="${count} ${label}">${count}</small>`);}
   frame.querySelector('.studio-main').innerHTML=content;
 }
 function renderLogin(session){
@@ -80,8 +80,8 @@ function renderLogin(session){
 }
 
 // ---- all invitations
-const feeBadge=fee=>!fee?'':fee.amount==null?'<span class="badge">Harga belum diatur</span>':fee.paidAt?'<span class="badge published">Sudah disetor</span>':`<span class="badge due">${rupiah(fee.amount)} belum disetor</span>`;
-const rowOf=record=>`<article class="invitation-row" data-search="${e(called(record.names).toLowerCase())}" data-status="${record.status}" data-owner="${e(record.ownerId||'')}"><img src="${cover(getTemplate(record.templateId).id)}" alt="" loading="lazy"/><div><h2><button data-edit="${record.id}">${e(called(record.names))}</button></h2><p>${e(getTemplate(record.templateId).name)} · ${e(formatDate(record.date))}</p>${record.owner?`<p>Anggota: ${e(record.owner)}</p>`:''}</div><div class="row-status"><span class="badge ${record.status==='published'?'published':''}">${record.status==='published'?'Terbit':'Draft'}</span>${feeBadge(record.fee)}</div><div class="row-response"><b>${record.responses}</b> respons</div></article>`;
+const feeBadge=fee=>!fee?'':fee.payout?`<span class="badge ${fee.payout.paidAt?'published':'due'}">${rupiah(fee.payout.amount)} ${fee.payout.paidAt?'sudah':'belum'} ditransfer</span>`:fee.amount==null?'<span class="badge">Harga belum diatur</span>':fee.paidAt?'<span class="badge published">Sudah disetor</span>':`<span class="badge due">${rupiah(fee.amount)} belum disetor</span>`;
+const rowOf=record=>`<article class="invitation-row" data-search="${e(`${called(record.names)} ${record.order?.buyer.name||''} ${record.order?.code||''}`.toLowerCase())}" data-status="${record.status}" data-owner="${e(record.ownerId||'')}"><img src="${cover(getTemplate(record.templateId).id)}" alt="" loading="lazy"/><div><h2><button data-edit="${record.id}">${e(called(record.names))}</button></h2><p>${e(getTemplate(record.templateId).name)} · ${e(formatDate(record.date))}</p>${record.order?`<p>Pesanan ${e(record.order.buyer.name)} · ${record.order.code}</p>`:''}${record.owner?`<p>Anggota: ${e(record.owner)}</p>`:''}</div><div class="row-status"><span class="badge ${record.status==='published'?'published':''}">${record.status==='published'?'Terbit':'Draft'}</span>${feeBadge(record.fee)}</div><div class="row-response"><b>${record.responses}</b> respons</div></article>`;
 const rows=records=>records.length?`<div class="invitation-list">${records.map(rowOf).join('')}</div>`:'';
 const listState={status:'',owner:'',text:''};
 function renderList(){
@@ -252,8 +252,12 @@ async function show(){
     here=location.hash;scrollTo(0,0);
   }catch(error){if(!still())return;toast(error.message,true);if(name==='undangan'&&id&&!isCustomer())go('undangan',true);else if(!root.querySelector('.studio-main')?.innerHTML)shell(`<div class="workspace"><p class="studio-empty">${e(error.message)}</p></div>`,name);}
 }
-/** The number beside Setoran: invitations whose share still has to be handed over. */
-function countDue(){const list=state.fees&&state.page.name==='setoran'?state.fees.fees:state.records.map(record=>record.fee).filter(Boolean);state.due=list.filter(fee=>fee.amount!=null&&!fee.paidAt).length;}
+/** The numbers in the menu: sales whose money still has to move, and paid orders without a published invitation. */
+function countDue(){
+  const {name}=state.page,list=state.fees&&name==='setoran'?state.fees.fees:state.records.map(record=>record.fee).filter(Boolean);
+  state.due=list.filter(fee=>fee.payout?!isMember()&&!fee.payout.paidAt:fee.amount!=null&&!fee.paidAt).length;
+  state.todo=state.orders&&name==='pesanan'?state.orders.filter(order=>order.waiting&&(isMember()||!order.memberId)).length:state.records.filter(record=>record.order&&record.status!=='published'&&(isMember()||!record.ownerId)).length;
+}
 /** A new part starts at its top; the menu above it stays where it is. */
 function toPane(){const column=root.querySelector('.editor-form-column').getBoundingClientRect().top+scrollY,bars=innerWidth<=900?root.querySelector('.editor-tabs').offsetHeight+14:root.querySelector('.editor-heading').offsetHeight+20;if(scrollY>column-bars)scrollTo({top:column-bars,behavior:'instant'});}
 const openTab=tab=>go(`undangan/${state.record.id}/${parts.find(([id])=>id===tab)[1]}`);

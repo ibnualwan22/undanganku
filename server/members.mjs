@@ -13,6 +13,9 @@ const amount = (value, label) => { const result = angka(value); if (result != nu
 export function withDefaults(state) {
   const base = setelanAwal(), kept = state.settings || {};
   state.members ??= [];
+  state.orders ??= [];
+  // Kept apart from the settings, which members get to read as well.
+  state.payment = { on: false, qris: '', minutes: 30, key: null, seenAt: null, issue: '', ...state.payment };
   state.settings = { ...base, ...kept, prices: { ...base.prices, ...kept.prices }, featured: { ...base.featured, ...kept.featured } };
   return state;
 }
@@ -43,7 +46,7 @@ export function saveFeatured(state, input) {
 
 // ---- members
 const findMember = (state, id) => { const member = state.members.find(item => item.id === id); if (!member) throw new AppError('Anggota tidak ditemukan.', 404); return member; };
-function phoneNumber(value) {
+export function phoneNumber(value) {
   const digits = text(value, 40).replace(/\D/g, '').replace(/^0/, '62');
   if (!/^[1-9]\d{8,14}$/.test(digits)) throw new AppError('Isi nomor WhatsApp yang lengkap, contoh 081227225453.');
   return digits;
@@ -82,7 +85,14 @@ export async function resetMember(state, id) {
   member.password = hash; member.version++;
   return { member, credentials: { username: member.username, password } };
 }
-/** What a member may change alone: the own prices, never below the admin's, and the number buyers write to. */
+/** Where the admin sends a member's part to: a bank account or an e-wallet number. */
+function bankAccount(input) {
+  const bank = text(input?.bank, 40), number = text(input?.number, 40).replace(/[\s.-]/g, ''), holder = text(input?.holder, 60);
+  if (!bank && !number && !holder) return null;
+  if (!bank || !holder || !/^\d{5,24}$/.test(number)) throw new AppError('Lengkapi nama bank, nomor rekening, dan nama pemiliknya.');
+  return { bank, number, holder };
+}
+/** What a member may change alone: the own prices, never below the admin's, the number buyers write to and the account money goes to. */
 export function updateOwn(state, id, input) {
   const member = findMember(state, id);
   if (input?.prices) for (const tier of Object.keys(TINGKAT)) {
@@ -93,6 +103,7 @@ export function updateOwn(state, id, input) {
     member.prices[tier] = wanted === base ? null : wanted;
   }
   if (input?.phone !== undefined) member.phone = phoneNumber(input.phone);
+  if (input?.bank !== undefined) member.bank = bankAccount(input.bank);
   return member;
 }
 export const checkMember = (state, principal) => {
@@ -110,7 +121,7 @@ export function setFee(state, record) {
   const price = hargaKini(state.settings, tier, member)?.now ?? null, { percent } = state.settings;
   record.fee = { tier, price, percent, amount: price == null ? null : potong(price, percent).cut, at: old?.at || new Date().toISOString(), paidAt: null };
 }
-const feeRow = (state, record) => ({ id: record.id, names: record.draft.couple.map(person => person.name).join(' & '), slug: record.slug, templateId: record.draft.templateId, memberId: record.ownerId, member: state.members.find(item => item.id === record.ownerId)?.name || 'Anggota', ...record.fee });
+const feeRow = (state, record) => ({ id: record.id, names: record.draft.couple.map(person => person.name).join(' & '), slug: record.slug, templateId: record.draft.templateId, memberId: record.ownerId, member: state.members.find(item => item.id === record.ownerId)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee });
 export const feeRows = (state, memberId = null) => state.invitations.filter(record => record.fee && (!memberId || record.ownerId === memberId)).map(record => feeRow(state, record)).sort((a, b) => b.at.localeCompare(a.at));
 export function settle(state, ids, paid) {
   if (!Array.isArray(ids) || !ids.length || typeof paid !== 'boolean') throw new AppError('Pilih setoran yang mau ditandai.');
@@ -118,18 +129,33 @@ export function settle(state, ids, paid) {
   for (const id of ids) {
     const record = state.invitations.find(item => item.id === id);
     if (!record?.fee) throw new AppError('Setoran tidak ditemukan.', 404);
+    if (record.fee.payout) throw new AppError('Undangan ini dibayar lewat web, jadi potongannya sudah kamu terima.');
     if (record.fee.amount == null) throw new AppError('Harga belum diatur, jadi potongannya belum bisa dihitung.');
     record.fee.paidAt = paid ? record.fee.paidAt || now : null;
   }
 }
-export const totals = rows => rows.reduce((sum, row) => { const at = row.paidAt ? 'paid' : 'due'; sum[at] += row.amount || 0; sum.sold += row.price || 0; sum.count++; return sum; }, { due: 0, paid: 0, sold: 0, count: 0 });
+/** The other direction: buyers paid the admin on the site, and the member's part still has to be sent on. */
+export function payOut(state, ids, sent) {
+  if (!Array.isArray(ids) || !ids.length || typeof sent !== 'boolean') throw new AppError('Pilih penjualan yang mau ditandai.');
+  const now = new Date().toISOString();
+  for (const id of ids) {
+    const payout = state.invitations.find(item => item.id === id)?.fee?.payout;
+    if (!payout) throw new AppError('Penjualan tidak ditemukan.', 404);
+    payout.paidAt = sent ? payout.paidAt || now : null;
+  }
+}
+export const totals = rows => rows.reduce((sum, row) => {
+  sum[row.paidAt ? 'paid' : 'due'] += row.amount || 0; sum.sold += row.price || 0; sum.count++;
+  if (row.payout) sum[row.payout.paidAt ? 'sent' : 'owed'] += row.payout.amount;
+  return sum;
+}, { due: 0, paid: 0, sold: 0, count: 0, owed: 0, sent: 0 });
 
 export function memberInfo(state, member) {
-  return { id: member.id, name: member.name, username: member.username, code: member.code, phone: member.phone, enabled: member.enabled, createdAt: member.createdAt, prices: member.prices, sells: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaAnggota(state.settings, tier, member)])), invitations: state.invitations.filter(item => item.ownerId === member.id).length, totals: totals(feeRows(state, member.id)) };
+  return { id: member.id, name: member.name, username: member.username, code: member.code, phone: member.phone, enabled: member.enabled, createdAt: member.createdAt, prices: member.prices, bank: member.bank || null, sells: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaAnggota(state.settings, tier, member)])), invitations: state.invitations.filter(item => item.ownerId === member.id).length, totals: totals(feeRows(state, member.id)) };
 }
 /** The front page, for everyone. A switched-off or unknown member link quietly shows the main catalogue. */
 export function catalogue(state, code, today) {
   const member = state.members.find(item => item.code === String(code || '').toLowerCase() && item.enabled) || null, { settings } = state, { featured } = settings;
   const on = featured.on && !(featured.until && today > featured.until);
-  return { prices: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaKini(settings, tier, member, today)])), promoUntil: settings.promoUntil && today <= settings.promoUntil && settings.strike ? settings.promoUntil : '', seller: member ? { name: member.name, phone: member.phone, code: member.code } : null, featured: on ? { title: featured.title, intro: featured.intro, items: featured.items } : null };
+  return { prices: Object.fromEntries(Object.keys(TINGKAT).map(tier => [tier, hargaKini(settings, tier, member, today)])), promoUntil: settings.promoUntil && today <= settings.promoUntil && settings.strike ? settings.promoUntil : '', seller: member ? { name: member.name, phone: member.phone, code: member.code } : null, featured: on ? { title: featured.title, intro: featured.intro, items: featured.items } : null, pay: Boolean(state.payment.on && state.payment.qris) };
 }
