@@ -1,12 +1,11 @@
 // The three doors to an order: the buyer's page, the office, and the listener on the VPS.
 import { AppError } from './schema.mjs';
 import { payOut } from './members.mjs';
+import { checkCustomer } from './customers.mjs';
 import { buyerView, checkKey, createOrder, createTestOrder, decide, heard, newKey, orderRows, paymentInfo, receive, savePayment } from './orders.mjs';
 
-export function createOrdersAPI({ store, json, readJSON, throttle, env }) {
+export function createOrdersAPI({ store, json, readJSON, throttle, visitor, currentSession }) {
   const TOKEN = /^\/api\/pesanan\/([\w-]{24})$/;
-  // Behind Vercel every request comes from the same machine; Vercel itself writes who is really asking.
-  const visitor = req => env.VERCEL && req.headers['x-real-ip'] || req.socket.remoteAddress;
 
   /** The listener has no browser and no session: its key is the only thing that counts. */
   async function listener(req, res, path, method) {
@@ -20,9 +19,9 @@ export function createOrdersAPI({ store, json, readJSON, throttle, env }) {
   }
   async function buyer(req, res, path, method) {
     if (path === '/api/pesanan' && method === 'POST') {
-      throttle(`pesan:${visitor(req)}`, 8);
-      const input = await readJSON(req); if (input?.website) throw new AppError('Permintaan tidak valid.');
-      const order = await store.change(state => createOrder(state, input));
+      throttle(`pesan:${visitor(req)}`, 20);
+      const current = await currentSession(req, true, true); if (!current.customerId) throw new AppError('Masuk dengan akun pembeli dulu untuk memesan.', 403);
+      const input = await readJSON(req), order = await store.change(state => createOrder(state, input, checkCustomer(state, current)));
       json(res, 201, { token: order.token }); return true;
     }
     const token = TOKEN.exec(path)?.[1]; if (!token || method !== 'GET') return false;

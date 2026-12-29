@@ -33,7 +33,7 @@ const gomerch = await listen(async (req, res) => {
 const store = await createStore(join(directory, 'situs')), api = await createAPI({ store, env: {}, directory });
 let siteDown = false; const site = await listen(async (req, res) => { if (siteDown) return json(res, 503, { error: 'tutup' }); try { await api(req, res, new URL(req.url, 'http://x')); } catch (error) { json(res, error.status || 500, { error: error.message }); } });
 const key = await store.change(state => { state.settings.prices = { klasik: 99000, istimewa: 199000 }; savePayment(state, { qris: SAMPLE, on: true }); return newKey(state); });
-const order = phone => store.change(state => createOrder(state, { templateId: 'truntum', name: 'Budi', phone, price: 199000 })), find = async made => (await store.read()).orders.find(item => item.id === made.id);
+const order = phone => store.change(state => createOrder(state, { templateId: 'truntum', price: 199000 }, { id: 'akun-' + phone, name: 'Budi', phone })), find = async made => (await store.read()).orders.find(item => item.id === made.id);
 test.after(async () => { await gomerch.close(); await site.close(); await store.close(); await rm(directory, { recursive: true, force: true }); });
 
 test('GoBiz amounts become rupiah and nothing about the payer travels on', () => {

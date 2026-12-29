@@ -35,6 +35,7 @@ const server=createServer(async(req,res)=>{
     else if(/^\/(u|preview|demo)\/[a-zA-Z0-9-]+$/.test(pathname))file=resolve(root,'invitation.html');
     else if(/^\/dari\/[a-z0-9-]+\/?$/.test(pathname))file=resolve(root,'index.html');
     else if(/^\/(pesan\/[a-z0-9-]+|bayar\/[\w-]+)\/?$/.test(pathname))file=resolve(root,'pesan.html');
+    else if(/^\/privasi\/?$/.test(pathname))file=resolve(root,'privasi.html');
     else if(pathname==='/'||pathname==='/index.html')file=resolve(root,url.searchParams.has('preview')?'invitation.html':'index.html');
     else if(/^\/uploads\/[a-f0-9-]+\.(png|jpg|webp|mp3|wav|ogg)$/.test(pathname))file=resolve(directory,pathname.slice(1));
     else if((pathname.startsWith('/assets/')||pathname.startsWith('/src/'))&&!pathname.split('/').some(part=>part.startsWith('.'))){

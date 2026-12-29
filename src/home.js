@@ -98,7 +98,9 @@ try {
   if (found.pay) {
     payable = id => Boolean(found.prices[tierOf(findTemplate(id))]);
     $('#faq-pay').hidden = false;
-    $('#how-order').textContent = 'Coba contohnya, ketuk Pesan, lalu bayar dengan QRIS dari aplikasi bank atau dompet digital apa pun.';
+    $('#how-order').textContent = 'Coba contohnya, ketuk Pesan, buat akunmu, lalu bayar dengan QRIS dari aplikasi bank atau dompet digital apa pun.';
+    $('#how-fill').textContent = 'Begitu pembayaranmu masuk, undangannya ada di akunmu. Isi nama, acara, foto, musik, cerita, dan rekening.';
+    $('#faq-own').textContent = 'Hampir semuanya: nama mempelai, acara, foto, musik, cerita, peta, rekening, bagian yang ditampilkan, dan ucapan tamu. Nama mempelai dan tautan bisa diubah sampai undangannya pertama kali terbit. Desainnya mengikuti yang kamu pesan.';
   }
   if (seller) {
     // Whoever came through a member stays with that member, also after tapping the logo.

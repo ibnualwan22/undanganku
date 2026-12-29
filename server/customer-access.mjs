@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
 import { checkMember } from './members.mjs';
+import { buyerInfo, checkCustomer, customerScope } from './customers.mjs';
 
 export async function issueAccess(previous) {
   const username=previous?.username || 'aksara-'+randomBytes(12).toString('hex');
@@ -11,26 +12,29 @@ export async function issueAccess(previous) {
 export function accessInfo(access) {
   return access ? {username:access.username,enabled:access.enabled,createdAt:access.createdAt} : null;
 }
-export function editorRecord(record,customer=false) {
+export function editorRecord(record,customer=false,state=null) {
   // What a member earns or owes is not the couple's business.
-  const {access,responses,ownerId=null,fee=null,...safe}=record;
-  return {...safe,responseCount:responses.length,...(customer?{}:{access:accessInfo(access),ownerId,fee})};
+  const {access,responses,ownerId=null,fee=null,customerId=null,...safe}=record;
+  return {...safe,responseCount:responses.length,...(customer?{}:{access:accessInfo(access),ownerId,fee,buyer:customerId&&state?buyerInfo(state,record):null})};
 }
 /** A session is only as good as the account behind it: ended, renewed or switched-off accounts lose it at once. */
 export function checkPrincipal(state,principal) {
   if(principal.role==='member'){checkMember(state,principal);return;}
   if(principal.role!=='customer')return;
+  if(principal.customerId){checkCustomer(state,principal);return;}
   const access=state.invitations.find(item=>item.id===principal.invitationId)?.access;
   if(!access?.enabled || access.version!==principal.accessVersion || access.username!==principal.username)throw new AppError('Akses telah diperbarui atau dinonaktifkan. Silakan hubungi Aksara Invitation.',401);
 }
-export function checkLocked(record,input) {
-  if(input.slug!==record.slug || input.draft?.templateId!==record.draft.templateId || !Array.isArray(input.draft?.couple) || input.draft.couple.length!==2 || record.draft.couple.some((person,i)=>person.name!==input.draft.couple[i]?.name || person.fullName!==input.draft.couple[i]?.fullName))throw new AppError('Nama mempelai, desain, dan tautan undangan hanya dapat diubah oleh admin.',403);
+/** Whoever ordered alone also fills in the names alone, until guests have seen them: one payment is one wedding. */
+export function checkLocked(record,input,own=false) {
+  if(own&&!record.publishedAt){if(input.draft?.templateId!==record.draft.templateId)throw new AppError('Desain mengikuti yang kamu pesan. Untuk menggantinya, hubungi penjualmu.',403);return;}
+  if(input.slug!==record.slug || input.draft?.templateId!==record.draft.templateId || !Array.isArray(input.draft?.couple) || input.draft.couple.length!==2 || record.draft.couple.some((person,i)=>person.name!==input.draft.couple[i]?.name || person.fullName!==input.draft.couple[i]?.fullName))throw new AppError(own?'Nama mempelai, desain, dan tautan tidak bisa diubah lagi setelah terbit. Untuk mengoreksinya, hubungi penjualmu.':'Nama mempelai, desain, dan tautan undangan hanya dapat diubah oleh admin.',403);
 }
 /** Files a member uploaded carry this mark instead of an invitation, because one member keeps several. */
 export const memberScope=id=>`anggota:${id}`;
 export function allowedAssets(state,record,principal) {
   if(principal.role==='admin')return state.assets;
-  const urls=new Set(),scope=principal.role==='member'?memberScope(principal.memberId):record.id;
+  const urls=new Set(),scope=principal.role==='member'?memberScope(principal.memberId):principal.customerId?customerScope(principal.customerId):record.id;
   for(const draft of [record.draft,record.published].filter(Boolean)){
     [draft.coverPhoto,draft.couplePhoto,draft.decoration,draft.music?.src,...(draft.couple||[]).map(person=>person.portrait?.src),...(draft.gallery||[]).map(photo=>photo.src),...(draft.story||[]).map(item=>item.photo),...(draft.accounts||[]).map(account=>account.qr)].filter(Boolean).forEach(url=>urls.add(url));
   }

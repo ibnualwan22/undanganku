@@ -121,7 +121,7 @@ const classicPage = () => `<main>
   </main>`;
 
 document.querySelector('#app').innerHTML = `
-  ${isPreview ? '<div class="preview-banner">PRATINJAU DRAFT · HANYA UNTUK PENGELOLA</div>' : ''}
+  ${isPreview ? '<div class="preview-banner">PRATINJAU DRAFT · TIDAK TERLIHAT TAMU</div>' : ''}
   ${data.demo ? `<div class="preview-banner"><span class="preview-dot"></span><span><strong>${esc(template.name)}</strong><span class="preview-divider">/</span>Pratinjau template · data & foto contoh</span></div>` : ''}
   ${immersive ? immersive.markup({ data, template, icon, guest, demo: data.demo }) : classicPage()}
   <button type="button" class="music-button" id="music-button" aria-label="Putar musik" title="Putar musik" aria-pressed="false">${icon('music')}<span class="music-status" aria-hidden="true">OFF</span></button>

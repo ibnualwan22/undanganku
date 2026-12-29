@@ -1,6 +1,9 @@
 import { issueAccess, editorRecord, checkPrincipal, checkLocked, allowedAssets, memberScope } from './customer-access.mjs';
 import { catalogue, createMember, feeRows, memberInfo, resetMember, saveFeatured, savePrices, setFee, settle, totals, updateMember, updateOwn } from './members.mjs';
+import { checkCustomer, customerPrincipal, customerScope, ownPage, prepare, register, resetCustomer, stopCustomer, updateCustomer } from './customers.mjs';
+import { createGoogle, googleReady } from './google.mjs';
 import { createOrdersAPI } from './orders-api.mjs';
+import { statusOf } from './orders.mjs';
 import { hariIni, TINGKAT } from '../src/harga.js';
 import { AppError, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { blankRecord, findRecord, checkRevision } from './store.mjs';
@@ -32,7 +35,7 @@ async function readJSON(req) {
 const summary=record=>({id:record.id,slug:record.slug,names:record.draft.couple.map(person=>person.name).join(' & '),date:record.draft.date,templateId:record.draft.templateId||'floral-reverie',status:record.published?'published':'draft',revision:record.revision,updatedAt:record.updatedAt,publishedAt:record.publishedAt,responses:record.responses.length,ownerId:record.ownerId||null,fee:record.fee||null});
 const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
-export async function createAPI({store,env,directory}) {
+export async function createAPI({store,env,directory,google}) {
   if(env.ADMIN_PASSWORD && !(await store.read()).admin) {
     const password=await hashPassword(env.ADMIN_PASSWORD);
     await store.change(state=>{if(!state.admin)state.admin={username:env.ADMIN_USERNAME||'admin',password};});
@@ -45,6 +48,8 @@ export async function createAPI({store,env,directory}) {
     try{checkPrincipal(await store.read(),principal);}catch(error){if(required)throw error;return null;}
     return {...session,...principal};
   }
+  // Behind Vercel every request comes from the same machine; Vercel itself writes who is really asking.
+  const visitor=req=>env.VERCEL&&req.headers['x-real-ip']||req.socket.remoteAddress;
   const setupAllowed=req=>loopback(req)&&!env.APP_ORIGIN;
   const limits=new Map();
   function throttle(key,max,window=600000) {
@@ -54,7 +59,7 @@ export async function createAPI({store,env,directory}) {
     current.count++; limits.set(key,current);
     if(current.count>max) throw new AppError('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',429);
   }
-  const sales=createOrdersAPI({store,json,readJSON,throttle,env});
+  const sales=createOrdersAPI({store,json,readJSON,throttle,visitor,currentSession}), viaGoogle=createGoogle({store,auth,env,throttle,visitor,google});
   /** Prices, featured designs, members and their shares. True when the request was answered here. */
   async function office(req,res,path,method,current) {
     const member=current.role==='member', admin=current.role==='admin';
@@ -100,11 +105,11 @@ export async function createAPI({store,env,directory}) {
     if(path==='/api/session' && method==='GET') {
       const current=await currentSession(req);
       const state=await store.read(), member=current?.role==='member'?state.members.find(item=>item.id===current.memberId):null;
-      json(res,200,{initialized:!!state.admin,setupAllowed:setupAllowed(req),authenticated:!!current,...(current?{username:current.username,csrf:current.csrf,role:current.role,...(current.role==='customer'?{invitationId:current.invitationId}:{}),...(member?{name:member.name}:{})}:{}),storage:storageStatus(env),database:{provider:store.provider||'json'}}); return;
+      json(res,200,{initialized:!!state.admin,setupAllowed:setupAllowed(req),authenticated:!!current,...(current?{username:current.username,csrf:current.csrf,role:current.role,...(current.customerId?{account:true,...ownPage(state,checkCustomer(state,current),{summary,statusOf}).account}:current.role==='customer'?{invitationId:current.invitationId}:{}),...(member?{name:member.name}:{})}:{}),google:googleReady(env),storage:storageStatus(env),database:{provider:store.provider||'json'}}); return;
     }
     if(path==='/api/setup' && method==='POST') {
       if(!setupAllowed(req)) throw new AppError('Untuk hosting publik, isi ADMIN_PASSWORD di .env sebelum menjalankan server. Setup browser hanya tersedia di komputer lokal.',403);
-      throttle(`setup:${req.socket.remoteAddress}`,5);
+      throttle(`setup:${visitor(req)}`,5);
       const input=await readJSON(req), username=String(input.username||'admin').trim();
       if(!/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) throw new AppError('Username terdiri dari 3–40 huruf, angka, titik, garis bawah, atau tanda hubung.');
       const password=await hashPassword(input.password);
@@ -112,14 +117,32 @@ export async function createAPI({store,env,directory}) {
       json(res,201,{...await auth.login(res,username)});return;
     }
     if(path==='/api/login' && method==='POST') {
-      throttle(`login:${req.socket.remoteAddress}`,15);
-      const input=await readJSON(req), state=await store.read(), admin=state.admin;
+      throttle(`login:${visitor(req)}`,15);
+      const input=await readJSON(req), state=await store.read(), admin=state.admin, typed=String(input.username||'').trim().toLowerCase();
+      const customer=state.customers.find(item=>item.enabled&&item.password&&item.username===typed);
+      if(customer){if(!(await verifyPassword(input.password,customer.password)))throw new AppError('Username atau password tidak cocok.',401);json(res,200,await auth.login(res,customerScope(customer.id),customerPrincipal(customer)));return;}
       const record=state.invitations.find(item=>item.access?.username===input.username && item.access.enabled);
       const member=state.members.find(item=>item.username===input.username && item.enabled);
       const account=input.username===admin?.username?admin:member||record?.access;
       if(!account || !(await verifyPassword(input.password,account.password))) throw new AppError('Username atau password tidak cocok.',401);
       const principal=account===admin?{role:'admin'}:member?{role:'member',memberId:member.id,memberVersion:member.version}:{role:'customer',invitationId:record.id,accessVersion:account.version};
       json(res,200,await auth.login(res,account.username,principal));return;
+    }
+    if(path==='/api/daftar' && method==='POST') {
+      throttle(`daftar:${visitor(req)}`,12);
+      const input=await readJSON(req);if(input?.website)throw new AppError('Permintaan tidak valid.');
+      const prepared=await prepare(input), customer=await store.change(state=>register(state,prepared));
+      json(res,201,await auth.login(res,customerScope(customer.id),customerPrincipal(customer)));return;
+    }
+    if(await viaGoogle(req,res,url,path,method))return;
+    if(path==='/api/akun' && ['GET','PUT'].includes(method)) {
+      const current=await currentSession(req,true,method==='PUT');if(!current.customerId)throw new AppError('Halaman ini untuk akun pembeli.',403);
+      if(method==='GET'){const state=await store.read();json(res,200,ownPage(state,checkCustomer(state,current),{summary,statusOf}));return;}
+      throttle(`akun:${current.customerId}`,30);
+      const input=await readJSON(req), {customer,page}=await store.change(async state=>{const customer=await updateCustomer(state,checkCustomer(state,current).id,input);return {customer,page:ownPage(state,customer,{summary,statusOf})};});
+      // A new password ends every other session. This one goes on under a new key.
+      const session=customer.version===current.customerVersion?null:await auth.login(res,customerScope(customer.id),customerPrincipal(customer));
+      json(res,200,{...page,...(session?{csrf:session.csrf}:{})});return;
     }
     if(path==='/api/logout' && method==='POST') {await auth.require(req,true);await auth.logout(req,res);json(res,200,{ok:true});return;}
     if(path==='/api/catalogue' && method==='GET') {json(res,200,catalogue(await store.light(),url.searchParams.get('dari'),hariIni()));return;}
@@ -128,12 +151,13 @@ export async function createAPI({store,env,directory}) {
       const current=await currentSession(req,true,!['GET','HEAD'].includes(method));
       const customer=current.role==='customer', member=current.role==='member';
       // Someone else's invitation is not refused but simply not there, so its existence stays private as well.
-      const ownRecord=(state,id)=>{const record=findRecord(state,id);if(member&&record.ownerId!==current.memberId)throw new AppError('Undangan tidak ditemukan.',404);return record;};
-      if(customer && (!editorRoute || !(path===`/api/admin/invitations/${current.invitationId}` || ['publish','unpublish','responses'].some(action=>path===`/api/admin/invitations/${current.invitationId}/${action}`) || ['/api/admin/uploads','/api/admin/uploads/sign','/api/admin/uploads/complete'].includes(path))))throw new AppError('Anda hanya dapat mengelola undangan sendiri.',403);
-      const scope=customer?current.invitationId:member?memberScope(current.memberId):null;
+      const ownRecord=(state,id)=>{const record=findRecord(state,id);if(member&&record.ownerId!==current.memberId||current.customerId&&record.customerId!==current.customerId)throw new AppError('Undangan tidak ditemukan.',404);return record;};
+      const theirs=path.match(/^\/api\/admin\/invitations\/([a-zA-Z0-9-]+)(?:\/(?:publish|unpublish|responses))?$/)?.[1];
+      if(customer && (!editorRoute || !(theirs && (current.customerId || theirs===current.invitationId) || ['/api/admin/uploads','/api/admin/uploads/sign','/api/admin/uploads/complete'].includes(path))))throw new AppError('Anda hanya dapat mengelola undangan sendiri.',403);
+      const scope=current.customerId?customerScope(current.customerId):customer?current.invitationId:member?memberScope(current.memberId):null;
       if(!customer && await office(req,res,path,method,current))return;
       if(path==='/api/admin/invitations' && method==='GET') {
-        const state=await store.read(), names=new Map(state.members.map(item=>[item.id,item.name])), orders=new Map(state.orders.filter(order=>order.invitationId).map(order=>[order.invitationId,{code:order.code,buyer:order.buyer}]));
+        const state=await store.read(), names=new Map(state.members.map(item=>[item.id,item.name])), orders=new Map(state.orders.filter(order=>order.invitationId).map(order=>[order.invitationId,{code:order.code,buyer:order.buyer,own:Boolean(order.customerId)}]));
         json(res,200,{invitations:state.invitations.filter(record=>!member||record.ownerId===current.memberId).map(record=>({...summary(record),order:orders.get(record.id)||null,...(member?{}:{owner:names.get(record.ownerId)||null})}))});return;
       }
       if(path==='/api/admin/invitations' && method==='POST') {
@@ -170,8 +194,8 @@ export async function createAPI({store,env,directory}) {
       if(match) {
         const [,id,action]=match;
         if(method==='GET' && (!action || action==='responses')) {
-          const record=ownRecord(await store.read(),id);
-          json(res,200,action==='responses'?{responses:record.responses}:editorRecord(record,customer));return;
+          const state=await store.read(), record=ownRecord(state,id);
+          json(res,200,action==='responses'?{responses:record.responses}:editorRecord(record,customer,state));return;
         }
         const input=await readJSON(req);
         if(action==='access' && method==='POST' && !customer) {
@@ -180,17 +204,19 @@ export async function createAPI({store,env,directory}) {
             checkPrincipal(state,current);
             const record=ownRecord(state,id);checkRevision(record,input.revision);
             let credentials;
-            if(input.action==='reset'){const issued=await issueAccess(record.access);record.access=issued.access;credentials=issued.credentials;}
+            // An invitation somebody ordered with an account opens with that account, and with nothing else.
+            if(record.customerId){if(input.action==='reset')credentials=await resetCustomer(state,record,member?current.memberId:null);else stopCustomer(state,record,member?current.memberId:null);}
+            else if(input.action==='reset'){const issued=await issueAccess(record.access);record.access=issued.access;credentials=issued.credentials;}
             else if(record.access){record.access.enabled=false;record.access.version++;}
             record.revision++;record.updatedAt=new Date().toISOString();
-            return {record:editorRecord(record),...(credentials?{credentials}:{})};
+            return {record:editorRecord(record,false,state),...(credentials?{credentials}:{})};
           });json(res,200,result);return;
         }
         if(!action && method==='PUT') {
           const result=await store.change(state=>{
             checkPrincipal(state,current);
             const record=ownRecord(state,id);checkRevision(record,input.revision);
-            if(customer)checkLocked(record,input);
+            if(customer)checkLocked(record,input,Boolean(current.customerId));
             const slug=String(input.slug||'').trim().toLowerCase();
             if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length>80 || slug.length<3) throw new AppError('Tautan undangan memakai 3–80 huruf kecil, angka, atau tanda hubung.');
             if(record.publishedAt && slug!==record.slug) throw new AppError('Tautan undangan yang pernah diterbitkan tetap agar tautan tamu tidak rusak.');
@@ -199,7 +225,7 @@ export async function createAPI({store,env,directory}) {
             // The share was worked out for the design it was published with; a member may not move it to another price afterwards.
             if(member&&record.fee&&tier!==record.fee.tier)throw new AppError(`Undangan ini sudah ${record.fee.payout?'dibayar':'terbit'} dengan harga ${TINGKAT[record.fee.tier]}. Untuk pindah ke desain ${TINGKAT[tier]}, hubungi pengelola Aksara Invitation.`,403);
             record.draft=draft;record.slug=slug;record.revision++;record.updatedAt=new Date().toISOString();
-            return editorRecord(record,customer);
+            return editorRecord(record,customer,state);
           });json(res,200,result);return;
         }
         if(['publish','unpublish'].includes(action) && method==='POST') {
@@ -208,10 +234,11 @@ export async function createAPI({store,env,directory}) {
             const record=ownRecord(state,id);checkRevision(record,input.revision);
             if(action==='publish') {
               const draft=validateInvitation(record.draft,id,state.assets);
+              if(current.customerId&&draft.couple.some(person=>/^Mempelai (Wanita|Pria)$/.test(person.name)||/^Nama lengkap mempelai (wanita|pria)$/.test(person.fullName)))throw new AppError('Isi nama kedua mempelai dulu sebelum menerbitkan.');
               if(draft.sections.gifts&&!draft.accounts.length)throw new AppError('Tambahkan rekening terlebih dahulu atau matikan bagian Hadiah digital.');
               record.published=structuredClone(draft);record.publishedAt=new Date().toISOString();setFee(state,record);
             }else record.published=null;
-            record.revision++;record.updatedAt=new Date().toISOString();return summary(record);
+            record.revision++;record.updatedAt=new Date().toISOString();const done=summary(record);if(customer){delete done.fee;delete done.ownerId;}return done;
           });json(res,200,result);return;
         }
         if(action==='responses' && method==='PATCH') {
@@ -234,7 +261,7 @@ export async function createAPI({store,env,directory}) {
       if(method==='GET'&&action==='wishes') {json(res,200,{wishes:record.published.sections.wishes?record.responses.filter(item=>item.visible&&item.message).slice(-100).reverse().map(({name,message,figure})=>({name,message,...(isFrame(figure?.kind)?{frame:figure.kind}:{})})):[]});return;}
       if(method==='GET'&&action==='guests') {json(res,200,mapGuests(record));return;}
       if(method==='POST'&&action==='rsvp') {
-        throttle(`rsvp:${record.id}:${req.socket.remoteAddress}`,30);
+        throttle(`rsvp:${record.id}:${visitor(req)}`,30);
         const input=await readJSON(req);
         if(input.website)throw new AppError('Permintaan tidak valid.');
         if(!/^[a-f0-9-]{36}$/.test(input.submissionId||''))throw new AppError('ID pengiriman tidak valid. Muat ulang halaman.');

@@ -14,6 +14,7 @@ export function withDefaults(state) {
   const base = setelanAwal(), kept = state.settings || {};
   state.members ??= [];
   state.orders ??= [];
+  state.customers ??= [];
   // Kept apart from the settings, which members get to read as well.
   state.payment = { on: false, qris: '', minutes: 30, key: null, seenAt: null, issue: '', ...state.payment };
   state.settings = { ...base, ...kept, prices: { ...base.prices, ...kept.prices }, featured: { ...base.featured, ...kept.featured } };
@@ -60,11 +61,13 @@ function details(state, input, id) {
 }
 const newPassword = async () => { const password = randomBytes(12).toString('base64url'); return { password, hash: await hashPassword(password) }; };
 
+/** One login page for everybody, so a name can belong to only one of them, whatever its capitals. */
+export const usernameTaken = (state, username) => [state.admin?.username, ...state.members.map(item => item.username), ...state.customers.map(item => item.username), ...state.invitations.map(item => item.access?.username)].some(other => other?.toLowerCase() === username.toLowerCase());
+
 export async function createMember(state, input) {
   const username = text(input?.username, 40);
   if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) throw new AppError('Username terdiri dari 3–40 huruf, angka, titik, garis bawah, atau tanda hubung.');
-  const taken = [state.admin?.username, ...state.members.map(item => item.username), ...state.invitations.map(item => item.access?.username)];
-  if (taken.some(other => other?.toLowerCase() === username.toLowerCase())) throw new AppError('Username itu sudah dipakai.', 409);
+  if (usernameTaken(state, username)) throw new AppError('Username itu sudah dipakai.', 409);
   if (state.members.length >= 200) throw new AppError('Batas 200 anggota tercapai.');
   const { password, hash } = await newPassword(), id = randomUUID();
   const member = { id, ...details(state, input, id), username, password: hash, version: 1, enabled: true, prices: { klasik: null, istimewa: null }, createdAt: new Date().toISOString() };

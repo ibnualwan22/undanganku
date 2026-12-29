@@ -10,6 +10,8 @@ import { isFrame } from './photobox-bingkai.js';
 import { ADAT } from './lamiang-adat.js';
 import { isFramed, normalizePortrait, recropPortraits } from './portraits.js';
 import { createOffice } from './admin-kantor.js';
+import { chatLink, createBuyerPages, loginExtras } from './admin-pembeli.js';
+import { phoneText } from './akun.js';
 import { createPhotoEditor } from './foto-editor.js';
 import { icon } from './admin-ikon.js';
 import { rupiah } from './harga.js';
@@ -17,13 +19,15 @@ import { cover, templatePicker } from './template-picker.js';
 
 const state={session:null,records:[],record:null,members:[],tab:'couple',page:{},dirty:false,busy:false,uploading:false};
 const isCustomer=()=>state.session?.role==='customer',isMember=()=>state.session?.role==='member';
+// Buyers who ordered on the site have an account that can hold several invitations. Older logins belong to exactly one.
+const hasAccount=()=>Boolean(state.session?.account),identityLocked=()=>isCustomer()&&(!hasAccount()||Boolean(state.record.publishedAt));
 const editorPath=path=>isCustomer()?path.replace('/api/admin/','/api/editor/'):path;
 const customerEntry=/^\/(masuk|akun)\/?$/.test(location.pathname);
 const root=document.querySelector('#admin-root');
 // The parts of the editor: id, name in the address, label, icon.
 const parts=[['couple','pasangan','Pasangan & teks','heart'],['events','acara','Acara & peta','calendar'],['photos','foto','Foto','image'],['music','musik','Musik','music'],['story','cerita','Cerita cinta','book'],['gifts','hadiah','Rekening','gift'],['sections','bagian','Bagian yang tampil','sliders'],['guests','tamu','Link tamu','link'],['responses','respons','RSVP & ucapan','chat'],['access','akses','Akses pembeli','lock']];
 const tabsNow=()=>parts.filter(([id])=>id!=='access'||!isCustomer());
-const menus={admin:[['undangan','Undangan','grid'],['pesanan','Pesanan','receipt'],['harga','Harga','tag'],['sorotan','Sorotan','star'],['anggota','Anggota','people'],['setoran','Bagi hasil','coins']],member:[['beranda','Beranda','home'],['pesanan','Pesanan','receipt'],['undangan','Undangan','grid'],['harga-saya','Harga saya','tag'],['setoran','Bagi hasil','coins']]};
+const menus={admin:[['undangan','Undangan','grid'],['pesanan','Pesanan','receipt'],['harga','Harga','tag'],['sorotan','Sorotan','star'],['anggota','Anggota','people'],['setoran','Bagi hasil','coins']],member:[['beranda','Beranda','home'],['pesanan','Pesanan','receipt'],['undangan','Undangan','grid'],['harga-saya','Harga saya','tag'],['setoran','Bagi hasil','coins']],customer:[['undanganku','Undanganku','grid'],['akunku','Akun','people']]};
 const sectionInfo=[['quote','Kata pembuka','Kutipan dan kalimat pembuka undangan.'],['couplePhoto','Foto pasangan','Foto utama pada bagian profil mempelai.'],['countdown','Hitung mundur','Menghitung waktu menuju tanggal pernikahan.'],['calendar','Simpan kalender','Tombol untuk menyimpan jadwal acara.'],['map','Peta lokasi','Menampilkan peta embed di dalam undangan.'],['story','Cerita cinta','Perjalanan dan momen penting pasangan.'],['gallery','Galeri foto','Koleksi foto yang dapat diperbesar.'],['music','Musik latar','Musik otomatis dengan tombol melayang untuk jeda/putar.'],['rsvp','Konfirmasi kehadiran','Formulir kehadiran dan jumlah tamu.'],['wishes','Ucapan & doa','Tamu menulis pesan; tayangkan setelah kamu setujui.'],['gifts','Hadiah digital','Rekening dan QR yang kamu tambahkan.'],['closing','Penutup','Ucapan terima kasih di akhir undangan.']];
 // What only one design has, and can therefore only be switched off there. They are on unless the couple says no.
 const ownSections={'sungai-nil':['hieroglyphs','Nama dalam hieroglif','Nama panggilan ditulis menurut bunyinya di sampul, profil, dan penutup.'],'rwa-bhineda':['leak','Leak','Topeng leak di sampul dan hitung mundur, berhadapan dengan barong. Tanpa leak, barong tampil sendiri.'],lamiang:['rites','Urutan adat','Daftar tahap adat di bawah acara pertama. Isinya diatur di Acara & peta.']};
@@ -37,7 +41,8 @@ async function api(path,method='GET',body){
   if(!response.ok){if(response.status===401&&state.session?.authenticated)toast('Sesi berakhir. Buka kembali halaman login untuk masuk. Draft yang belum disimpan tetap ada di halaman ini.',true);throw new Error(result.error||'Permintaan belum berhasil.');}
   return result;
 }
-const blank=/^Mempelai Wanita & Mempelai Pria$/,called=names=>blank.test(names)?'Belum diberi nama':names;
+const unnamed=/^(Nama lengkap m|M)empelai (wanita|pria)$/i,blank=/^Mempelai Wanita & Mempelai Pria$/,called=names=>blank.test(names)?'Belum diberi nama':names;
+const bothNamed=()=>state.record.draft.couple.every(person=>person.name.trim()&&!unnamed.test(person.name));
 const names=record=>called(record.draft.couple.map(person=>person.name).join(' & '));
 const get=path=>path.split('.').reduce((value,key)=>value?.[key],state.record.draft);
 function set(path,value){const parts=path.split('.');let target=state.record.draft;for(const key of parts.slice(0,-1))target=target[key];target[parts.at(-1)]=value;}
@@ -46,9 +51,11 @@ function canLeave(){if(state.busy||state.uploading){toast('Tunggu proses penyimp
 const dateValue=value=>String(value||'').slice(0,16);
 function localToISO(value){return value?value+':00'+({'Asia/Jakarta':'+07:00','Asia/Makassar':'+08:00','Asia/Jayapura':'+09:00'}[state.record.draft.timeZone]||'+07:00'):'';}
 function field(label,path,{type='text',hint='',max=200,required=false,rows=3,arabic=false}={}){
-  const locked=isCustomer() && /^couple\.[01]\.(name|fullName)$/.test(path);
-  const value=get(path)??(path==='rites'?ADAT:''),id='f-'+path.replaceAll('.','-');
-  return `<div class="studio-field"><label for="${id}">${e(label)}${required?' <span>*</span>':''}</label>${type==='textarea'?`<textarea id="${id}" data-field="${path}" rows="${rows}" maxlength="${max}">${e(value)}</textarea>`:`<input id="${id}" data-field="${path}" type="${type}" value="${e(type==='datetime-local'?dateValue(value):value)}" maxlength="${max}" ${arabic?'lang="ar" dir="rtl" class="arabic-input"':''} ${required?'required':''} ${locked?'readonly aria-describedby="identity-lock-note"':''}/>`}${hint?`<small>${e(hint)}</small>`:''}</div>`;
+  const identity=/^couple\.[01]\.(name|fullName)$/.test(path),locked=identity&&identityLocked();
+  let value=get(path)??(path==='rites'?ADAT:''),example='';const id='f-'+path.replaceAll('.','-');
+  // The names a new invitation starts with are examples. A buyer sees them as such instead of having to erase them.
+  if(identity&&hasAccount()&&!locked&&unnamed.test(value)){example=value;value='';}
+  return `<div class="studio-field"><label for="${id}">${e(label)}${required?' <span>*</span>':''}</label>${type==='textarea'?`<textarea id="${id}" data-field="${path}" rows="${rows}" maxlength="${max}">${e(value)}</textarea>`:`<input id="${id}" data-field="${path}" type="${type}" value="${e(type==='datetime-local'?dateValue(value):value)}" maxlength="${max}" ${example?`placeholder="${e(example)}"`:''} ${arabic?'lang="ar" dir="rtl" class="arabic-input"':''} ${required?'required':''} ${locked?'readonly aria-describedby="identity-lock-note"':''}/>`}${hint?`<small>${e(hint)}</small>`:''}</div>`;
 }
 const heading=(title,description)=>`<div class="pane-heading"><h2 tabindex="-1">${title}</h2><p>${description}</p></div>`;
 const sectionNote=key=>get('sections.'+key)?'':`<div class="section-status">Bagian ini sedang disembunyikan di undangan. Isinya tetap tersimpan.<button type="button" class="text-button" data-show-section="${key}">Tampilkan</button></div>`;
@@ -60,13 +67,14 @@ function uploadBox(path,label,kind='image',hint='JPG, PNG, atau WebP · maksimal
 // ---- the frame around every page: the menu stays, only the page beside it changes
 const logo='<svg class="logo" viewBox="0 -80.8 311.74 115.07" aria-hidden="true"><use href="/assets/logo.svg#logo"/></svg>';
 function account(){
-  const {role,username,name}=state.session,who=role==='member'?name:role==='admin'?username:'Undangan pribadi';
-  return `<div class="sidebar-account"><div><strong>${e(who)}</strong><span>${{admin:'Pengelola',member:'Anggota',customer:'Akun pasangan'}[role]}</span></div>${role==='admin'?`<button class="sidebar-item" data-go="media">${icon('cloud')}Penyimpanan</button>`:role==='customer'?`<a class="sidebar-item" href="https://wa.me/6281227225453" target="_blank" rel="noopener">${icon('chat')}Bantuan</a>`:''}<button class="sidebar-item" data-action="logout">${icon('exit')}Keluar</button></div>`;
+  const {role,username,name}=state.session,who=role==='member'||hasAccount()?name||'Akunmu':role==='admin'?username:'Undangan pribadi';
+  const seller=hasAccount()?(state.mine?.invitations.find(item=>item.id===state.record?.id)||[...(state.mine?.invitations||[]),...(state.mine?.orders||[])][0])?.seller:null;
+  return `<div class="sidebar-account"><div><strong>${e(who)}</strong><span>${{admin:'Pengelola',member:'Anggota',customer:hasAccount()?'Akun pembeli':'Akun pasangan'}[role]}</span></div>${role==='admin'?`<button class="sidebar-item" data-go="media">${icon('cloud')}Penyimpanan</button>`:role==='customer'?`<a class="sidebar-item" href="${e(chatLink(seller,'saya butuh bantuan untuk undangan saya.'))}" target="_blank" rel="noopener">${icon('chat')}Bantuan</a>`:''}<button class="sidebar-item" data-action="logout">${icon('exit')}Keluar</button></div>`;
 }
 function shell(content,active='',tabs=''){
   const kind=tabs?'editor':'kantor',{role}=state.session,due=state.due||0;let frame=root.querySelector('.studio-shell');
   if(frame?.dataset.jenis!==kind||frame.dataset.peran!==role){
-    root.innerHTML=`<div class="studio-shell${tabs?' di-editor':''}" data-jenis="${kind}" data-peran="${role}"><aside class="studio-sidebar"><a class="studio-brand" href="${role==='customer'?'/':'/admin'}" aria-label="Aksara Invitation">${logo}</a>${tabs?`${isCustomer()?'':`<button class="back-link" data-action="list">${icon('back')}Semua undangan</button>`}${tabs}`:`<nav class="menu" aria-label="Menu utama">${menus[role].map(([id,label,symbol])=>`<button class="sidebar-item" data-go="${id}">${icon(symbol)}${label}</button>`).join('')}</nav>`}${account()}</aside><main class="studio-main"></main></div>`;
+    root.innerHTML=`<div class="studio-shell${tabs?' di-editor':''}" data-jenis="${kind}" data-peran="${role}"><aside class="studio-sidebar"><a class="studio-brand" href="${role==='customer'?'/':'/admin'}" aria-label="Aksara Invitation">${logo}</a>${tabs?`${hasAccount()?`<button class="back-link" data-go="undanganku">${icon('back')}Undanganku</button>`:isCustomer()?'':`<button class="back-link" data-action="list">${icon('back')}Semua undangan</button>`}${tabs}`:`<nav class="menu" aria-label="Menu utama">${menus[role].map(([id,label,symbol])=>`<button class="sidebar-item" data-go="${id}">${icon(symbol)}${label}</button>`).join('')}</nav>`}${account()}</aside><main class="studio-main"></main></div>`;
     frame=root.querySelector('.studio-shell');
   }
   frame.querySelectorAll('[data-go]').forEach(item=>{const on=item.dataset.go===active;item.classList.toggle('active',on);if(on)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');});
@@ -75,8 +83,8 @@ function shell(content,active='',tabs=''){
 }
 function renderLogin(session){
   guestLinks.reset();
-  const setup=!session.initialized && !customerEntry;
-  root.innerHTML=`<main class="auth-layout"><div class="auth-art"><a class="studio-brand" style="color:inherit;padding:0" href="/" aria-label="Aksara Invitation">${logo}</a><div class="auth-covers" aria-hidden="true">${['priangan','truntum','suntiang'].map(id=>`<img src="${cover(id)}" alt=""/>`).join('')}</div><p>Undangan pernikahan digital, dipersembahkan oleh Kabinet Aksara.</p></div><div class="auth-form-wrap"><h1>${setup?'Buat akun pengelola':'Masuk'}</h1><p>${setup?'Akun pertama untuk mengatur undangan, harga, dan anggota.':'Untuk pengelola, anggota, dan pasangan yang sudah menerima akses.'}</p>${setup&&!session.setupAllowed?'<div class="inline-error">Akun pertama perlu dibuat dari komputer server atau dengan ADMIN_PASSWORD di .env.</div>':`<form id="auth-form" data-setup="${setup}"><div class="studio-field"><label for="auth-user">Username</label><input id="auth-user" name="username" value="${setup?'admin':''}" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\\-]+"/></div><div class="studio-field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="${setup?'new-password':'current-password'}" required ${setup?'minlength="12"':''} maxlength="200"/>${setup?'<small>Minimal 12 karakter.</small>':''}</div><p class="inline-error" id="auth-error" role="alert"></p><button class="studio-button primary" type="submit">${setup?'Buat akun':'Masuk'}</button></form>`}<a class="auth-back" href="/">${icon('back')}Halaman depan</a></div></main>`;
+  const setup=!session.initialized && !customerEntry,more=setup?{above:'',below:'',fault:''}:loginExtras(session.google);
+  root.innerHTML=`<main class="auth-layout"><div class="auth-art"><a class="studio-brand" style="color:inherit;padding:0" href="/" aria-label="Aksara Invitation">${logo}</a><div class="auth-covers" aria-hidden="true">${['priangan','truntum','suntiang'].map(id=>`<img src="${cover(id)}" alt=""/>`).join('')}</div><p>Undangan pernikahan digital, dipersembahkan oleh Kabinet Aksara.</p></div><div class="auth-form-wrap"><h1>${setup?'Buat akun pengelola':'Masuk'}</h1><p>${setup?'Akun pertama untuk mengatur undangan, harga, dan anggota.':'Untuk mengisi undanganmu, atau mengelola pesanan.'}</p>${setup&&!session.setupAllowed?'<div class="inline-error">Akun pertama perlu dibuat dari komputer server atau dengan ADMIN_PASSWORD di .env.</div>':`${more.above}<form id="auth-form" data-setup="${setup}"><div class="studio-field"><label for="auth-user">Username</label><input id="auth-user" name="username" value="${setup?'admin':''}" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\\-]+"/></div><div class="studio-field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="${setup?'new-password':'current-password'}" required ${setup?'minlength="12"':''} maxlength="200"/>${setup?'<small>Minimal 12 karakter.</small>':''}</div><p class="inline-error" id="auth-error" role="alert">${e(more.fault)}</p><button class="studio-button primary" type="submit">${setup?'Buat akun':'Masuk'}</button></form>${more.below}`}<a class="auth-back" href="/">${icon('back')}Halaman depan</a></div></main>`;
 }
 
 // ---- all invitations
@@ -129,10 +137,10 @@ function renderPane({focus=false}={}){
 }
 const card=(title,content)=>`<section class="form-section"><h3>${title}</h3>${content}</section>`;
 const panes={
-  couple:d=>`${heading('Pasangan & teks','Nama, keluarga, tanggal utama, dan kata-kata untuk tamu.')}${isCustomer()?`<div class="helper-note" id="identity-lock-note">${icon('lock')}<p>Nama mempelai, desain, dan tautan sudah ditetapkan saat pemesanan. Hubungi yang memberimu akses kalau ada yang perlu dikoreksi.</p></div>`:''}${d.couple.map((person,i)=>card(i===0?'Mempelai pertama':'Mempelai kedua',`<div class="form-grid">${field('Nama panggilan',`couple.${i}.name`,{required:true,max:40})}${field('Nama lengkap',`couple.${i}.fullName`,{required:true,max:150})}</div>${getTemplate(d.templateId).arabic?field('Nama panggilan dalam huruf Arab',`couple.${i}.nameArabic`,{max:40,arabic:true,hint:'Tampil di dalam adegan 3D, contoh: سلمى. Isi untuk kedua mempelai, atau kosongkan keduanya agar memakai huruf Latin. Minta keluarga memeriksa ejaannya.'}):''}${field('Keterangan keluarga',`couple.${i}.family`,{type:'textarea',max:500,hint:'Bisa diisi nama orang tua, urutan anak, atau dikosongkan.'})}${i===0&&getTemplate(d.templateId).brideChoice?brideChoice(d):''}`)).join('')}
+  couple:d=>`${heading('Pasangan & teks','Nama, keluarga, tanggal utama, dan kata-kata untuk tamu.')}${identityLocked()?`<div class="helper-note" id="identity-lock-note">${icon('lock')}<p>${hasAccount()?'Undanganmu sudah pernah terbit, jadi nama mempelai dan tautannya tetap. Hubungi penjualmu kalau ada yang perlu dikoreksi.':'Nama mempelai, desain, dan tautan sudah ditetapkan saat pemesanan. Hubungi yang memberimu akses kalau ada yang perlu dikoreksi.'}</p></div>`:hasAccount()?`<div class="helper-note">${icon('heart')}<p>Mulai dari nama kalian. Nama dan tautan undangan masih bisa kamu ubah sampai undangannya pertama kali terbit.</p></div>`:''}${d.couple.map((person,i)=>card(i===0?'Mempelai pertama':'Mempelai kedua',`<div class="form-grid">${field('Nama panggilan',`couple.${i}.name`,{required:true,max:40})}${field('Nama lengkap',`couple.${i}.fullName`,{required:true,max:150})}</div>${getTemplate(d.templateId).arabic?field('Nama panggilan dalam huruf Arab',`couple.${i}.nameArabic`,{max:40,arabic:true,hint:'Tampil di dalam adegan 3D, contoh: سلمى. Isi untuk kedua mempelai, atau kosongkan keduanya agar memakai huruf Latin. Minta keluarga memeriksa ejaannya.'}):''}${field('Keterangan keluarga',`couple.${i}.family`,{type:'textarea',max:500,hint:'Bisa diisi nama orang tua, urutan anak, atau dikosongkan.'})}${i===0&&getTemplate(d.templateId).brideChoice?brideChoice(d):''}`)).join('')}
     ${card('Tanggal dan tempat',`<div class="form-grid">${field('Tanggal utama','date',{type:'datetime-local',required:true})}<div class="studio-field"><label for="timezone">Zona waktu</label><select id="timezone" data-field="timeZone">${[['Asia/Jakarta','WIB · Indonesia Barat'],['Asia/Makassar','WITA · Indonesia Tengah'],['Asia/Jayapura','WIT · Indonesia Timur']].map(([value,label])=>`<option value="${value}" ${d.timeZone===value?'selected':''}>${label}</option>`).join('')}</select></div></div>${field('Kota atau lokasi singkat','location',{hint:'Tampil di sampul undangan.'})}`)}
     ${card('Kata-kata untuk tamu',`${field('Kutipan','quote',{type:'textarea',max:1500})}${field('Kalimat pembuka','introduction',{type:'textarea',max:2500})}${field('Kalimat penutup','closingText',{type:'textarea',max:2500})}${field('Sapaan kalau nama tamu tidak diisi','defaultGuest',{max:100})}`)}
-    ${card('Desain dan tautan',`<div class="studio-field"><label for="invitation-template">Desain undangan</label><select id="invitation-template" ${isCustomer()?'disabled':''}>${availableTemplates.map(template=>`<option value="${template.id}" ${getTemplate(d.templateId).id===template.id?'selected':''}>${e(template.name)}</option>`).join('')}</select><small>${isCustomer()?'Desain ditetapkan saat pemesanan.':'Mengganti desain tidak menghapus isi undangan.'}</small></div><div class="studio-field"><label for="invitation-slug">Tautan undangan</label><div class="slug-input"><span>/u/</span><input id="invitation-slug" value="${e(state.record.slug)}" ${state.record.publishedAt||isCustomer()?'readonly':''} maxlength="80"/></div><small>${isCustomer()?'Tautannya sama untuk semua tamu.':state.record.publishedAt?'Tautan tidak bisa diganti karena pernah diterbitkan.':'Huruf kecil, angka, dan tanda hubung. Contoh: nadine-arga.'}</small></div>`)}`,
+    ${card('Desain dan tautan',`<div class="studio-field"><label for="invitation-template">Desain undangan</label><select id="invitation-template" ${isCustomer()?'disabled':''}>${availableTemplates.map(template=>`<option value="${template.id}" ${getTemplate(d.templateId).id===template.id?'selected':''}>${e(template.name)}</option>`).join('')}</select><small>${isCustomer()?'Desain mengikuti yang kamu pesan.':'Mengganti desain tidak menghapus isi undangan.'}</small></div><div class="studio-field"><label for="invitation-slug">Tautan undangan</label><div class="slug-input"><span>/u/</span><input id="invitation-slug" value="${e(state.record.slug)}" ${state.record.publishedAt||identityLocked()?'readonly':''} maxlength="80"/></div><span id="slug-idea">${slugIdea()}</span><small>${identityLocked()?'Tautannya sama untuk semua tamu.':state.record.publishedAt?'Tautan tidak bisa diganti karena pernah diterbitkan.':'Huruf kecil, angka, dan tanda hubung. Contoh: nadine-arga.'}</small></div>`)}`,
   events:d=>`${heading('Acara & peta','Jadwal, tempat, dan peta yang bisa dibuka tamu.')}${sectionNote('map')}${d.events.map((event,i)=>`<article class="repeat-card"><div class="repeat-header"><span>Acara ${i+1}</span>${d.events.length>1?`<button type="button" class="icon-button danger" data-remove="events:${i}" aria-label="Hapus acara ${i+1}">${icon('trash')}</button>`:''}</div><div class="form-grid">${field('Nama acara',`events.${i}.title`,{required:true,max:100})}${field('Keterangan singkat',`events.${i}.subtitle`,{max:100})}${field('Mulai',`events.${i}.start`,{type:'datetime-local',required:true})}${field('Selesai',`events.${i}.end`,{type:'datetime-local',required:true})}</div>${field('Nama tempat',`events.${i}.venue`,{required:true})}${field('Alamat lengkap',`events.${i}.address`,{type:'textarea',max:500,rows:2})}${field('Kata pencarian Google Maps',`events.${i}.mapQuery`,{max:500,hint:'Digunakan tombol petunjuk arah.'})}${field('Embed Google Maps',`events.${i}.mapEmbed`,{type:'textarea',max:12000,rows:3,hint:'Kode <iframe> atau URL https://www.google.com/maps/embed?...'})}<button type="button" class="text-button" data-map-preview="${i}">${icon('eye')}Lihat peta</button><div id="map-preview-${i}" class="admin-map-preview"></div></article>`).join('')}<button type="button" class="studio-button secondary" data-add="events">${icon('plus')}Tambah acara</button>${getTemplate(d.templateId).id==='lamiang'?`<div class="subsection-heading"><h3>Urutan adat</h3></div>${field('Tahap adat, satu baris satu tahap','rites',{type:'textarea',max:1500,rows:9,hint:'Tulis “Nama: penjelasan”, paling banyak 8 baris. Daftar ini tampil di bawah acara pertama. Sesuaikan dengan adat keluarga. Manyaki Panganten tidak kami isikan karena ritual itu sakral bagi umat Kaharingan; tambahkan sendiri bila kalian menjalaninya.'})}`:''}`,
   music:d=>`${heading('Musik','Menemani tamu selama membaca undangan.')}${sectionNote('music')}<div class="panel">${uploadBox('music.src','Musik latar','audio','MP3, WAV, atau OGG · maksimal 20 MB')}${field('Nama lagu','music.name',{max:200})}<div class="studio-field"><label for="music-volume">Volume awal <span id="volume-label" style="color:var(--soft)">${Math.round(d.music.volume*100)}%</span></label><input type="range" id="music-volume" data-field="music.volume" min="0" max="1" step="0.05" value="${d.music.volume}"/></div><div id="upload-progress" class="upload-progress" role="status"></div><p class="muted">Sebagian browser baru memutar musik setelah tamu mengetuk layar. Pakai lagu milikmu atau yang sudah kamu izinkan.</p></div>`,
   story:d=>`${heading('Cerita cinta','Pertemuan pertama, lamaran, dan momen lain yang berarti.')}${sectionNote('story')}${d.story.map((item,i)=>`<article class="repeat-card"><div class="repeat-header"><span>Cerita ${i+1}</span><button type="button" class="icon-button danger" data-remove="story:${i}" aria-label="Hapus cerita ${i+1}">${icon('trash')}</button></div><div class="form-grid">${field('Tahun atau waktu',`story.${i}.year`,{max:40})}${field('Judul',`story.${i}.title`,{required:true,max:150})}</div>${field('Cerita',`story.${i}.text`,{type:'textarea',max:2500,rows:4})}</article>`).join('')||'<div class="studio-empty">Belum ada cerita.</div>'}<div class="aksi-bawah"><button type="button" class="studio-button secondary" data-add="story">${icon('plus')}Tambah cerita</button></div>`,
@@ -141,7 +149,17 @@ const panes={
   responses:()=>`${heading('RSVP & ucapan','Jawaban tamu masuk di sini. Ucapan baru tampil di undangan setelah kamu setujui.')}<div id="responses-content" class="studio-empty">Memuat…</div>`,
   access:accessPane,
 };
+/** A link with their names in it reads better than the one the system made up, and it cannot change once it is out. */
+function slugIdea(){
+  const idea=state.record.draft.couple.map(person=>person.name).join('-').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+  return hasAccount()&&!state.record.publishedAt&&/^undangan-[a-f0-9]{8}$/.test(state.record.slug)&&idea.length>2&&bothNamed()?`<button type="button" class="text-button" data-slug="${idea}">Pakai /u/${idea}</button>`:'';
+}
+function buyerPane(buyer){
+  const greeting=`Halo ${buyer.name}, `;
+  return `${heading('Akses pembeli','Pembeli masuk dengan akun yang dibuatnya sendiri saat memesan. Kamu tidak perlu mengirim apa pun.')}<div class="access-panel"><span class="badge ${buyer.enabled?'published':'off'}">${buyer.enabled?'Akun aktif':'Akun nonaktif'}</span><div class="studio-field"><span class="label">Nama</span><p>${e(buyer.name)}</p></div>${buyer.username?`<div class="studio-field"><span class="label">Username</span><p>${e(buyer.username)}</p></div>`:''}${buyer.email?`<div class="studio-field"><span class="label">Akun Google</span><p>${e(buyer.email)}</p></div>`:''}${buyer.phone?`<div class="studio-field"><span class="label">WhatsApp</span><a href="https://wa.me/${buyer.phone}?text=${encodeURIComponent(greeting)}" target="_blank" rel="noopener">${phoneText(buyer.phone)}</a></div>`:''}<p class="muted">${buyer.username?'Kalau pembeli lupa passwordnya, buat yang baru lalu kirim ke WhatsApp-nya.':'Kalau pembeli tidak bisa lagi memakai akun Google-nya, buatkan username dan password.'} Pastikan dulu yang meminta memang pembelinya.</p><div class="access-actions"><button type="button" class="studio-button secondary" data-action="access-reset">${buyer.username?'Buat password baru':'Buat username dan password'}</button>${buyer.enabled?'<button type="button" class="text-button danger" data-action="access-revoke">Nonaktifkan akun</button>':''}</div></div>`;
+}
 function accessPane(){
+  if(state.record.buyer)return buyerPane(state.record.buyer);
   const access=state.record.access;
   return `${heading('Akses pembeli','Pasangan bisa mengisi undangannya sendiri, tanpa melihat undangan lain.')}<div class="access-panel"><span class="badge ${access?.enabled?'published':'off'}">${access?.enabled?'Akses aktif':access?'Akses nonaktif':'Belum ada akses'}</span>${access?`<div class="studio-field"><label for="access-user">Username</label><input id="access-user" value="${e(access.username)}" readonly/></div>`:''}<div class="studio-field"><span class="label">Halaman masuk</span><a href="/masuk" target="_blank" rel="noopener">${e(location.origin)}/masuk</a></div><p class="muted">Pasangan tidak bisa mengubah nama mempelai, desain, dan tautan. Password hanya tampil saat dibuat; kalau hilang, buat yang baru.</p><div class="access-actions"><button type="button" class="studio-button primary" data-action="access-reset">${access?'Buat password baru':'Buat akses pembeli'}</button>${access?.enabled?'<button type="button" class="studio-button secondary danger" data-action="access-revoke">Nonaktifkan akses</button>':''}</div></div>`;
 }
@@ -149,8 +167,8 @@ function accessPane(){
 function showCredentials(credentials,kind='customer'){
   if(!credentials)return;
   const forMember=kind==='member',dialog=document.createElement('dialog');dialog.className='credentials-dialog';
-  const message=forMember?`Akun anggota Aksara Invitation\nHalaman masuk: ${location.origin}/masuk\nUsername: ${credentials.username}\nPassword: ${credentials.password}\n\nSimpan baik-baik, jangan dibagikan ke pembeli.`:`Akses undangan Aksara Invitation\nHalaman masuk: ${location.origin}/masuk\nUsername: ${credentials.username}\nPassword: ${credentials.password}\n\nSimpan akses ini secara pribadi. Nama mempelai dan desain sudah ditentukan.`;
-  dialog.innerHTML=`<h2>${forMember?'Akun anggota siap':'Akses pembeli siap'}</h2><p>Password hanya ditampilkan sekali. ${forMember?'Kirim langsung ke anggotanya.':'Isi nama mempelai dulu sebelum membagikannya kepada pasangan.'}</p><label for="customer-credentials">Pesan untuk dikirim</label><textarea id="customer-credentials" rows="7" readonly></textarea><p class="credential-status" role="status"></p><div class="access-actions"><button type="button" class="studio-button primary" data-copy-credentials>${icon('copy')}Salin</button><button type="button" class="studio-button secondary" data-close-credentials>Sudah disimpan</button></div>`;
+  const message=forMember?`Akun anggota Aksara Invitation\nHalaman masuk: ${location.origin}/masuk\nUsername: ${credentials.username}\nPassword: ${credentials.password}\n\nSimpan baik-baik, jangan dibagikan ke pembeli.`:kind==='account'?`Password baru untuk akun undanganmu di Aksara Invitation\nHalaman masuk: ${location.origin}/masuk\nUsername: ${credentials.username}\nPassword: ${credentials.password}\n\nPassword ini bisa kamu ganti sendiri di menu Akun.`:`Akses undangan Aksara Invitation\nHalaman masuk: ${location.origin}/masuk\nUsername: ${credentials.username}\nPassword: ${credentials.password}\n\nSimpan akses ini secara pribadi. Nama mempelai dan desain sudah ditentukan.`;
+  dialog.innerHTML=`<h2>${forMember?'Akun anggota siap':kind==='account'?'Password baru siap':'Akses pembeli siap'}</h2><p>Password hanya ditampilkan sekali. ${forMember?'Kirim langsung ke anggotanya.':kind==='account'?'Kirim langsung ke pembelinya.':'Isi nama mempelai dulu sebelum membagikannya kepada pasangan.'}</p><label for="customer-credentials">Pesan untuk dikirim</label><textarea id="customer-credentials" rows="7" readonly></textarea><p class="credential-status" role="status"></p><div class="access-actions"><button type="button" class="studio-button primary" data-copy-credentials>${icon('copy')}Salin</button><button type="button" class="studio-button secondary" data-close-credentials>Sudah disimpan</button></div>`;
   dialog.querySelector('textarea').value=message;
   dialog.querySelector('[data-copy-credentials]').onclick=async()=>{try{await navigator.clipboard.writeText(message);dialog.querySelector('[role="status"]').textContent='Tersalin. Kirim lewat pesan pribadi.';}catch{dialog.querySelector('textarea').select();dialog.querySelector('[role="status"]').textContent='Tekan Ctrl+C untuk menyalin.';}};
   dialog.querySelector('[data-close-credentials]').onclick=()=>dialog.close();
@@ -184,6 +202,7 @@ function saved(){
 async function saveAndRender(publish=false){
   if(state.busy)return;
   if(!document.querySelector('#editor-form').reportValidity())return;
+  if(publish&&hasAccount()&&!state.record.publishedAt&&bothNamed()&&!confirm(`Terbitkan undangan ${names(state.record)} di /u/${state.record.slug}?\n\nSetelah terbit, nama mempelai dan tautannya tidak bisa kamu ubah lagi. Isi yang lain tetap bisa diperbarui.`))return;
   setBusy(true);let kept=false;
   try{await saveRecord();kept=true;if(publish){await api(`/api/admin/invitations/${state.record.id}/publish`,'POST',{revision:state.record.revision});state.record=await api(`/api/admin/invitations/${state.record.id}`);}saved();toast(publish?'Undangan sudah terbit. Tautannya siap dibagikan.':'Tersimpan.');}
   catch(error){if(kept)saved();toast(error.message,true);}finally{setBusy(false);}
@@ -233,30 +252,33 @@ async function handleUpload(input){
 
 // ---- which page is on the screen
 const office=createOffice({root,icon,api,notify:toast,state,shell,go,showCredentials,rows});
-const home=()=>isMember()?'beranda':'undangan';
+const buyer=createBuyerPages({root,icon,api,notify:toast,state,shell,called});
+const home=()=>hasAccount()?'undanganku':isMember()?'beranda':'undangan';
 let here='',turn=0;
 function go(path,replace=false){const hash='#/'+path;if(hash!==location.hash)history[replace?'replaceState':'pushState'](null,'',hash);return show();}
 async function show(){
   let [name='',id='',part='']=location.hash.replace(/^#\/?/,'').split('/');const mine=++turn,still=()=>mine===turn;
-  if(isCustomer()){name='undangan';part||=id===state.session.invitationId?part:id;id=state.session.invitationId;}
+  if(hasAccount()&&!name&&state.mine?.invitations.length===1&&!state.mine.orders.length){go(`undangan/${state.mine.invitations[0].id}`,true);return;}
+  if(isCustomer()&&!hasAccount()){name='undangan';part||=id===state.session.invitationId?part:id;id=state.session.invitationId;}
   const tab=parts.find(([,slug])=>slug===part)?.[0],same=state.record&&name==='undangan'&&id===state.record.id;
   if(state.record&&!same&&!canLeave()){history.pushState(null,'',here);return;}
   if(same){state.tab=tabsNow().some(([other])=>other===tab)?tab:'couple';here=location.hash;if(root.querySelector('.editor-workspace')){renderPane({focus:true});toPane();}else renderEditor();return;}
   state.record=null;state.dirty=false;guestLinks.reset();photoEditor.leave();office.close();state.page={name,id};
   try{
     if(name==='undangan'&&id){const record=await api(`/api/admin/invitations/${id}`);if(!still())return;state.record=record;photoEditor.reset();state.tab=tabsNow().some(([other])=>other===tab)?tab:'couple';renderEditor();}
+    else if(hasAccount()){if(!buyer.has(name)){go(home(),true);return;}await buyer.open(name,still);if(!still())return;}
     else if(name==='baru'){state.offer=isMember()?await api('/api/admin/me'):await api('/api/admin/settings');if(!still())return;shell(templatePicker(state.offer.settings,state.offer.member),'undangan');root.querySelector('.template-workspace h1').focus({preventScroll:true});}
     else if(office.has(name)){await office.open(name,still);if(!still())return;countDue();}
     else if(name==='undangan'){const {invitations}=await api('/api/admin/invitations');if(!still())return;state.records=invitations;countDue();renderList();}
     else {go(home(),true);return;}
     here=location.hash;scrollTo(0,0);
-  }catch(error){if(!still())return;toast(error.message,true);if(name==='undangan'&&id&&!isCustomer())go('undangan',true);else if(!root.querySelector('.studio-main')?.innerHTML)shell(`<div class="workspace"><p class="studio-empty">${e(error.message)}</p></div>`,name);}
+  }catch(error){if(!still())return;toast(error.message,true);if(name==='undangan'&&id&&(!isCustomer()||hasAccount()))go(home(),true);else if(!root.querySelector('.studio-main')?.innerHTML)shell(`<div class="workspace"><p class="studio-empty">${e(error.message)}</p></div>`,name);}
 }
 /** The numbers in the menu: sales whose money still has to move, and paid orders without a published invitation. */
 function countDue(){
   const {name}=state.page,list=state.fees&&name==='setoran'?state.fees.fees:state.records.map(record=>record.fee).filter(Boolean);
   state.due=list.filter(fee=>fee.payout?!isMember()&&!fee.payout.paidAt:fee.amount!=null&&!fee.paidAt).length;
-  state.todo=state.orders&&name==='pesanan'?state.orders.filter(order=>order.waiting&&(isMember()||!order.memberId)).length:state.records.filter(record=>record.order&&record.status!=='published'&&(isMember()||!record.ownerId)).length;
+  state.todo=state.orders&&name==='pesanan'?state.orders.filter(order=>order.waiting&&!order.own&&(isMember()||!order.memberId)).length:state.records.filter(record=>record.order&&!record.order.own&&record.status!=='published'&&(isMember()||!record.ownerId)).length;
 }
 /** A new part starts at its top; the menu above it stays where it is. */
 function toPane(){const column=root.querySelector('.editor-form-column').getBoundingClientRect().top+scrollY,bars=innerWidth<=900?root.querySelector('.editor-tabs').offsetHeight+14:root.querySelector('.editor-heading').offsetHeight+20;if(scrollY>column-bars)scrollTo({top:column-bars,behavior:'instant'});}
@@ -289,7 +311,7 @@ root.addEventListener('input',event=>{
     let value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.type==='datetime-local'?localToISO(input.value):input.value;
     set(input.dataset.field,value);markDirty();
     if(input.id==='music-volume')document.querySelector('#volume-label').textContent=Math.round(value*100)+'%';
-    if(input.dataset.field.startsWith('couple.'))document.querySelector('#editor-title').textContent=names(state.record);
+    if(input.dataset.field.startsWith('couple.')){document.querySelector('#editor-title').textContent=names(state.record);const idea=document.querySelector('#slug-idea');if(idea)idea.innerHTML=slugIdea();}
   }
 });
 root.addEventListener('change',event=>{if(event.target.dataset.upload)handleUpload(event.target);});
@@ -297,11 +319,11 @@ root.addEventListener('submit',async event=>{
   event.preventDefault();const form=event.target;
   if(form.id==='editor-form'){await saveAndRender();return;}
   const button=event.submitter||form.querySelector('[type=submit]');
-  if(form.id!=='auth-form'){button.disabled=true;try{await office.submit();}catch(error){toast(error.message,true);}finally{button.disabled=false;}return;}
+  if(form.id!=='auth-form'){button.disabled=true;try{if(hasAccount())await buyer.submit(form);else await office.submit();}catch(error){toast(error.message,true);}finally{button.disabled=false;}return;}
   button.disabled=true;document.querySelector('#auth-error').textContent='';
   try{
     const values=new FormData(form);await api(form.dataset.setup==='true'?'/api/setup':'/api/login','POST',{username:values.get('username'),password:values.get('password')});
-    state.session=await api('/api/session');await show();
+    await boot();
   }catch(error){const el=document.querySelector('#auth-error');if(el)el.textContent=error.message;else toast(error.message,true);button.disabled=false;}
 });
 root.addEventListener('click',async event=>{
@@ -313,6 +335,7 @@ root.addEventListener('click',async event=>{
     if(dataset.edit){await go(`undangan/${dataset.edit}`);return;}
     if(dataset.statusFilter!==undefined){listState.status=dataset.statusFilter;filterList();return;}
     if(dataset.designGroup!==undefined){root.querySelectorAll('[data-design-group]').forEach(other=>other.setAttribute('aria-pressed',other===button));root.querySelectorAll('.template-option').forEach(item=>{item.hidden=Boolean(dataset.designGroup)&&item.dataset.group!==dataset.designGroup;});return;}
+    if(dataset.slug){state.record.slug=dataset.slug;markDirty();renderPane();document.querySelector('#invitation-slug').focus();return;}
     if(dataset.salinTeks){try{await navigator.clipboard.writeText(dataset.salinTeks);toast('Tautan tersalin.');}catch{prompt('Salin tautan:',dataset.salinTeks);}return;}
     if(!state.record&&await office.click(button))return;
     if(state.record&&photoEditor.click(button))return;
@@ -346,13 +369,13 @@ root.addEventListener('click',async event=>{
       case 'access-reset':case 'access-revoke':{
         if(isCustomer())return;
         const action=dataset.action==='access-reset'?'reset':'revoke';
-        if(state.record.access && !confirm(action==='reset'?'Buat password baru? Password dan sesi pembeli sebelumnya berhenti berlaku.':'Nonaktifkan akses pembeli? Undangan yang terbit tetap bisa dibuka tamu.'))return;
+        if((state.record.access||state.record.buyer) && !confirm(action==='reset'?'Buat password baru? Password dan sesi pembeli sebelumnya berhenti berlaku.':'Nonaktifkan akses pembeli? Undangan yang terbit tetap bisa dibuka tamu.'))return;
         setBusy(true);
         try{
           if(state.dirty)await saveRecord();
           const result=await api(`/api/admin/invitations/${state.record.id}/access`,'POST',{action,revision:state.record.revision});
           state.record=result.record;renderStatus();renderPane();
-          if(result.credentials)showCredentials(result.credentials);else toast('Akses pembeli dinonaktifkan.');
+          if(result.credentials)showCredentials(result.credentials,state.record.buyer?'account':'customer');else toast('Akses pembeli dinonaktifkan.');
         }finally{setBusy(false);}
         break;
       }
@@ -368,6 +391,7 @@ window.addEventListener('beforeunload',event=>{if(state.dirty||state.uploading){
 async function boot(){
   try{state.session=await api('/api/session');}
   catch{root.innerHTML='<main class="connection-error"><h1>Belum terhubung ke server.</h1><p>Periksa koneksimu, lalu coba lagi.</p><button class="studio-button primary" id="retry-connection">Coba lagi</button></main>';document.querySelector('#retry-connection').addEventListener('click',boot);return;}
+  if(hasAccount())await buyer.load();
   if(state.session.authenticated)await show();else renderLogin(state.session);
 }
 boot();

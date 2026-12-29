@@ -4,6 +4,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
+import { availableTemplates } from '../src/templates.js';
 
 const project=resolve(import.meta.dirname,'..'), output=resolve(project,'test-results');
 const base=process.env.BROWSER_TEST_URL||'http://127.0.0.1:4180';
@@ -71,7 +72,7 @@ try{
  await viewport(1280,900);await enter('admin','local-browser-test-password');await until("!!document.querySelector('.menu')");await until("!!document.querySelector('.invitation-row')");assert.match(await evaluate("[...document.querySelectorAll('.invitation-row')].find(row=>row.textContent.includes('Sekar')).textContent"),/Rina Lestari/);await page('setoran','.setoran-grup');await click('.setoran-grup li button');await until("fetch('/api/admin/fees').then(r=>r.json()).then(d=>d.fees.every(fee=>fee.paidAt))");await wait(200);assert.ok(!/belum disetor/i.test(await text('.setoran-grup li')));console.log('PASS: share marked as paid');
  // 6. The front page: struck-through prices, the featured designs under the adat band, and a member's own link.
  await navigate('');await until("!!document.querySelector('.price strong')");const price=id=>evaluate(`[...document.querySelectorAll('#catalog-grid .design-card')].find(card=>card.querySelector('a').getAttribute('href')==='/demo/${id}').querySelector('.price').innerText.replace(/\\s+/g,' ')`);
- assert.match(await price('truntum'),/Rp299\.000.*Rp199\.000/);assert.match(await price('sunset-bloom'),/Rp199\.000.*Rp99\.000/);assert.equal(await count('#catalog-grid .price s'),22);assert.equal(await text('#featured-title'),'Musim hujan');assert.equal(await count('#featured-list article'),2);
+ assert.match(await price('truntum'),/Rp299\.000.*Rp199\.000/);assert.match(await price('sunset-bloom'),/Rp199\.000.*Rp99\.000/);assert.equal(await count('#catalog-grid .price s'),availableTemplates.length);assert.equal(await text('#featured-title'),'Musim hujan');assert.equal(await count('#featured-list article'),2);
  assert.ok(await evaluate("(()=>{const y=s=>document.querySelector(s).getBoundingClientRect().top;return y('#hero')<y('#sorotan')&&y('#sorotan')<y('#katalog');})()"));assert.ok(await evaluate("[...document.querySelectorAll('[data-order],[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));
  for(const width of [1440,768,390,320]){await viewport(width,844,width<500);await navigate('dari/rina');await until("!!document.querySelector('.price strong')");await noOverflow(width);}
  assert.match(await price('truntum'),/Rp350\.000.*Rp250\.000/);assert.match(await price('sunset-bloom'),/Rp199\.000.*Rp99\.000/);assert.ok(await evaluate("[...document.querySelectorAll('[data-order],[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281311112222?'))"));assert.equal(await evaluate("document.querySelector('.brand').getAttribute('href')"),'/dari/rina');assert.match(await text('#seller'),/Rina Lestari/);await screenshot('kantor-tautan-anggota');
