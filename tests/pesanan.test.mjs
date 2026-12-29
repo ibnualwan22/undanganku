@@ -47,6 +47,10 @@ test('no two orders wait for the same amount, not even across prices, and a full
   order(state, { phone: '081400000000' }, now + 31 * MIN); assert.equal(new Set(state.orders.map(item => item.amount)).size, 301, 'amounts of orders that just ran out stay reserved');
   order(state, { phone: '081400000001' }, now + 50 * 60 * MIN); assert.equal(state.orders.length, 1, 'unpaid orders and their phone numbers are gone after two days');
 });
+test('the amount of a cancelled order is not handed to the next buyer', () => {
+  const state = shop(), now = Date.now(), freed = new Set(); for (let i = 0; i < 100; i++) { const made = order(state, { phone: `0815000${String(i).padStart(5, '0')}` }, now); decide(state, made.id, 'batal'); freed.add(made.amount); }
+  for (let i = 0; i < 200; i++) assert.ok(!freed.has(order(state, { phone: `0816000${String(i).padStart(5, '0')}` }, now).amount));
+});
 test('a payment is found by its exact amount, once, and in its own time', () => {
   const state = shop(), before = state.invitations.length, made = order(state, { dari: 'rina', price: 250000 });
   for (const bad of [{ amount: made.amount - 1 }, { amount: 250000 }, { time: iso(Date.parse(made.createdAt) - 5 * MIN) }, { time: iso(Date.parse(made.expiresAt) + 25 * 60 * MIN) }]) assert.equal(receive(state, line(made, bad)).result, 'bukan pesanan');

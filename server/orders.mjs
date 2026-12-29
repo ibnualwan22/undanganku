@@ -23,7 +23,8 @@ const ms = iso => Date.parse(iso);
 export const isOpen = state => state.payment.on && Boolean(state.payment.qris);
 /** True while payments are confirmed without anybody looking. */
 export const isListening = (payment, now = Date.now()) => Boolean(payment.key && payment.seenAt && !payment.issue && now - ms(payment.seenAt) < SILENT);
-const holds = (order, now) => order.status === 'menunggu' ? now <= ms(order.expiresAt) + LATE : order.status === 'lunas' && now <= ms(order.paidAt) + LATE;
+// Cancelled orders hold on to theirs as well: whoever still pays one must not settle the order of somebody else.
+const holds = (order, now) => now <= ms(order.status === 'lunas' ? order.paidAt : order.expiresAt) + LATE;
 export const statusOf = (order, now = Date.now()) => order.status === 'menunggu' && now > ms(order.expiresAt) ? 'habis' : order.status;
 
 function place(state, order, now) {
