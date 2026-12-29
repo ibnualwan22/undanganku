@@ -180,7 +180,7 @@ Migrasi hanya berjalan ke database aplikasi yang kosong. Hash password, slug, dr
 
 Ketika `DATABASE_URL` terisi, aplikasi memakai PostgreSQL dan tidak beralih diam-diam ke JSON jika koneksi gagal. Jika kosong, mode lokal tetap memakai JSON. Vercel mewajibkan PostgreSQL. Pada database kosong tanpa data JSON lama, contoh undangan dibuat saat startup.
 
-Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, `sessions`, `members`, `settings`, `orders`, dan `payment`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
+Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, `sessions`, `members`, `customers`, `settings`, `orders`, dan `payment`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
 
 ## Upload musik di Vercel
 
