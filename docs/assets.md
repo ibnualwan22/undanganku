@@ -6,6 +6,12 @@
 - Hurufnya digambar khusus untuk merek ini, seluruhnya vektor, dan tidak memakai font lain. Bentuk A-nya diambil dari *sa* bentuk pasangan di kata "aksara" yang ditulis dengan huruf Jawa: lengkung, palang, dan ayunan di kirinya.
 - Beranda dan admin memanggilnya dengan `<use href="/assets/logo.svg#logo"/>`, jadi warnanya mengikuti warna teks di tempatnya.
 
+## Gambar katalog beranda
+
+- `public/assets/katalog/ID.webp`: sampul setiap desain, 600 × 800. `isi-ID.webp`: lima layar asli dari dalam undangan contoh.
+- Semuanya dipotong atau dipotret dari desainnya sendiri dengan `node tools/katalog/gambar.cjs`; tidak ada gambar baru.
+- Sampul Pesta Istana ditambah 67 piksel pohon di atas (cerminan dari gambarnya) supaya nama pasangannya tidak terpotong.
+
 ## Ilustrasi Sunset Bloom
 
 - File proyek: `public/assets/sunset-bloom.webp` (sekitar 470 KB).

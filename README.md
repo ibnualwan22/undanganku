@@ -12,7 +12,7 @@ Memerlukan Node.js 22+. Jalankan `npm ci` untuk memasang driver PostgreSQL.
 4. Pada penggunaan lokal pertama, buat username dan password admin (minimal 12 karakter).
 5. Pilih **Kelola** pada undangan contoh atau **Buat undangan** untuk pasangan baru.
 
-Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
+Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Bagian atasnya memutar delapan desain adat dengan warna dan huruf masing-masing (`tones` di `src/home.js`), dan katalognya bisa disaring menurut kelompok. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
 
 ## Akses pelanggan
 
@@ -279,7 +279,7 @@ tools/lamiang/                          Alat pemotong gambar Lamiang
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 
-Belum termasuk katalog/order publik, pembayaran, editor desain bebas, atau impor daftar tamu ke database. Penambahan desain baru memerlukan implementasi tampilan, aset, dan pendaftaran pada `src/templates.js`. Template berstatus `planned` hanya ditampilkan sebagai rencana; ubah menjadi `ready` setelah desain siap dan diuji.
+Belum termasuk katalog/order publik, pembayaran, editor desain bebas, atau impor daftar tamu ke database. Penambahan desain baru memerlukan implementasi tampilan, aset, dan pendaftaran pada `src/templates.js`. Supaya tampil di beranda, desain baru juga perlu `group`, `letters`, dan `short` di berkas itu, `@font-face` hurufnya di `src/home.css`, dan sampul dari `node tools/katalog/gambar.cjs` (server harus sedang berjalan). Template berstatus `planned` tidak tampil di beranda; ubah menjadi `ready` setelah desain siap dan diuji.
 
 ## Pengujian upgrade Aksara
 

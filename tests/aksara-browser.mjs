@@ -39,6 +39,8 @@ try{
  await until("[...document.querySelectorAll('.brand .logo')].length===2&&[...document.querySelectorAll('.brand .logo')].every(el=>el.getBBox().width>300)");
  assert.ok(await evaluate("[...document.querySelectorAll('[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));
  await noOverflow(1440);await screenshot('aksara-home-desktop');
+ await click('#tribes button:nth-child(6)');assert.equal(await evaluate("document.querySelector('#hero').dataset.now"),'rwa-bhineda');assert.equal(await evaluate("document.querySelector('#stage a[data-now]').getAttribute('href')"),'/demo/rwa-bhineda');
+ for(const group of ['adat','jelajah','']){await click(`#filters [data-group="${group}"]`);assert.equal(await evaluate("document.querySelectorAll('.design-card:not([hidden])').length"),availableTemplates.filter(item=>!group||item.group===group).length);}
  await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await screenshot('aksara-catalog-desktop');
  for(const width of [390,320]){await viewport(width,844,true);await navigate();await noOverflow(width);if(width===390)await screenshot('aksara-home-mobile');await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await noOverflow(width);if(width===390)await screenshot('aksara-catalog-mobile');}
  await viewport(1280,900);

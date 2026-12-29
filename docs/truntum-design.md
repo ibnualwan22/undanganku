@@ -52,7 +52,7 @@ Foto sampul tidak dipakai di desain ini. Keterangan yang sama tertulis di admin,
 
 1. Siapkan gambar dengan latar magenta, lalu potong dan kemas seperti di `tools/truntum/README.md`.
 2. Buat `src/<id>.js` yang mengekspor `desain` dengan bentuk yang sama seperti `src/truntum.js`, ditambah `src/<id>.css` dan `src/<id>-contoh.js`.
-3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`.
+3. Daftarkan di `DESIGNS` dan `FONTS` (`src/gulir.js`), lalu di `src/templates.js` dengan `layout: 'gulir'`, `group: 'adat'`, `letters`, dan `short`. Untuk beranda, tambahkan hurufnya di `src/home.css`, warnanya di `tones` (`src/home.js`), lalu jalankan `node tools/katalog/gambar.cjs`.
 4. Tambahkan berkasnya ke `scripts/build.mjs`, keterangan potret ke `src/portrait-editor.js` dan `src/admin.css`, serta namanya ke `ADAT` di `tests/adat.test.mjs` dan `tests/gulir-browser.mjs`.
 
 Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, Ragi Hotang, dan Lamiang dibuat dengan langkah ini; lihat `docs/priangan-design.md`, `docs/suntiang-design.md`, `docs/palang-pintu-design.md`, `docs/walasuji-design.md`, `docs/rwa-bhineda-design.md`, `docs/ragi-hotang-design.md`, dan `docs/lamiang-design.md`. Kalau warna adatnya merah atau ungu, pakai latar biru polos; `potong.py` mengenalinya sendiri.

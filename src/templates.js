@@ -2,9 +2,14 @@ export const DEFAULT_TEMPLATE_ID = 'floral-reverie';
 
 // Only ready templates can create or render an invitation. Planned concepts
 // remain visible in the catalogue without pretending to have a working preview.
+// The front page uses `group` (a key of `groups`), `letters` (the design's own typeface,
+// declared in src/home.css), `short`, and the cover in public/assets/katalog/ID.webp.
+export const groups = { adat: 'Adat Nusantara', bunga: 'Bunga & taman', arab: 'Arab & Mesir', foto: 'Foto', jelajah: 'Bisa dijelajahi' };
+
 export const templates = [
   {
     id: DEFAULT_TEMPLATE_ID,
+    group: 'bunga', letters: 'Cormorant', short: 'Bunga cat air dengan hijau sage yang tenang.',
     name: 'Floral Reverie',
     description: 'Bunga cat air, ivory hangat, dan hijau sage. Romantis dan tenang.',
     category: 'Floral', status: 'ready',
@@ -14,6 +19,7 @@ export const templates = [
   },
   {
     id: 'sunset-bloom',
+    group: 'bunga', letters: 'Cormorant', short: 'Bunga jingga dan terakota, hangat seperti sore.',
     name: 'Sunset Bloom',
     description: 'Bunga taman yang rimbun, terracotta, jingga, dan kuning lembut. Hangat dan penuh perayaan.',
     category: 'Floral', status: 'ready',
@@ -23,120 +29,140 @@ export const templates = [
   },
   {
     id: 'monochrome-vows', name: 'Monochrome Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
+    group: 'foto', letters: 'Cormorant', short: 'Potret hitam putih yang tegas.',
     description: 'Potret separuh wajah, hitam-putih, dan tipografi editorial. Intim, tegas, dan sinematik.',
     palette: ['#111111', '#ffffff', '#999999'], decoration: '',
     preview: '/demo/monochrome-vows',
   },
   {
     id: 'champagne-vows', name: 'Champagne Vows', layout: 'portrait', status: 'ready', category: 'Portrait',
+    group: 'foto', letters: 'Cormorant', short: 'Potret lembut dengan aksen emas.',
     description: 'Potret separuh wajah, ivory, charcoal, dan aksen champagne gold. Hangat, anggun, dan personal.',
     palette: ['#f5f0e5', '#282725', '#c5a86b'], decoration: '',
     preview: '/demo/champagne-vows',
   },
   {
     id: 'karpet-sadu', name: 'Karpet Sadu', layout: 'immersive', status: 'ready', category: 'Arab 3D', arabic: true,
+    group: 'arab', letters: 'Kufam', short: 'Karpet tenun digelar menyusuri kota merah.',
     description: 'Karpet tenun digelar menyusuri kota merah, dari pagi sampai malam. Kamera berjalan di setiap slide.',
     palette: ['#ea6147', '#b4161c', '#1f8f86'], decoration: '', poster: '/assets/scenes/karpet-art.webp',
     preview: '/demo/karpet-sadu',
   },
   {
     id: 'tirai-maroon', name: 'Tirai Maroon', layout: 'immersive', status: 'ready', category: 'Arab 3D', arabic: true,
+    group: 'arab', letters: 'Aref Ruqaa', short: 'Tirai beludru terbuka ke pelaminan berlilin.',
     description: 'Tirai beludru terbuka satu per satu: pelaminan, ruang akad, jamuan, dan ratusan lilin.',
     palette: ['#4d0817', '#f0d3bb', '#c9a274'], decoration: '', poster: '/assets/scenes/tirai-art.webp',
     preview: '/demo/tirai-maroon',
   },
   {
     id: 'taman-melati', name: 'Taman Melati', layout: 'immersive', status: 'ready', category: 'Floral',
+    group: 'bunga', letters: 'IM Fell', short: 'Pintu gebyok terbuka ke taman yang sedang mekar.',
     description: 'Pintu gebyok terbuka ke taman tropis. Tangkai tumbuh, bunga mekar satu per satu, dan setiap doa menambah satu melati.',
     palette: ['#f6eedc', '#24483a', '#e0a94a'], decoration: '', poster: '/assets/taman/sampul.webp',
     preview: '/demo/taman-melati',
   },
   {
     id: 'hanami', name: 'Hanami', layout: 'immersive', status: 'ready', category: 'Floral',
+    group: 'bunga', letters: 'Shippori', short: 'Jalan sakura dari pagi sampai malam berlampion.',
     description: 'Pintu kertas bergeser ke jalan sakura: pagi di taman, sore di jembatan merah, malam berlampion. Setiap doa menjadi satu bangau kertas.',
     palette: ['#f5dfd6', '#b03427', '#2f3d69'], decoration: '', poster: '/assets/hanami/sampul.webp',
     preview: '/demo/hanami',
   },
   {
     id: 'taman-riyadh', name: 'Taman Riyadh', layout: 'immersive', status: 'ready', category: 'Arab',
+    group: 'arab', letters: 'Aref Ruqaa', short: 'Gerbang ukir, lentera kuningan, mawar Damaskus.',
     description: 'Gerbang ukir Andalusia terbuka ke halaman taman Arab berkabut pagi. Lentera kuningan berayun, mawar Damaskus mekar, dan setiap doa menambah satu melati.',
     palette: ['#f4ead6', '#6e3d1e', '#b6843d'], decoration: '', poster: '/assets/riyadh/sampul.webp',
     preview: '/demo/taman-riyadh',
   },
   {
     id: 'sungai-nil', name: 'Sungai Nil', layout: 'immersive', status: 'ready', category: 'Mesir',
+    group: 'arab', letters: 'Nil Pahat', short: 'Naik perahu melewati teratai dan piramida.',
     description: 'Tamu naik perahu: teratai di pagi hari, piramida saat senja, lalu tepi Kairo lama yang berlampion. Nama kalian tertulis dalam hieroglif, dan setiap doa menyalakan satu fanus.',
     palette: ['#efd9a4', '#17404a', '#a3431a'], decoration: '', poster: '/assets/nil/sampul.webp',
     preview: '/demo/sungai-nil',
   },
   {
     id: 'kelir', name: 'Kelir', layout: 'immersive', status: 'ready', category: 'Wayang',
+    group: 'adat', letters: 'Kelir', short: 'Rama dan Shinta berlakon di atas awan.',
     description: 'Gunungan berputar dan kelir terbuka: Rama dan Shinta berlakon di atas awan, dari malam di pendopo sampai fajar di sawah. Setiap doa menumbuhkan satu daun emas di gunungan.',
     palette: ['#f3e3bf', '#574334', '#c98f4a'], decoration: '', poster: '/assets/kelir/sampul.webp',
     preview: '/demo/kelir',
   },
   {
     id: 'kampung', name: 'Kampung Hajatan', layout: 'peta', status: 'ready', category: 'Interaktif',
+    group: 'jelajah', letters: 'Jersey 15', short: 'Tamu berjalan di kampung hajatan, seperti gim pixel.',
     description: 'Undangan yang bisa dijelajahi seperti gim pixel. Tamu memilih tokoh, berjalan di kampung Jawa, menemui mempelai di pelaminan, dan mengisi buku tamu. Yang akan hadir ikut muncul di peta bersama nama dan ucapannya.',
     palette: ['#5f7d2e', '#8a2c3c', '#f8ebcd'], decoration: '', poster: '/assets/kampung/sampul.webp',
     preview: '/demo/kampung',
   },
   {
     id: 'istana', name: 'Pesta Istana', layout: 'peta', status: 'ready', category: 'Interaktif',
+    group: 'jelajah', letters: 'Jacquard 24', short: 'Tamu masuk kastel dan menghadap singgasana.',
     description: 'Dongeng kerajaan yang bisa dijelajahi. Tamu menjadi bangsawan, putri, atau ksatria, masuk lewat gerbang kastel, menghadap putri dan pangeran di singgasana, lalu mengisi buku tamu. Yang akan hadir ikut muncul bersama nama dan ucapannya, dan malam hari seekor naga kecil menemani berkeliling.',
     palette: ['#2f57bd', '#e2ad48', '#fbf3dc'], decoration: '', poster: '/assets/istana/sampul.webp',
     preview: '/demo/istana', brideChoice: true,
   },
   {
     id: 'photobox', name: 'Photobox', layout: 'immersive', status: 'ready', category: 'Galeri foto', sheets: true,
+    group: 'foto', letters: 'Gasoek', short: 'Foto kalian tercetak lembar demi lembar, sampai 30 foto.',
     description: 'Tirai studio terbuka, hitungan 3-2-1, lalu foto kalian keluar tercetak lembar demi lembar. Grid-nya selalu rapi untuk 8 sampai 30 foto, dan setiap doa ditempel dengan bingkai pilihan tamunya.',
     palette: ['#d8362a', '#f4c64e', '#4f8fd8'], decoration: '', poster: '/assets/photobox/sampul.webp',
     preview: '/demo/photobox',
   },
   {
     id: 'truntum', name: 'Truntum', layout: 'gulir', status: 'ready', category: 'Adat Jawa',
+    group: 'adat', letters: 'Charmonman', short: 'Gapura janur dan joglo tergambar seperti batik tulis.',
     description: 'Pernikahan adat Jawa di atas kain batik tulis. Setiap kali digulir, gapura janur, joglo, kembar mayang, dan lampu pendopo tergambar garisnya dulu, lalu warnanya meresap. Foto kalian berganti sendiri di satu layar besar.',
     palette: ['#16264a', '#f5ecd8', '#8a4a26'], decoration: '', poster: '/assets/truntum/sampul.webp',
     preview: '/demo/truntum',
   },
   {
     id: 'priangan', name: 'Priangan', layout: 'gulir', status: 'ready', category: 'Adat Sunda',
+    group: 'adat', letters: 'Elsie Swash', short: 'Kujang, kebun teh, dan merak terjahit seperti bordir.',
     description: 'Pernikahan adat Sunda bergaya bordir Tasikmalaya. Sampulnya dua lembar kain yang dikunci sepasang kujang. Setiap kali digulir, gunung, kebun teh, imah julang ngapak, angklung, payung geulis, dan merak terjahit benang demi benang.',
     palette: ['#1f4a34', '#f3ecdb', '#a8432a'], decoration: '', poster: '/assets/priangan/sampul.webp',
     preview: '/demo/priangan',
   },
   {
     id: 'suntiang', name: 'Suntiang', layout: 'gulir', status: 'ready', category: 'Adat Minang',
+    group: 'adat', letters: 'Kurale', short: 'Rumah gadang dan kembang suntiang di atas songket.',
     description: 'Pernikahan adat Minang di atas songket Pandai Sikek. Tabir pelaminan tersingkap, kembang suntiang mekar satu per satu di belakang rumah gadang, dan benang emas menenun setiap komponen: carano, payung kuning, penari piring, talempong, sampai barisan itiak pulang patang.',
     palette: ['#76151f', '#f1e8d6', '#d9a54a'], decoration: '', poster: '/assets/suntiang/sampul.webp',
     preview: '/demo/suntiang',
   },
   {
     id: 'palang-pintu', name: 'Palang Pintu', layout: 'gulir', status: 'ready', category: 'Adat Betawi',
+    group: 'adat', letters: 'Milonga', short: 'Dua jawara beradu jurus sebelum pintunya terbuka.',
     description: 'Pernikahan adat Betawi dari kayu ukir yang dicat tangan. Dua jawara menjaga pintu yang dipalang: setelah berbalas pantun dan beradu jurus, pintunya terbuka. Setiap komponen digergaji lalu dicat warna demi warna: rumah kebaya, roti buaya, tanjidor, ondel-ondel, kerak telor, sampai opelet pengantin.',
     palette: ['#1f5a42', '#f0e4cb', '#e0a12a'], decoration: '', poster: '/assets/palang-pintu/sampul.webp',
     preview: '/demo/palang-pintu',
   },
   {
     id: 'walasuji', name: 'Walasuji', layout: 'gulir', status: 'ready', category: 'Adat Bugis-Makassar',
+    group: 'adat', letters: 'Fondamento', short: 'Tirai sutra tertiup angin, lalu pinisi berlayar.',
     description: 'Pernikahan adat Bugis-Makassar dari sutra tipis berlapis. Angin meniup tirai gerbang walasuji, lalu pinisi mengembangkan tujuh layarnya satu per satu. Setiap komponen naik lembut ke tempatnya, dan nama tamu yang hadir dikibarkan di tiang kapal.',
     palette: ['#a3145c', '#e7ede3', '#e9a92f'], decoration: '', poster: '/assets/walasuji/sampul.webp',
     preview: '/demo/walasuji',
   },
   {
     id: 'rwa-bhineda', name: 'Rwa Bhineda', layout: 'gulir', status: 'ready', category: 'Adat Bali',
+    group: 'adat', letters: 'Yatra One', short: 'Leak dan barong menjaga candi, dari malam ke pagi.',
     description: 'Pernikahan adat Bali seperti lukisan Ubud: malam dan pagi, leak dan barong, dua belahan candi bentar. Gerbangnya terbelah lalu pagi terbuka, atap meru tersusun satu per satu, mata penari legong melirik, dan nama tamu yang hadir ditulis di papan saat kulkul dipukul.',
     palette: ['#96241a', '#f1e6cd', '#c9973a'], decoration: '', poster: '/assets/rwa-bhineda/sampul.webp',
     preview: '/demo/rwa-bhineda',
   },
   {
     id: 'ragi-hotang', name: 'Ragi Hotang', layout: 'gulir', status: 'ready', category: 'Adat Batak Toba',
+    group: 'adat', letters: 'Amarante', short: 'Rumah bolon dan Danau Toba berdiri seperti buku pop-up.',
     description: 'Pernikahan adat Batak Toba seperti buku pop-up di tepi Danau Toba. Ulos disingkap, lalu danau, rumah bolon, dan kampungnya berdiri satu per satu dari kertas berlapis. Ulos diselimutkan ke foto kalian, taganing dipukul setiap detik, dan beras ditaburkan untuk tamu yang hadir.',
     palette: ['#94231c', '#f1ede4', '#1c5a78'], decoration: '', poster: '/assets/ragi-hotang/sampul.webp',
     preview: '/demo/ragi-hotang',
   },
   {
     id: 'lamiang', name: 'Lamiang', layout: 'gulir', status: 'ready', category: 'Adat Dayak Ngaju',
+    group: 'adat', letters: 'Spirax', short: 'Gapura, huma betang, dan sungai dirangkai dari manik.',
     description: 'Pernikahan adat Dayak Ngaju yang seluruhnya dirangkai dari manik. Pesilat memutus tiga benang di gapura, sepasang tingang hinggap di atap huma betang, dan setiap gambar terisi butir demi butir. Dua untaian dari foto kalian bertemu di satu lamiang merah, menyusuri sungai, lalu menjadi kalung di penutup.',
     palette: ['#8c1712', '#171514', '#e9a916'], decoration: '', poster: '/assets/lamiang/sampul.webp',
     preview: '/demo/lamiang',
