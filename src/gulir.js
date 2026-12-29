@@ -6,8 +6,8 @@ import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 // The adat designs: one page that scrolls down, where every piece of every section comes in on its own.
 // This file knows the sections, the order in which pieces enter, and the photo that changes by itself.
 // A design brings its own arrangement (`hiasan`), words (`kata`) and pieces (`atlas`); see src/truntum.js.
-const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js'), 'rwa-bhineda': () => import('./rwa-bhineda.js'), 'ragi-hotang': () => import('./ragi-hotang.js'), lamiang: () => import('./lamiang.js') };
-const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'], 'rwa-bhineda': ['yatra-one', 'mukta-regular'], 'ragi-hotang': ['amarante', 'istokweb-regular'], lamiang: ['spirax', 'hind-regular'] };
+const DESIGNS = { truntum: () => import('./truntum.js'), priangan: () => import('./priangan.js'), suntiang: () => import('./suntiang.js'), 'palang-pintu': () => import('./palang-pintu.js'), walasuji: () => import('./walasuji.js'), 'rwa-bhineda': () => import('./rwa-bhineda.js'), 'ragi-hotang': () => import('./ragi-hotang.js'), lamiang: () => import('./lamiang.js'), 'lentera-ramadhan': () => import('./lentera-ramadhan.js') };
+const FONTS = { truntum: ['charmonman-bold', 'overlock-regular'], priangan: ['elsie-swash-black', 'proza-libre-regular'], suntiang: ['kurale', 'rosario-regular'], 'palang-pintu': ['milonga', 'rambla-regular'], walasuji: ['fondamento', 'gudea-regular'], 'rwa-bhineda': ['yatra-one', 'mukta-regular'], 'ragi-hotang': ['amarante', 'istokweb-regular'], lamiang: ['spirax', 'hind-regular'], 'lentera-ramadhan': ['aref-ruqaa-bold', 'aksara-sans-regular'] };
 let design = null;
 export const dressWish = null;
 

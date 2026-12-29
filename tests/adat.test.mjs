@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..'), read = path => readFile(resolve
 globalThis.document = { createElement: () => ({}), head: { append: link => queueMicrotask(() => link.onload?.()) } };
 const gulir = await import('../src/gulir.js');
 const ON = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, rsvp: true, wishes: true, gifts: true, closing: true };
-const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
+const ADAT = {}; for (const id of ['truntum', 'priangan', 'suntiang', 'palang-pintu', 'walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang', 'lentera-ramadhan']) ADAT[id] = { name: getTemplate(id).name, ...await import(`../src/${id}-atlas.js`), ...await import(`../src/${id}-contoh.js`) };
 let contoh;
 const data = more => ({ ...structuredClone({ ...invitation, ...contoh, coverPhoto: '', timeZoneLabel: 'WIB', accounts: [{ bank: 'BSI', number: '1', holder: 'A', qr: '' }] }), sections: { ...ON }, ...more });
 const page = (value, more = {}) => gulir.markup({ data: value, icon: () => '', guest: 'Bu Tri', demo: false, ...more });
@@ -26,7 +26,7 @@ for (const [id, { name, ATLAS, potretContoh }] of Object.entries(ADAT)) {
     await wear(id);
     const html = page(data()), names = new Set([...html.matchAll(new RegExp(`/assets/${id}/([\\w/-]+)\\.webp`, 'g'))].map(m => m[1])), css = await read(`src/${id}.css`);
     for (const [, name] of css.matchAll(new RegExp(`/assets/${id}/([\\w-]+)\\.webp`, 'g'))) names.add(name);
-    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of ['walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang'].includes(id) ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
+    for (const [, name] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"/g)) { for (const part of ['walasuji', 'rwa-bhineda', 'ragi-hotang', 'lamiang', 'lentera-ramadhan'].includes(id) ? [] : ['garis', 'waktu']) names.add(`${name}-${part}`); assert.ok(ATLAS[name], name); }
     for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice(`/assets/${id}/`.length, -5));
     // The engine brings in the first picture of a piece, so nothing may stand before the piece itself.
     for (const [, name, first] of html.matchAll(/class="k k-([\w-]+?)[" ][^>]*data-masuk="batik"[^>]*><span class="k-gerak"><span class="k-isi">(<img[^>]*>)/g)) assert.ok(first.startsWith(`<img src="/assets/${id}/${name}.webp" alt="" width=`), `${name}: ${first}`);
