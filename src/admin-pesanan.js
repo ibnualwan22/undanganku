@@ -1,7 +1,7 @@
 // Orders paid on the site, how that payment is set up, and the money that still has to move between the admin and
 // the members. Two entries for the office: `pesanan` and `setoran`.
 import { rupiah, tanggal } from './harga.js';
-import { findTemplate } from './templates.js';
+import { CUSTOM, findOffer } from './templates.js';
 import { cover } from './template-picker.js';
 import { escapeHTML as e } from './utils.js';
 
@@ -14,11 +14,11 @@ export function createOrderPages({ root, icon, api, notify, state, repaint, load
 
   // ---- one order
   const row = order => {
-    const name = findTemplate(order.templateId)?.name || '', [label, look] = STATUS[order.status], waiting = ['menunggu', 'habis'].includes(order.status);
-    const greeting = order.status === 'lunas' ? `Halo ${order.buyer.name}, pembayaranmu untuk undangan ${name} (${order.code}) sudah kami terima.${order.own ? ` Undanganmu bisa langsung diisi di ${location.origin}/masuk, dengan akun yang kamu buat saat memesan.` : ''}` : `Halo ${order.buyer.name}, pesanan undangan ${name} (${order.code}) belum dibayar. Ada yang bisa kami bantu?`;
-    return `<article class="pesanan-baris"><img src="${cover(order.templateId)}" alt="" loading="lazy"/><div><h2>${order.test ? 'Uji coba' : e(order.buyer.name)}</h2><p>${order.test ? '' : `${e(name)} · `}${order.code}${order.member && !own() ? ` · lewat ${e(order.member)}` : ''}</p><p>${order.status === 'lunas' ? `Dibayar ${when(order.paidAt)}${order.via === 'manual' ? ', ditandai sendiri' : ''}` : `Dipesan ${when(order.createdAt)}`}</p></div>
+    const name = findOffer(order.templateId)?.name || '', [label, look] = STATUS[order.status], waiting = ['menunggu', 'habis'].includes(order.status), made = order.templateId === CUSTOM.id, mine = order.own || (made && own());
+    const greeting = order.status === 'lunas' ? `Halo ${order.buyer.name}, pembayaranmu untuk undangan ${name} (${order.code}) sudah kami terima.${!order.own ? '' : made ? ` Pengerjaannya bisa kamu pantau di ${location.origin}/masuk, dengan akun yang kamu buat saat memesan.` : ` Undanganmu bisa langsung diisi di ${location.origin}/masuk, dengan akun yang kamu buat saat memesan.`}` : `Halo ${order.buyer.name}, pesanan undangan ${name} (${order.code}) belum dibayar. Ada yang bisa kami bantu?`;
+    return `<article class="pesanan-baris"><img src="${cover(order.templateId)}" alt="" loading="lazy"/><div><h2>${order.test ? 'Uji coba' : e(order.buyer.name)}</h2><p>${order.test ? '' : `${e(name)} · `}${order.code}${order.member && !own() ? ` · lewat ${e(order.member)}` : ''}</p><p>${order.status === 'lunas' ? `Dibayar ${when(order.paidAt)}${order.via === 'manual' ? ', ditandai sendiri' : ''}` : `Dipesan ${when(order.createdAt)}`}${order.promo ? ` · kode ${e(order.promo.code)}, potong ${rupiah(order.promo.cut)}` : ''}</p>${order.brief ? `<p class="cerita">${e(order.brief)}</p>` : ''}</div>
       <div class="pesanan-uang"><b>${rupiah(order.amount)}</b><span class="badge ${look}">${label}</span></div>
-      <div class="pesanan-aksi">${order.buyer.phone ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(order.buyer.phone, greeting))}" aria-label="WhatsApp ${e(order.buyer.name)}, ${phoneText(order.buyer.phone)}">${icon('chat')}${phoneText(order.buyer.phone)}</a>` : ''}${order.waiting && (own() || !order.memberId) ? `<button class="studio-button ${order.own ? 'secondary' : 'primary'}" data-edit="${order.invitationId}">${order.own ? 'Buka undangannya' : 'Isi undangannya'}</button>` : ''}${waiting && !own() ? `${order.test ? '' : `<button class="studio-button secondary" data-putuskan="lunas" data-pesanan="${order.id}">Tandai lunas</button>`}<button class="text-button danger" data-putuskan="batal" data-pesanan="${order.id}">Batalkan</button>` : ''}</div></article>`;
+      <div class="pesanan-aksi">${order.buyer.phone ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(order.buyer.phone, greeting))}" aria-label="WhatsApp ${e(order.buyer.name)}, ${phoneText(order.buyer.phone)}">${icon('chat')}${phoneText(order.buyer.phone)}</a>` : ''}${order.waiting && (own() || !order.memberId || made) ? `<button class="studio-button ${made && !own() || !mine ? 'primary' : 'secondary'}" data-edit="${order.invitationId}">${made ? own() ? 'Lihat pengerjaannya' : 'Kerjakan' : order.own ? 'Buka undangannya' : 'Isi undangannya'}</button>` : ''}${waiting && !own() ? `${order.test ? '' : `<button class="studio-button secondary" data-putuskan="lunas" data-pesanan="${order.id}">Tandai lunas</button>`}<button class="text-button danger" data-putuskan="batal" data-pesanan="${order.id}">Batalkan</button>` : ''}</div></article>`;
   };
   const group = (title, note, list) => list.length ? `<div class="subsection-heading"><h3>${title}</h3><span>${note}</span></div><div class="invitation-list">${list.map(row).join('')}</div>` : '';
 
@@ -70,7 +70,7 @@ export function createOrderPages({ root, icon, api, notify, state, repaint, load
       if (salinKunci !== undefined) { try { await navigator.clipboard.writeText(key); notify('Kunci tersalin.'); } catch { $('#kunci').select(); } return true; }
       if (putuskan) {
         const order = state.orders.find(item => item.id === id), sum = rupiah(order.amount);
-        if (!confirm(putuskan === 'lunas' ? `Uang ${sum} sudah benar-benar masuk ke akunmu? Undangannya langsung dibuat dan bisa diisi pembelinya.` : `Batalkan pesanan ${order.code}? Kalau uangnya masuk setelah ini, pesanannya tidak dikenali lagi.`)) return true;
+        if (!confirm(putuskan === 'lunas' ? `Uang ${sum} sudah benar-benar masuk ke akunmu? ${order.templateId === CUSTOM.id ? 'Pembelinya langsung melihat bahwa undangannya dikerjakan.' : 'Undangannya langsung dibuat dan bisa diisi pembelinya.'}` : `Batalkan pesanan ${order.code}? Kalau uangnya masuk setelah ini, pesanannya tidak dikenali lagi.`)) return true;
         Object.assign(state, await api('/api/admin/orders', 'PATCH', { id, action: putuskan })); repaint(); notify(putuskan === 'lunas' ? 'Pesanan lunas.' : 'Pesanan dibatalkan.'); return true;
       }
       if (bayar === 'kunci') { if (state.payment.keyAt && !confirm('Ganti kunci? Pendengar di VPS berhenti sampai kunci barunya dipasang.')) return true; ({ key, payment: state.payment } = await api('/api/admin/payment/key', 'POST', {})); repaint('#kunci'); return true; }
@@ -82,7 +82,7 @@ export function createOrderPages({ root, icon, api, notify, state, repaint, load
   };
 
   // ---- who still has to send money to whom
-  const design = fee => e(findTemplate(fee.templateId)?.name || ''), by = list => { const groups = new Map(); for (const fee of list) groups.set(fee.memberId, [...(groups.get(fee.memberId) || []), fee]); return [...groups]; };
+  const design = fee => e(findOffer(fee.templateId)?.name || ''), by = list => { const groups = new Map(); for (const fee of list) groups.set(fee.memberId, [...(groups.get(fee.memberId) || []), fee]); return [...groups]; };
   const called = fee => /^Mempelai Wanita & Mempelai Pria$/.test(fee.names) ? fee.buyer ? `Pesanan ${fee.buyer}` : 'Belum diberi nama' : fee.names;
   const line = (fee, amount, badge, action = '') => `<li><div><strong>${e(called(fee))}</strong><small>${design(fee)} · ${e(tanggal(fee.at.slice(0, 10)))}${fee.price == null ? '' : ` · dari ${rupiah(fee.price)}, potongan ${fee.percent}%`}</small></div><b>${amount == null ? '' : rupiah(amount)}</b>${action || badge}</li>`;
   const mark = (good, text) => `<span class="badge ${good ? 'published' : 'due'}">${text}</span>`, unknown = '<span class="badge">Harga belum diatur</span>';

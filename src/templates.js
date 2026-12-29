@@ -1,11 +1,13 @@
 export const DEFAULT_TEMPLATE_ID = 'floral-reverie';
-/** The price group of a design (see src/harga.js). Only the four plain page designs are 'klasik'. */
-export const tierOf = template => template?.tier || 'istimewa';
+/** An invitation made to order. It is sold and listed like a design, but has none until somebody has made it. */
+export const CUSTOM = { id: 'custom', name: 'Custom', category: 'Dibuat khusus', letters: 'DM Sans', short: 'Kami rancang dari tema, warna, dan cerita kalian sendiri.', preview: '' };
 
 // Only ready templates can create or render an invitation. Planned concepts
 // remain visible in the catalogue without pretending to have a working preview.
-// The front page uses `group` (a key of `groups`), `letters` (the design's own typeface,
-// declared in src/home.css), `short`, and the cover in public/assets/katalog/ID.webp.
+// The front page uses `letters` (the design's own typeface, declared in src/home.css), `short`, and the cover in
+// public/assets/katalog/ID.webp. `group` (a key of `groups`) is only where a design starts out: the admin arranges
+// categories and prices under Katalog. `tier` once was the price group; shops that still have the two old prices
+// take the price of each design from it (see server/shop.mjs).
 export const groups = { adat: 'Adat Nusantara', bunga: 'Bunga & taman', arab: 'Arab & Mesir', foto: 'Foto', jelajah: 'Bisa dijelajahi' };
 
 export const templates = [
@@ -191,6 +193,8 @@ export const templates = [
 ];
 
 export const availableTemplates = templates.filter(template => template.status === 'ready');
+/** What something sold is called: a design, or an invitation made to order. */
+export const findOffer = id => id === CUSTOM.id ? CUSTOM : findTemplate(id);
 export function findTemplate(id) { return availableTemplates.find(template => template.id === id); }
 export function getTemplate(id) { return findTemplate(id) || findTemplate(DEFAULT_TEMPLATE_ID); }
 

@@ -42,7 +42,7 @@ try{
  console.log('PASS: new theme, portraits, guest names, colour logos, scroll and mobile dimensions');
  await navigate();await until("document.querySelectorAll('.design-card').length==="+availableTemplates.length);assert.equal(await evaluate("document.querySelector('a[href=\"/demo/champagne-vows\"]')!==null"),true);
  await navigate('admin');await until("document.querySelector('#auth-form')!==null");await fill('#auth-user','admin');await fill('#auth-password','local-browser-test-password');await click('#auth-form button');await until("document.querySelector('[data-action=\"new\"]')!==null");
- await click('[data-action="new"]');assert.equal(await evaluate("document.querySelectorAll('.template-option').length"),availableTemplates.length);await click('[data-template="champagne-vows"]');await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
+ await click('[data-action="new"]');assert.equal(await evaluate("document.querySelectorAll('.template-option').length"),availableTemplates.length+1,'every design, and one made to order');await click('[data-template="champagne-vows"]');await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
  assert.equal(await evaluate("document.querySelector('#invitation-template').value"),'champagne-vows');
  await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");assert.equal(await evaluate("document.querySelectorAll('[data-foto-pilih]').length"),4);
  await click('[data-tab="gifts"]');await click('[data-add="accounts"]');await fill('#bank-0','bca');await fill('#f-accounts-0-number','001234567890');await fill('#f-accounts-0-holder','Pasangan Contoh');

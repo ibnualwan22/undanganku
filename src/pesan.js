@@ -1,14 +1,14 @@
 // Ordering a design (/pesan/DESAIN) and paying for it (/bayar/PESANAN). The account comes first, so the invitation has
 // an owner the moment the money is in. What confirms the payment is the server's
 // business; this page only asks how the order is doing.
-import { findTemplate, tierOf } from './templates.js';
+import { CUSTOM, findOffer } from './templates.js';
 import { rupiah } from './harga.js';
 import { nada } from './nada.js';
 import { googleAnswer, googleButton, who } from './akun.js';
 import { escapeHTML as e } from './utils.js';
 
 const $ = selector => document.querySelector(selector), main = $('#isi');
-const [, page, id] = location.pathname.split('/'), from = new URLSearchParams(location.search).get('dari') || '';
+const [, page, id] = location.pathname.split('/'), from = new URLSearchParams(location.search).get('dari') || '', made = design => design.id === CUSTOM.id;
 const chat = (seller, message) => `https://wa.me/${seller?.phone || '6281227225453'}?text=${encodeURIComponent(`Halo ${seller?.name || 'Aksara Invitation'}, ${message}`)}`;
 const whatsapp = (seller, message, label, kind = 'button') => `<a class="${kind}" href="${e(chat(seller, message))}" target="_blank" rel="noopener">${label}</a>`;
 async function ask(path, body, { csrf, method = 'POST' } = {}) {
@@ -16,33 +16,56 @@ async function ask(path, body, { csrf, method = 'POST' } = {}) {
   if (!answer.ok) throw Object.assign(new Error(data?.error || 'Belum terhubung ke server. Coba lagi sebentar.'), { status: answer.status });
   return data;
 }
+const amount = price => `${price.normal ? `<s><span class="sr">Harga normal </span>${rupiah(price.normal)}</s> ` : ''}<strong>${rupiah(price.now)}</strong>`;
 /** The side with the design keeps its colour and its own letters, the way it looked in the catalogue. */
 function side(design, seller, price, links = true) {
-  const [ground, ink] = nada[design.id] || ['#324335', '#f6f3eb'], box = $('#pilihan'); box.style.setProperty('--ground', ground); box.style.setProperty('--ink', ink); $('meta[name=theme-color]').content = ground;
+  const [ground, ink] = nada[design.id] || (made(design) ? ['#f1ebdd', '#26352a'] : ['#324335', '#f6f3eb']), box = $('#pilihan'); box.style.setProperty('--ground', ground); box.style.setProperty('--ink', ink); $('meta[name=theme-color]').content = ground;
   $('.brand').href = seller ? `/dari/${seller.code}` : '/';
-  $('#desain').innerHTML = `<img src="/assets/katalog/${design.id}.webp" width="600" height="800" alt=""/><div><p class="nama" style="font-family:'${e(design.letters)}'">${e(design.name)}</p><p>${e(design.short)}</p>${price ? `<p class="harga">${price.normal ? `<s><span class="sr">Harga normal </span>${rupiah(price.normal)}</s> ` : ''}<strong>${rupiah(price.now)}</strong></p>` : ''}${links ? `<p class="tautan"><a href="${e(design.preview)}" target="_blank" rel="noopener">Lihat contoh</a><a href="${seller ? `/dari/${seller.code}` : '/'}#katalog">Ganti desain</a></p>` : ''}${seller ? `<p>Dilayani ${e(seller.name)}, anggota Kabinet Aksara.</p>` : ''}</div>`;
+  $('#desain').innerHTML = `<img src="/assets/katalog/${design.id}.webp" width="600" height="800" alt=""/><div><p class="nama" style="font-family:'${e(design.letters)}'">${e(design.name)}</p><p>${e(design.short)}</p>${price ? `<p class="harga">${amount(price)}</p>` : ''}<div id="promo"></div>${links ? `<p class="tautan">${made(design) ? '' : `<a href="${e(design.preview)}" target="_blank" rel="noopener">Lihat contoh</a>`}<a href="${seller ? `/dari/${seller.code}` : '/'}#katalog">${made(design) ? 'Lihat desain siap pakai' : 'Ganti desain'}</a></p>` : ''}${seller ? `<p>Dilayani ${e(seller.name)}, anggota Kabinet Aksara.</p>` : ''}</div>`;
 }
 /** The way from here to an invitation of one's own. */
-const steps = now => `<ol class="langkah">${['Akun', 'Bayar', 'Isi undangan'].map((label, i) => `<li${i + 1 === now ? ' aria-current="step"' : ''}${i + 1 < now ? ' data-beres' : ''}>${label}</li>`).join('')}</ol>`;
+let stops = ['Akun', 'Bayar', 'Isi undangan'];
+const madeStops = ['Akun', 'Cerita & bayar', 'Kami kerjakan'];
+const steps = now => `<ol class="langkah">${stops.map((label, i) => `<li${i + 1 === now ? ' aria-current="step"' : ''}${i + 1 < now ? ' data-beres' : ''}>${label}</li>`).join('')}</ol>`;
 function say(title, text, action = '', step = 0) { main.innerHTML = `${step ? steps(step) : ''}<section class="kabar"><h1>${title}</h1><p>${text}</p><div class="aksi">${action}</div></section>`; }
 
 // ---- /pesan/DESAIN
 async function order() {
-  const design = findTemplate(id); if (!design) { say('Desain ini tidak ada', 'Tautannya mungkin salah ketik. Pilih lagi dari katalog.', '<a class="button" href="/#katalog">Lihat semua desain</a>'); return; }
-  document.title = `Pesan ${design.name} · Aksara Invitation`;
-  const { prices, seller, pay } = await ask(`/api/catalogue${from ? `?dari=${encodeURIComponent(from)}` : ''}`), price = prices[tierOf(design)]; side(design, seller, price);
-  if (!pay || !price) { say(`Pesan ${e(design.name)} lewat WhatsApp`, 'Pembayaran langsung di web sedang tutup. Kirim pesan, dan kami bantu sampai undanganmu siap.', whatsapp(seller, `saya mau pesan desain ${design.name}.`, 'Buka WhatsApp')); return; }
-  const here = `/pesan/${design.id}${seller ? `?dari=${seller.code}` : ''}`, sum = rupiah(price.now), help = text => whatsapp(seller, text, 'Kabari lewat WhatsApp', '');
-  let session = await ask('/api/session'), fault = googleAnswer();
-  const place = async () => { const { token } = await ask('/api/pesanan', { templateId: design.id, dari: seller?.code || '', price: price.now }, { csrf: session.csrf }); location.assign(`/bayar/${token}`); };
+  const design = findOffer(id), none = () => say('Desain ini tidak ada', 'Tautannya mungkin salah ketik, atau desainnya sudah tidak ditawarkan. Pilih lagi dari katalog.', '<a class="button" href="/#katalog">Lihat semua desain</a>'); if (!design) { none(); return; }
+  document.title = `Pesan ${made(design) ? 'undangan custom' : design.name} · Aksara Invitation`;
+  const shop = await ask(`/api/catalogue${from ? `?dari=${encodeURIComponent(from)}` : ''}`), offer = made(design) ? shop.custom : shop.designs[design.id], { seller, pay } = shop, price = offer?.price; if (!offer) { none(); return; }
+  side(made(design) && offer.text ? { ...design, short: offer.text } : design, seller, price);
+  if (!pay || !price) { if (made(design)) say('Ceritakan dulu maumu', 'Undangan custom kami bicarakan lewat WhatsApp: temanya, waktunya, dan harganya. Setelah cocok, baru kami kerjakan.', whatsapp(seller, 'saya ingin konsultasi undangan custom.', 'Konsultasi lewat WhatsApp')); else say(`Pesan ${e(design.name)} lewat WhatsApp`, 'Pembayaran langsung di web sedang tutup. Kirim pesan, dan kami bantu sampai undanganmu siap.', whatsapp(seller, `saya mau pesan desain ${design.name}.`, 'Buka WhatsApp')); return; }
+  if (made(design)) stops = madeStops;
+  let fault = googleAnswer();
+  // The code stays in the address, so it survives a reload and the way to Google and back.
+  let promo = null; const here = () => { const query = [seller && `dari=${seller.code}`, promo && `kode=${promo.code}`].filter(Boolean).join('&'); return `/pesan/${design.id}${query ? `?${query}` : ''}`; };
+  const sum = () => `<span data-jumlah>${rupiah(promo ? promo.now : price.now)}</span>`, help = text => whatsapp(seller, text, 'Kabari lewat WhatsApp', '');
+  function bill() {
+    $('.harga').innerHTML = amount(promo ? { now: promo.now, normal: price.normal || promo.price } : price); for (const place of document.querySelectorAll('[data-jumlah]')) place.textContent = rupiah(promo ? promo.now : price.now);
+    document.querySelector('.google')?.setAttribute('href', `/api/google?ke=${encodeURIComponent(here())}`); history.replaceState(null, '', here());
+  }
+  const tryCode = async kode => { promo = await ask(`/api/promo?${new URLSearchParams({ kode, desain: design.id, dari: seller?.code || '' })}`); };
+  function promoBox(fault = '', typed = '', open = Boolean(fault)) {
+    const box = $('#promo'); if (!shop.promo && !fault) return;
+    if (promo) box.innerHTML = `<p class="promo-pasang" role="status"><span>Kode <b>${e(promo.code)}</b> terpasang, hemat ${rupiah(promo.cut)}.</span><button type="button" data-lepas>Lepas</button></p>`;
+    else box.innerHTML = open ? `<form id="promo-isi" novalidate><label for="promo-kode">Kode promo</label><span><input id="promo-kode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${e(typed)}" ${fault ? 'aria-invalid="true" aria-describedby="promo-salah"' : ''}/><button type="submit">Pakai</button></span>${fault ? `<p id="promo-salah" role="alert">${e(fault)}</p>` : ''}</form>` : '<button type="button" data-buka>Punya kode promo?</button>';
+    box.querySelector('[data-buka]')?.addEventListener('click', () => { promoBox('', '', true); $('#promo-kode').focus(); });
+    box.querySelector('[data-lepas]')?.addEventListener('click', () => { promo = null; bill(); promoBox(); box.querySelector('button')?.focus(); });
+    box.querySelector('form')?.addEventListener('submit', async event => { event.preventDefault(); const kode = $('#promo-kode').value.trim(); if (!kode) { $('#promo-kode').focus(); return; } event.submitter && (event.submitter.disabled = true); try { await tryCode(kode); bill(); promoBox(); } catch (error) { promoBox(error.message, kode); $('#promo-kode').focus(); } });
+  }
+  const shared = new URLSearchParams(location.search).get('kode'); let bad = ''; if (shared) try { await tryCode(shared); } catch (error) { bad = error.message; }
+  bill(); promoBox(bad, bad ? shared : '');
+  let session = await ask('/api/session');
+  const place = async (cerita = '') => { const { token } = await ask('/api/pesanan', { templateId: design.id, dari: seller?.code || '', price: promo ? promo.now : price.now, ...(promo ? { kode: promo.code } : {}), ...(made(design) ? { cerita } : {}) }, { csrf: session.csrf }); location.assign(`/bayar/${token}`); };
   const input = (id, label, attributes, note = '') => `<div class="isian"><label for="${id}">${label}</label><input id="${id}" name="${id}" required ${attributes} ${note ? `aria-describedby="${id}-guna"` : ''}/>${note ? `<small id="${id}-guna">${note}</small>` : ''}</div>`;
   const secret = (use, note = '') => `<div class="isian"><label for="password">Password</label><span class="sandi"><input id="password" name="password" type="password" autocomplete="${use}" maxlength="200" required ${note ? 'aria-describedby="password-guna"' : ''}/><button type="button" data-lihat aria-pressed="false">Lihat</button></span>${note ? `<small id="password-guna">${note}</small>` : ''}</div>`;
   const phone = input('phone', 'Nomor WhatsApp', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0812-3456-7890"', 'Untuk dihubungi penjualmu kalau ada yang perlu dibantu.'), name = value => input('name', 'Namamu', `autocomplete="name" maxlength="60" value="${e(value)}"`);
-  const username = input('username', 'Username', 'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"'), google = label => session.google ? `${googleButton(here, label)}<p class="atau"><span>atau</span></p>` : '';
-  const checks = { name: [2, 'Isi namamu.'], phone: [9, 'Isi nomor WhatsApp yang aktif.'], username: [3, 'Username minimal 3 karakter.'], password: [1, 'Isi passwordnya.'] };
+  const username = input('username', 'Username', 'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"'), google = label => session.google ? `${googleButton(here(), label)}<p class="atau"><span>atau</span></p>` : '';
+  const checks = { name: [2, 'Isi namamu.'], phone: [9, 'Isi nomor WhatsApp yang aktif.'], cerita: [10, 'Ceritakan dulu undangan yang kamu mau, minimal satu kalimat.'], username: [3, 'Username minimal 3 karakter.'], password: [1, 'Isi passwordnya.'] };
   /** One form at a time. `send` gets the filled-in values and either moves on or explains what is wrong. */
   function form(content, send) {
-    main.innerHTML = `${steps(1)}<form id="formulir" novalidate>${content.replace('<!--salah-->', `<p class="salah" id="salah" role="alert">${e(fault)}</p>`)}</form>`; fault = '';
+    main.innerHTML = `${steps(content.includes('id="cerita"') ? 2 : 1)}<form id="formulir" novalidate>${content.replace('<!--salah-->', `<p class="salah" id="salah" role="alert">${e(fault)}</p>`)}</form>`; fault = '';
     const box = $('#formulir'), wrong = $('#salah'), button = box.querySelector('[type=submit]');
     box.addEventListener('submit', async event => {
       event.preventDefault(); const values = Object.fromEntries(new FormData(box)); wrong.textContent = '';
@@ -54,12 +77,13 @@ async function order() {
   }
   const turn = page => { page(); main.querySelector('h1').setAttribute('tabindex', '-1'); main.querySelector('h1').focus({ preventScroll: true }); if (main.getBoundingClientRect().top < 0) main.scrollIntoView(); };
   function signUp() {
-    form(`<h1>Buat akunmu dulu</h1><p class="lead">Dengan akun ini kamu membayar, lalu langsung mengisi undanganmu.</p>${google('Lanjutkan dengan Google')}<div class="pasangan-isian">${name('')}${phone}${username}${secret('new-password', 'Minimal 8 karakter.')}</div>
+    form(`<h1>Buat akunmu dulu</h1><p class="lead">${made(design) ? 'Dengan akun ini kamu memesan, lalu memantau pengerjaan undanganmu.' : 'Dengan akun ini kamu membayar, lalu langsung mengisi undanganmu.'}</p>${google('Lanjutkan dengan Google')}<div class="pasangan-isian">${name('')}${phone}${username}${secret('new-password', 'Minimal 8 karakter.')}</div>
       <div class="jebakan" aria-hidden="true"><label>Jangan diisi<input name="website" tabindex="-1" autocomplete="off"/></label></div><!--salah-->
-      <div class="aksi"><button class="button" type="submit">Buat akun dan lanjut bayar</button><button class="plain" type="button" data-ganti>Saya sudah punya akun</button></div>
-      <p class="catatan">Kamu akan membayar ${sum}, sekali saja, dengan QRIS. ${whatsapp(seller, `saya mau tanya dulu soal desain ${design.name}.`, 'Tanya dulu lewat WhatsApp', '')}, atau baca <a href="/privasi" target="_blank" rel="noopener">data apa yang kami simpan</a>.</p>`, async values => {
+      <div class="aksi"><button class="button" type="submit">${made(design) ? 'Buat akun dan lanjut' : 'Buat akun dan lanjut bayar'}</button><button class="plain" type="button" data-ganti>Saya sudah punya akun</button></div>
+      <p class="catatan">Kamu akan membayar ${sum()}, sekali saja, dengan QRIS. ${whatsapp(seller, made(design) ? 'saya mau tanya dulu soal undangan custom.' : `saya mau tanya dulu soal desain ${design.name}.`, 'Tanya dulu lewat WhatsApp', '')}, atau baca <a href="/privasi" target="_blank" rel="noopener">data apa yang kami simpan</a>.</p>`, async values => {
       session = { ...session, ...await ask('/api/daftar', values) };
       // The account exists from here on, so anything that goes wrong now is shown on the page for people with one.
+      if (made(design)) { await enter(); main.querySelector('h1').setAttribute('tabindex', '-1'); main.querySelector('h1').focus({ preventScroll: true }); return; }
       try { await place(); } catch (error) { fault = error.message; await enter(); }
     });
     $('[data-ganti]').addEventListener('click', () => turn(signIn));
@@ -70,9 +94,11 @@ async function order() {
     $('[data-ganti]').addEventListener('click', () => turn(signUp));
   }
   function confirmOrder(account) {
-    const missing = `${account.name ? '' : name('')}${account.phone ? '' : phone}`;
-    form(`<h1>${missing ? 'Satu isian lagi' : 'Lanjut ke pembayaran'}</h1><p class="lead">Kamu masuk sebagai ${who(account)}. Undangannya nanti tersimpan di akun ini.</p>${missing}<!--salah-->
-      <div class="aksi"><button class="button" type="submit">Bayar ${sum}</button><button class="plain" type="button" data-keluar>Ganti akun</button></div><p class="catatan">Bayar sekali dengan QRIS, dari aplikasi bank atau dompet digital apa pun. Nominalnya ditambah beberapa rupiah supaya pesananmu dikenali.</p>`, async values => { if (missing) await ask('/api/akun', values, { csrf: session.csrf, method: 'PUT' }); await place(); });
+    const missing = `${account.name ? '' : name('')}${account.phone ? '' : phone}`, KEEP = 'aksara-cerita', kept = () => { try { return sessionStorage.getItem(KEEP) || ''; } catch { return ''; } };
+    const brief = made(design) ? `<div class="isian"><label for="cerita">Undangan yang kamu bayangkan</label><textarea id="cerita" name="cerita" rows="7" maxlength="3000" required aria-describedby="cerita-guna">${e(kept())}</textarea><small id="cerita-guna">Tulis temanya, warnanya, tanggal acaranya, dan bagian yang wajib ada. Tautan contoh dari Instagram atau TikTok juga boleh.</small></div>` : '';
+    form(`<h1>${brief ? 'Ceritakan maumu' : missing ? 'Satu isian lagi' : 'Lanjut ke pembayaran'}</h1><p class="lead">Kamu masuk sebagai ${who(account)}. ${brief ? 'Pengerjaannya nanti kamu pantau dari akun ini.' : 'Undangannya nanti tersimpan di akun ini.'}</p>${missing}${brief}<!--salah-->
+      <div class="aksi"><button class="button" type="submit">Bayar ${sum()}</button><button class="plain" type="button" data-keluar>Ganti akun</button></div><p class="catatan">Bayar sekali dengan QRIS, dari aplikasi bank atau dompet digital apa pun. Nominalnya ditambah beberapa rupiah supaya pesananmu dikenali.</p>`, async ({ cerita, ...values }) => { if (missing) await ask('/api/akun', values, { csrf: session.csrf, method: 'PUT' }); await place(cerita); });
+    $('#cerita')?.addEventListener('input', event => { try { sessionStorage.setItem(KEEP, event.target.value); } catch { /* private window: it just is not kept */ } });
     $('[data-keluar]').addEventListener('click', leave);
   }
   async function leave() { try { await ask('/api/logout', {}, { csrf: session.csrf }); session = await ask('/api/session'); turn(signIn); } catch (error) { $('#salah') ? $('#salah').textContent = error.message : location.reload(); } }
@@ -96,12 +122,14 @@ async function picture(text, caption = []) {
 }
 const clock = left => { const seconds = Math.max(0, Math.ceil(left / 1000)); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
 async function payment() {
-  let view, painted = '', misses = 0, timer = 0, until = 0; const about = () => `pesanan ${view.code}, desain ${findTemplate(view.templateId)?.name || ''}`;
+  let view, painted = '', misses = 0, timer = 0, until = 0; const about = () => `pesanan ${view.code}, ${view.templateId === CUSTOM.id ? 'undangan custom' : `desain ${findOffer(view.templateId)?.name || ''}`}`;
   async function paint() {
+    if (view.templateId === CUSTOM.id) stops = madeStops;
     const { status, seller, amount, code, test } = view, again = `/pesan/${view.templateId}${seller ? `?dari=${seller.code}` : ''}`;
     if (status === 'lunas') {
       document.title = 'Pembayaran diterima · Aksara Invitation';
       if (test) { say('Semuanya tersambung', `Pembayaran uji ${rupiah(amount)} masuk dan dikenali sendiri. Pembeli akan mengalami hal yang sama.`, '<a class="button" href="/admin#/pesanan">Kembali ke admin</a>'); return; }
+      if (view.own && view.templateId === CUSTOM.id) { say('Pembayaranmu sudah masuk', 'Terima kasih. Undanganmu mulai kami kerjakan. Statusnya bisa kamu lihat kapan saja di akunmu, dan undangannya muncul di sana begitu selesai.', `<a class="button" href="/masuk">Lihat pengerjaannya</a><p class="kode">Nomor pesanan <b>${code}</b></p>`, 3); return; }
       if (view.own) { say('Pembayaranmu sudah masuk', 'Terima kasih. Undanganmu sudah ada di akunmu dan siap diisi: nama kalian, acara, foto, dan musik.', `<a class="button" href="/masuk">Isi undanganmu</a><p class="kode">Nomor pesanan <b>${code}</b></p>`, 3); return; }
       say('Pembayaranmu sudah masuk', `Terima kasih. ${e(seller?.name || 'Aksara Invitation')} sedang menyiapkan akunmu untuk mengisi undangan. Kirim pesan sekarang supaya akunnya langsung dikirim ke WhatsApp-mu.`, whatsapp(seller, `saya sudah bayar ${about()}. Mohon dikirim akun untuk mengisi undangannya.`, 'Minta akun lewat WhatsApp') + `<p class="kode">Nomor pesanan <b>${code}</b></p>`); return;
     }
@@ -122,7 +150,7 @@ async function payment() {
     state(); if (['lunas', 'batal'].includes(view.status) || document.hidden) return;
     timer = setTimeout(look, view.status === 'habis' ? 30_000 : misses ? 10_000 : 5000);
   }
-  await look(); side(findTemplate(view.templateId), view.seller, { now: view.price }, false);
+  await look(); side(findOffer(view.templateId), view.seller, { now: view.price, normal: view.promo?.normal }, false); if (view.promo) $('#promo').innerHTML = `<p class="promo-pasang"><span>Dengan kode <b>${e(view.promo.code)}</b>.</span></p>`;
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !['lunas', 'batal'].includes(view.status)) look(); });
   const tick = () => { const box = $('#sisa'); if (box) { const left = until - performance.now(); box.textContent = clock(left); if (left <= 0 && painted === 'menunggu' && left > -1500) look(); } }; tick(); setInterval(tick, 1000);
 }

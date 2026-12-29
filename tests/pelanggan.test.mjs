@@ -9,6 +9,7 @@ import { createStore, initialState } from '../server/store.mjs';
 import { createAPI, json } from '../server/api.mjs';
 import { prepare, register } from '../server/customers.mjs';
 import { SAMPLE } from './contoh-qris.mjs';
+import { shopInput } from './toko.mjs';
 
 /** A Google of our own: it hands out codes, and tells for a code who signed in. */
 function fakeGoogle() {
@@ -27,7 +28,7 @@ async function open(t, more = {}) {
   const enter = async (path, body) => { const answer = await ask(null, path, 'POST', body); assert.ok(answer.status < 300, answer.body.error); return { cookie: answer.cookies[0].split(';')[0], csrf: answer.body.csrf }; };
   const admin = await enter('/api/login', { username: 'Kantor', password: env.ADMIN_PASSWORD }), member = async (name, phone) => enter('/api/login', (await ok(admin, '/api/admin/members', 'POST', { name, code: name.toLowerCase(), phone, username: name })).credentials);
   const rina = await member('Rina', '081311112222'), dimas = await member('Dimas', '081311113333');
-  await ok(admin, '/api/admin/settings', 'PUT', { prices: { klasik: 99000, istimewa: 199000 }, strike: 0, percent: 10 }); await ok(admin, '/api/admin/payment', 'PUT', { qris: SAMPLE, on: true });
+  await ok(admin, '/api/admin/settings', 'PUT', shopInput(99000, 199000, { strike: 0 })); await ok(admin, '/api/admin/payment', 'PUT', { qris: SAMPLE, on: true });
   /** Orders, and the office says the money is in. */
   const buy = async (who, templateId = 'truntum', dari = 'rina') => { const { token } = await ok(who, '/api/pesanan', 'POST', { templateId, dari, price: 199000 }), { code } = await ok(null, `/api/pesanan/${token}`), { orders } = await ok(admin, '/api/admin/orders'); await ok(admin, '/api/admin/orders', 'PATCH', { id: orders.find(order => order.code === code).id, action: 'lunas' }); return store.read().orders.find(order => order.code === code).invitationId; };
   return { store, ask, ok, enter, admin, rina, dimas, buy, origin };

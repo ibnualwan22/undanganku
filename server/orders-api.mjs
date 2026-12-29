@@ -2,7 +2,7 @@
 import { AppError } from './schema.mjs';
 import { payOut } from './members.mjs';
 import { checkCustomer } from './customers.mjs';
-import { buyerView, checkKey, createOrder, createTestOrder, decide, heard, newKey, orderRows, paymentInfo, receive, savePayment } from './orders.mjs';
+import { buyerView, checkKey, createOrder, createTestOrder, decide, heard, newKey, offerFor, orderRows, paymentInfo, receive, savePayment } from './orders.mjs';
 
 export function createOrdersAPI({ store, json, readJSON, throttle, visitor, currentSession }) {
   const TOKEN = /^\/api\/pesanan\/([\w-]{24})$/;
@@ -17,7 +17,14 @@ export function createOrdersAPI({ store, json, readJSON, throttle, visitor, curr
     const results = await store.change(state => { checkKey(state.payment, req.headers.authorization); heard(state, input?.masalah); return lines.map(line => receive(state, line)); });
     json(res, 200, { results }); return true;
   }
-  async function buyer(req, res, path, method) {
+  async function buyer(req, res, path, method, url) {
+    if (path === '/api/promo' && method === 'GET') {
+      // Few tries, so nobody finds a code by guessing.
+      throttle(`promo:${visitor(req)}`, 30); const ask = name => url.searchParams.get(name) || '';
+      if (!ask('kode').trim()) throw new AppError('Tulis dulu kode promonya.');
+      const { code, off, until, price, now, cut } = offerFor(await store.light(), { templateId: ask('desain'), dari: ask('dari'), kode: ask('kode') });
+      json(res, 200, { code, off, until, price, now, cut }); return true;
+    }
     if (path === '/api/pesanan' && method === 'POST') {
       throttle(`pesan:${visitor(req)}`, 20);
       const current = await currentSession(req, true, true); if (!current.customerId) throw new AppError('Masuk dengan akun pembeli dulu untuk memesan.', 403);

@@ -37,13 +37,14 @@ test('PostgreSQL migration, transactions, concurrent writes, persistent sessions
       record.responses.push({id:responseId,name:'Tamu & Keluarga',attendance:'yes',guests:2,message:'Selamat!',visible:true,createdAt:new Date().toISOString(),figure:{kind:'peci',color:1}});
       record.responses.push({id:randomUUID(),name:'Tanpa tokoh',attendance:'no',guests:0,message:'',visible:false,createdAt:new Date().toISOString()});
       record.draft.couple[0].name='Draft baru';
-      const member={id:randomUUID(),name:'Rina',code:'rina',phone:'6281200000000',username:'rina',password,version:1,enabled:true,prices:{klasik:null,istimewa:175000},createdAt:new Date().toISOString()};
-      state.members.push(member);record.ownerId=member.id;record.fee={tier:'klasik',price:99000,percent:10,amount:9900,at:new Date().toISOString(),paidAt:null};
+      const member={id:randomUUID(),name:'Rina',code:'rina',phone:'6281200000000',username:'rina',password,version:1,enabled:true,prices:{klasik:null,istimewa:175000},asks:{truntum:175000},createdAt:new Date().toISOString()};
+      state.members.push(member);record.ownerId=member.id;record.fee={templateId:record.draft.templateId,price:99000,percent:10,amount:9900,at:new Date().toISOString(),paidAt:null};
       const customer={id:randomUUID(),username:'budi.s',password,google:{sub:'108',email:'budi@contoh.id'},name:'Budi',phone:'6281234567890',version:1,enabled:true,createdAt:new Date().toISOString()};
       state.customers.push(customer,{...customer,id:randomUUID(),username:null,password:null,google:{sub:'109',email:''},createdAt:new Date(Date.now()+1000).toISOString()});record.customerId=customer.id;
       state.payment.qris='000201';state.payment.key={hash:'ab',createdAt:new Date().toISOString()};
-      state.orders.push({id:randomUUID(),code:'AKS-2B3C4',token:'t'.repeat(24),templateId:'truntum',tier:'istimewa',ownerId:member.id,customerId:customer.id,buyer:{name:'Budi',phone:'6281234567890'},price:199000,amount:199123,percent:10,status:'menunggu',createdAt:new Date().toISOString(),expiresAt:new Date().toISOString(),paidAt:null,ref:null,via:null,invitationId:null});
-      state.settings.prices.klasik=99000;state.settings.featured={on:true,title:'Baru',intro:'',until:'',items:[{id:'lamiang',label:''}]};
+      state.orders.push({id:randomUUID(),code:'AKS-2B3C4',token:'t'.repeat(24),templateId:'truntum',promo:{id:'x',code:'AWAL',normal:209000,cut:10000},ownerId:member.id,customerId:customer.id,buyer:{name:'Budi',phone:'6281234567890'},price:199000,amount:199123,percent:10,status:'menunggu',createdAt:new Date().toISOString(),expiresAt:new Date().toISOString(),paidAt:null,ref:null,via:null,invitationId:null});
+      state.settings.shop.categories.push({id:'baru',name:'Pilihan'});Object.assign(state.settings.shop.designs.truntum,{category:'baru',price:99000});record.custom={brief:'Tema laut',eta:'2027-02-01',note:'',price:350000};
+      state.promos.push({id:randomUUID(),code:'AWAL',kind:'rupiah',value:10000,until:'2027-01-31',on:true,members:false,createdAt:new Date().toISOString()});state.settings.featured={on:true,title:'Baru',intro:'',until:'',items:[{id:'lamiang',label:''}]};
     });
     const original=await readFile(join(directory,'store.json'),'utf8');
     const a=await createPostgresStore({env});stores.push(a);

@@ -10,6 +10,9 @@ import { buyerView, createOrder, createTestOrder, decide, isListening, receive, 
 import { totals, feeRows, payOut, settle } from '../server/members.mjs';
 import { checksum, qrisFor, readQris } from '../src/qris.js';
 import { SAMPLE, seal } from './contoh-qris.mjs';
+import { shopInput } from './toko.mjs';
+import { saveShop } from '../server/shop.mjs';
+import { availableTemplates } from '../src/templates.js';
 
 const MIN = 60_000, iso = value => new Date(value).toISOString();
 
@@ -24,8 +27,8 @@ test('a printed QRIS becomes a code for one exact amount', () => {
 });
 
 function shop() {
-  const state = initialState(); state.settings.prices = { klasik: 99000, istimewa: 199000 };
-  state.members.push({ id: 'm1', name: 'Rina', code: 'rina', phone: '6281311112222', enabled: true, prices: { klasik: null, istimewa: 250000 } }, { id: 'm2', name: 'Dimas', code: 'dimas', phone: '6281311113333', enabled: false, prices: {} });
+  const state = initialState(); saveShop(state, shopInput(99000, 199000));
+  state.members.push({ id: 'm1', name: 'Rina', code: 'rina', phone: '6281311112222', enabled: true, asks: { truntum: 250000 } }, { id: 'm2', name: 'Dimas', code: 'dimas', phone: '6281311113333', enabled: false, asks: {} });
   savePayment(state, { qris: SAMPLE, on: true }); return state;
 }
 /** Every phone number stands for one buyer's account. */
@@ -36,13 +39,13 @@ test('an order has its own amount, and the seller behind the link', () => {
   const state = shop(), main = order(state); assert.equal(main.ownerId, null); assert.ok(main.amount > 199000 && main.amount <= 199500);
   const hers = order(state, { dari: 'RINA', price: 250000, phone: '081200000001' }); assert.equal(hers.ownerId, 'm1'); assert.equal(hers.price, 250000);
   assert.equal(order(state, { dari: 'dimas', phone: '081200000002' }).ownerId, null, 'a switched-off member sells nothing');
-  assert.throws(() => order(state, { dari: 'rina' }), /berubah/, 'the buyer agreed to another price'); assert.throws(() => order(state, { templateId: 'tidak-ada' }), /tidak ditemukan/); assert.throws(() => order(state, { phone: '' }), /WhatsApp/); assert.throws(() => order(state, { name: '' }), /nama/);
+  assert.throws(() => order(state, { dari: 'rina' }), /berubah/, 'the buyer agreed to another price'); assert.throws(() => order(state, { templateId: 'tidak-ada' }), /tidak ditawarkan/); assert.throws(() => order(state, { phone: '' }), /WhatsApp/); assert.throws(() => order(state, { name: '' }), /nama/);
   assert.equal(order(state), main, 'the same again is the order that still waits'); assert.notEqual(order(state, {}, Date.parse(main.expiresAt) - 2 * MIN), main, 'but not when its time is nearly up');
   order(state, { templateId: 'hanami' }); assert.throws(() => order(state, { templateId: 'lamiang' }), /belum dibayar/, 'three waiting orders a buyer');
   state.payment.on = false; assert.throws(() => order(state, { phone: '081200000009' }), /tutup/);
 });
 test('no two orders wait for the same amount, not even across prices, and a full house says so', () => {
-  const state = shop(), now = Date.now(); state.members[0].prices.istimewa = 199200;
+  const state = shop(), now = Date.now(); state.members[0].asks.truntum = 199200;
   for (let i = 0; i < 280; i++) order(state, { phone: `0812000${String(i).padStart(5, '0')}`, ...(i % 2 ? { dari: 'rina', price: 199200 } : {}) }, now);
   assert.equal(new Set(state.orders.map(item => item.amount)).size, 280);
   for (let i = 0; i < 20; i++) order(state, { phone: `0813000${String(i).padStart(5, '0')}` }, now); assert.throws(() => order(state, { phone: '081400000000' }, now), /penuh/);
@@ -72,7 +75,7 @@ test('money that arrives after the clock ran out still counts, cancelled orders 
 });
 test('what the admin owes a member and what a member owes the admin stay apart', () => {
   const state = shop(), made = order(state, { dari: 'rina', price: 250000 }); receive(state, line(made)); const id = made.invitationId;
-  state.invitations.push({ ...structuredClone(state.invitations.at(-1)), id: 'tunai', fee: { tier: 'istimewa', price: 250000, percent: 10, amount: 25000, at: iso(Date.now()), paidAt: null } });
+  state.invitations.push({ ...structuredClone(state.invitations.at(-1)), id: 'tunai', fee: { templateId: 'truntum', price: 250000, percent: 10, amount: 25000, at: iso(Date.now()), paidAt: null } });
   assert.deepEqual(totals(feeRows(state, 'm1')), { due: 25000, paid: 25000, sold: 500000, count: 2, owed: 225000, sent: 0 });
   assert.throws(() => settle(state, [id], false), /lewat web/); payOut(state, [id], true); assert.equal(totals(feeRows(state)).owed, 0); assert.equal(totals(feeRows(state)).sent, 225000); payOut(state, [id], false); assert.equal(totals(feeRows(state)).owed, 225000);
   assert.throws(() => payOut(state, ['tunai'], true), /tidak ditemukan/);
@@ -95,7 +98,7 @@ test('buying over the network: key, privacy and roles', async t => {
   const listen = (key, body, more = {}) => fetch(`${origin}/api/pendengar`, { method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}), ...more }, body: JSON.stringify(body) }).then(async answer => ({ status: answer.status, body: await answer.json() }));
   try {
     const admin = await login({ username: 'admin', password: env.ADMIN_PASSWORD }), made = await ok(admin, '/api/admin/members', 'POST', { name: 'Rina', code: 'rina', phone: '081311112222', username: 'rina' }), rina = await login(made.credentials);
-    await ok(admin, '/api/admin/settings', 'PUT', { prices: { klasik: 99000, istimewa: 199000 }, strike: 100000, percent: 10 });
+    await ok(admin, '/api/admin/settings', 'PUT', shopInput(99000, 199000));
     const buy = { templateId: 'lamiang', dari: 'rina', price: 199000 }, entry = await ask(null, '/api/daftar', 'POST', { username: 'budi', password: 'sandi-budi-1', name: 'Budi', phone: '081234567890' }), budi = { cookie: entry.cookie, csrf: entry.body.csrf }; let key;
     await t.test('nothing can be bought before the admin opens it', async () => {
       assert.equal((await ok(null, '/api/catalogue')).pay, false); assert.equal((await ask(budi, '/api/pesanan', 'POST', buy)).status, 409);
