@@ -431,7 +431,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .foto-hiasan{margin-top:26px;max-width:560px}.foto-simpan{margin-top:26px;font-size:14px}
 @media(max-width:900px){
  .foto-studio{display:block}
- .foto-telepon{position:sticky;top:67px;z-index:10;margin:0 auto 16px;border-width:4px;border-radius:26px;width:calc(390px*var(--skala,.55) + 8px);height:calc(844px*var(--skala,.55) + 8px);box-shadow:0 0 0 12px var(--ground)}
+ .foto-telepon{position:sticky;top:67px;z-index:10;margin:0 auto 16px;border-width:4px;border-radius:26px;width:calc(390px*var(--skala,.55) + 8px);height:calc(844px*var(--skala,.55) + 8px);box-shadow:0 0 0 100vmax var(--ground);clip-path:inset(-14px -100vmax)}
  .foto-telepon iframe{border-radius:30px}
  .editor-workspace[data-tab=photos] .pane-heading{margin-bottom:16px}
  .foto-strip{margin-inline:calc(-1*clamp(18px,3vw,40px));padding-inline:clamp(18px,3vw,40px)}
