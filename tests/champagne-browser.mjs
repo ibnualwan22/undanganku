@@ -44,7 +44,7 @@ try{
  await navigate('admin');await until("document.querySelector('#auth-form')!==null");await fill('#auth-user','admin');await fill('#auth-password','local-browser-test-password');await click('#auth-form button');await until("document.querySelector('[data-action=\"new\"]')!==null");
  await click('[data-action="new"]');assert.equal(await evaluate("document.querySelectorAll('.template-option').length"),availableTemplates.length);await click('[data-template="champagne-vows"]');await until("document.querySelector('.credentials-dialog')?.open");await click('[data-close-credentials]');
  assert.equal(await evaluate("document.querySelector('#invitation-template').value"),'champagne-vows');
- await click('[data-tab="photos"]');assert.equal(await evaluate("document.querySelectorAll('.portrait-editor-card').length"),2);
+ await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");assert.equal(await evaluate("document.querySelectorAll('[data-foto-pilih]').length"),4);
  await click('[data-tab="gifts"]');await click('[data-add="accounts"]');await fill('#bank-0','bca');await fill('#f-accounts-0-number','001234567890');await fill('#f-accounts-0-holder','Pasangan Contoh');
  await until("document.querySelector('[data-bank-preview=\"0\"] img')?.naturalWidth>0");assert.equal(await evaluate("document.querySelector('#bank-custom-0').disabled"),true);
  await fill('#bank-0','bsi');await until("document.querySelector('[data-bank-preview=\"0\"] img')?.naturalWidth>0");

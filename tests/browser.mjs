@@ -42,8 +42,8 @@ try{
   await screenshot('admin-editor');
   await click('[data-tab="events"]');await fill('[data-field="events.0.mapEmbed"]','<iframe src="https://www.google.com/maps/embed?pb=example"></iframe>');
   await click('[data-map-preview="0"]');assert.equal(await evaluate("!!document.querySelector('#map-preview-0 iframe')"),true);
-  await click('[data-tab="photos"]');await upload('[data-upload="couplePhoto"]',resolve(project,'public/assets/wedding-garden.jpg'));
-  assert.match(await evaluate("document.querySelector('[data-upload=\"couplePhoto\"]').closest('label').querySelector('img').src"),/uploads/);await screenshot('admin-photos');
+  await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");await click('[data-foto-pilih="berdua"]');await upload('[data-upload="couplePhoto"]',resolve(project,'public/assets/wedding-garden.jpg'));
+  assert.ok(await evaluate("document.querySelector('[data-foto-pilih=berdua] img').naturalWidth>0"));await screenshot('admin-photos');
   const wav=Buffer.alloc(44+22050*2);wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(22050,24);wav.writeUInt32LE(44100,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);for(let i=0;i<22050;i++)wav.writeInt16LE(Math.round(Math.sin(i*2*Math.PI*440/22050)*1500),44+i*2);const audioPath=resolve(output,'test-tone.wav');await writeFile(audioPath,wav);
   await click('[data-tab="music"]');await upload('[data-upload="music.src"]',audioPath);await screenshot('admin-music');
   await click('[data-tab="gifts"]');await click('[data-add="accounts"]');await fill('[data-field="accounts.0.bank"]','Bank Contoh');await fill('[data-field="accounts.0.number"]','001234567890');await fill('[data-field="accounts.0.holder"]','Nadine');await screenshot('admin-gifts');
@@ -67,7 +67,7 @@ try{
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.mobile-editor-tools')).display"),'flex');
   assert.equal(await evaluate("!!document.querySelector('.mobile-editor-tools a[href^=\"/preview/\"]')"),true);
   for(const tab of ['events','photos','music','gifts','sections','responses']){await click(`[data-tab="${tab}"]`);await noOverflow(390);if(tab==='gifts'||tab==='sections')await screenshot('admin-mobile-'+tab);}
-  await click('[data-action="list"]');await click('[data-action="new"]');await until("!!document.querySelector('.template-options')");await click('[data-template="floral-reverie"]');await until("document.querySelector('#editor-title')?.textContent.includes('Mempelai Wanita')");await noOverflow(390);
+  await click('[data-action="list"]');await click('[data-action="new"]');await until("!!document.querySelector('.template-options')");await click('[data-template="floral-reverie"]');await until("document.querySelector('#editor-title')?.textContent==='Belum diberi nama'");await noOverflow(390);
   await click('[data-action="logout"]');await until("!!document.querySelector('#auth-form')");await screenshot('admin-mobile-login');await noOverflow(390);
   await navigate(publicPath.slice(1));await until("!!document.querySelector('#open-invitation')");await click('#open-invitation');await wait(200);assert.equal(await evaluate("document.querySelectorAll('.wish').length"),1);assert.equal(await evaluate("document.querySelectorAll('.wish img').length"),0);await noOverflow(390);
   assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'passed',checks:['setup/login/logout','image and audio uploads via file chooser','audio playback','map embed','bank accounts','section toggles','save/reload/publish','draft isolation','RSVP/moderation','multiple invitations','desktop and mobile','XSS-safe messages','no runtime exceptions'],screenshots:output},null,2));

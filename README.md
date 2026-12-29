@@ -12,7 +12,7 @@ Memerlukan Node.js 22+. Jalankan `npm ci` untuk memasang driver PostgreSQL.
 4. Pada penggunaan lokal pertama, buat username dan password admin (minimal 12 karakter).
 5. Pilih **Kelola** pada undangan contoh atau **Buat undangan** untuk pasangan baru.
 
-Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Bagian atasnya memutar delapan desain adat dengan warna dan huruf masing-masing (`tones` di `src/home.js`), dan katalognya bisa disaring menurut kelompok. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
+Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Bagian atasnya memutar delapan desain adat dengan warna dan huruf masing-masing (`tones` di `src/home.js`), dan katalognya bisa disaring menurut kelompok. Harga, desain unggulan, dan tautan anggota diatur dari admin. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
 
 ## Akses pelanggan
 
@@ -25,6 +25,21 @@ Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan
 - Password hanya disimpan sebagai hash scrypt. API pembacaan undangan tidak mengirim hash atau password. API `/api/admin/*` khusus admin; `/api/editor/*` membatasi pelanggan pada undangannya. Tiket upload Cloudinary dan aset pelanggan terikat pada undangan pemiliknya.
 - Migrasi PostgreSQL `003-customer-access.sql` otomatis menambah kolom akses, pemilik media, dan principal sesi pada saat aplikasi terhubung. Isi undangan dan URL media yang sudah ada dipertahankan. Sesi pelanggan tetap dikenali lintas instance Vercel.
 - Perubahan ini perlu di-deploy ke Vercel agar muncul pada domain produksi. Tetap gunakan `DATABASE_URL`, `APP_ORIGIN`, `ADMIN_PASSWORD`, dan konfigurasi Cloudinary yang ada; tidak ada variabel rahasia pelanggan baru di frontend.
+
+## Harga, anggota, dan setoran
+
+Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pasangan** hanya membuka undangannya.
+
+- **Harga:** dua tingkat, **Klasik** (Floral Reverie, Sunset Bloom, Monochrome Vows, Champagne Vows) dan **Istimewa** (desain lainnya; `tier` di `src/templates.js`). Setiap kartu katalog menampilkan harga sekarang dan harga normal yang dicoret. Selisihnya awalnya Rp100.000. Selama harga belum diisi, kartu menampilkan "Tanya harga".
+- **Promo sampai tanggal:** setelah tanggal itu lewat, harga normal yang berlaku dan coretannya hilang. Tanpa tanggal, coretannya tampil terus. Tanggal dihitung menurut WIB.
+- **Sorotan:** paling banyak enam desain baru atau musiman, tampil di halaman depan tepat di bawah bagian adat. Judul, kalimat, label, urutan, dan tanggal selesainya diatur di admin.
+- **Anggota:** pengelola membuat akunnya dan bisa menonaktifkannya. Password hanya ditampilkan sekali. Kalau dinonaktifkan, sesi anggota langsung berakhir dan tautan katalognya menampilkan katalog biasa; undangan pembelinya tetap jalan.
+- **Tautan katalog anggota:** `/dari/KODE`. Tampilannya sama dengan halaman depan, dengan harga dan nomor WhatsApp anggota itu.
+- **Harga anggota:** anggota mengatur harganya sendiri. Harga pengelola adalah batas terendah, diperiksa di server. Kalau pengelola menaikkan harga, harga anggota yang di bawahnya ikut naik.
+- **Potongan:** awalnya 10%, dihitung dari harga jual anggota saat undangannya **pertama kali** terbit. Angkanya tetap walaupun harga berubah kemudian. Anggota langsung melihat simulasinya setelah masuk.
+- **Setoran:** pengelola menandai potongan yang sudah diterima. Uangnya sendiri tidak lewat aplikasi ini.
+
+Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. Datanya memakai tabel yang sudah ada; pembaruan ini tidak membutuhkan variabel lingkungan baru.
 
 ## Pilihan desain
 
@@ -61,7 +76,7 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/
 
 - **Pasangan & teks:** identitas, keluarga, sapaan tamu, tanggal utama, zona waktu, kota, kata pembuka, dan penutup.
 - **Acara & peta:** beberapa acara, waktu, tempat, alamat, tombol lokasi, dan peta embed.
-- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Rasio dan ukuran yang cocok untuk desain terpilih tertulis di atas setiap tempat unggah. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum, Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, Ragi Hotang, dan Lamiang) juga menampilkan satu foto di setiap babak cerita; unggah di **Cerita cinta**.
+- **Foto:** foto dipasang langsung di undangan aslinya. Layar HP di editor membuka desain yang dipilih, berhenti di bingkai yang sedang diisi, dan fotonya digeser atau diperbesar di sana dengan jari atau mouse. Karena halamannya sama dengan yang dibuka tamu, hasilnya juga sama. Rasio dan ukuran yang cocok tertulis di setiap tempat, dan editor memberi tahu kalau bentuk fotonya tidak pas. Galeri menampung hingga 30 foto. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum, Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, Ragi Hotang, dan Lamiang) juga menampilkan satu foto di setiap babak cerita; tulis ceritanya dulu di **Cerita cinta**, lalu tempatnya muncul di **Foto**.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
 - **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.
@@ -183,6 +198,7 @@ Tes mencakup input, zona waktu, kalender, validasi peta/media, login dan CSRF, u
 DATABASE_URL= APP_ORIGIN= VERCEL= MEDIA_STORAGE=local CLOUDINARY_CLOUD_NAME= CLOUDINARY_API_KEY= CLOUDINARY_API_SECRET= ADMIN_USERNAME=admin ADMIN_PASSWORD=local-browser-test-password PORT=4180 DATA_DIR=./test-results/admin-browser-data npm run dev
 # Jalankan Chromium terpisah dengan --remote-debugging-port=9222.
 node tests/browser.mjs
+node tests/kantor-browser.mjs     # harga, sorotan, anggota, setoran, editor foto, dan halaman depan; perlu data uji yang masih kosong
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
 node tests/champagne-browser.mjs
@@ -237,7 +253,11 @@ src/aksara-bali.js                        Alih aksara Bali untuk nama mempelai
 src/aksara-batak.js                       Alih aksara Batak Toba untuk nama mempelai
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
-src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
+src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, setoran, dan beranda anggota
+src/harga.js                              Harga, harga coret, dan potongan; dipakai server dan browser
+src/foto-tempat.js                        Daftar tempat foto di setiap desain
+src/foto-editor.js, src/foto-langsung.js  Editor foto di admin, dan bagiannya yang berjalan di dalam undangan
+src/portraits.js                          Normalisasi potret dan posisi foto dalam bingkai
 src/load-invitation.js                   Pemilihan demo, preview, atau undangan terbit
 src/invitation.js                        Data contoh
 src/templates.js, src/template-picker.js Registry dan pemilihan desain di admin

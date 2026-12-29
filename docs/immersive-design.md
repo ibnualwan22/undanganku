@@ -21,7 +21,7 @@ Di Karpet Sadu, jam di setiap tempat mengikuti jadwal acara (`src/day-hours.js`)
 ## Mengisi undangan
 
 - **Pasangan & teks → Nama panggilan dalam huruf Arab**: isi untuk kedua mempelai. Hanya huruf Arab yang diterima, maksimal 40 karakter. Jika salah satu kosong, adegan memakai nama Latin. Aplikasi tidak menebak ejaan, jadi minta keluarga memeriksanya.
-- **Foto & dekorasi**: potret setiap mempelai, tampil dengan warna asli di dalam bingkai. Tanpa foto, bingkai menampilkan nama.
+- **Foto**: potret setiap mempelai, tampil dengan warna asli di dalam bingkai. Tanpa foto, bingkai menampilkan nama.
 - Enam foto galeri pertama tergantung di dinding. Foto berikutnya muncul sebagai gambar kecil di slide galeri terakhir.
 - Bagian yang dinonaktifkan tidak punya slide, dan kamera melewatinya.
 - Foto sampul dan dekorasi bunga tidak dipakai di kedua desain ini.

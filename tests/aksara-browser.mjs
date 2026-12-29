@@ -67,7 +67,7 @@ try{
  assert.equal((await request('/api/editor/invitations/'+ownId)).data.draft.location,'Bandung, Jawa Barat');
  console.log('Customer login and edit passed');
  await screenshot('aksara-customer-desktop');
- await click('[data-tab="photos"]');await upload('[data-upload="couple.0.portrait.src"]',project+'/public/assets/wedding-garden.jpg');await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
+ await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");await click('[data-foto-pilih="potret-0"]');await upload('[data-upload="couple.0.portrait.src"]',project+'/public/assets/wedding-garden.jpg');await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
  assert.ok((await request('/api/editor/invitations/'+ownId)).data.draft.couple[0].portrait.src.startsWith('/uploads/'));
  await click('[data-tab="couple"]');await click('[data-action="publish"]');await until("document.querySelector('.published-link')!==null");
  await viewport(390,844,true);await noOverflow(390);await screenshot('aksara-customer-mobile');

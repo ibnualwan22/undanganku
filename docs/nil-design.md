@@ -32,7 +32,7 @@ Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lur
 
 ## Mengisi undangan
 
-- **Foto & dekorasi**: potret setiap mempelai tampil di dalam cincin nama dengan warna asli. Tanpa potret, namanya tampil di papirus berbunga.
+- **Foto**: potret setiap mempelai tampil di dalam cincin nama dengan warna asli. Tanpa potret, namanya tampil di papirus berbunga.
 - Enam lampion fanus sudah menyala sejak awal, lalu bertambah satu untuk setiap ucapan.
 - Galeri, ayat, dan bagian yang dinonaktifkan mengikuti aturan yang sama dengan Taman Melati. Desain ini tidak memakai nama Arab, foto sampul, atau dekorasi bunga unggahan.
 

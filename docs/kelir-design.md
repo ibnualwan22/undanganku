@@ -38,7 +38,7 @@ Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lur
 ## Mengisi undangan
 
 - **Foto sampul (opsional)**: kalau diisi, foto itu tampil di dalam panggung, menggantikan gunungan dan satwa, lalu memudar ke kain. Kalau kosong, gunungan yang tampil.
-- **Foto & dekorasi**: potret setiap mempelai tampil di bingkai lonjong dengan warna asli. Tanpa potret, tokohnya berdiri sendiri di tengah.
+- **Foto**: potret setiap mempelai tampil di bingkai lonjong dengan warna asli. Tanpa potret, tokohnya berdiri sendiri di tengah.
 - Lima daun emas sudah tumbuh sejak awal, lalu bertambah satu untuk setiap ucapan, paling banyak 39.
 - Desain ini tidak memakai nama Arab atau dekorasi bunga unggahan.
 
