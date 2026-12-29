@@ -172,6 +172,13 @@ export const templates = [
     preview: '/demo/lamiang',
   },
   {
+    id: 'lentera-ramadhan', name: 'Lentera Ramadhan', layout: 'gulir', status: 'ready', category: 'Ramadhan',
+    group: 'arab', letters: 'Aref Ruqaa', short: 'Gerbang masjid, lentera fanus, bedug, dan kolam doa.',
+    description: 'Pernikahan bernuansa Ramadhan bergaya lukisan miniatur: malam berlentera di luar gerbang masjid dan fajar subuh di baliknya. Gerbang terbelah, menara tersusun bertingkat, bedug ditabuh setiap detik, nama tamu yang hadir ditulis di papan saat kentongan dipukul, dan setiap doa menyalakan pelita atau melati di atas kolam serambi.',
+    palette: ['#144d3e', '#f3ead6', '#c9993c'], decoration: '', poster: '/assets/lentera-ramadhan/sampul.webp',
+    preview: '/demo/lentera-ramadhan',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
