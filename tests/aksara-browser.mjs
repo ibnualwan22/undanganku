@@ -39,6 +39,8 @@ try{
  await until("[...document.querySelectorAll('.brand .logo')].length===2&&[...document.querySelectorAll('.brand .logo')].every(el=>el.getBBox().width>300)");
  assert.ok(await evaluate("[...document.querySelectorAll('[data-consult]')].every(a=>a.href.startsWith('https://wa.me/6281227225453?'))"));
  await noOverflow(1440);await screenshot('aksara-home-desktop');
+ await click('#tribes button:nth-child(6)');assert.equal(await evaluate("document.querySelector('#hero').dataset.now"),'rwa-bhineda');assert.equal(await evaluate("document.querySelector('#stage a[data-now]').getAttribute('href')"),'/demo/rwa-bhineda');
+ for(const group of ['adat','jelajah','']){await click(`#filters [data-group="${group}"]`);assert.equal(await evaluate("document.querySelectorAll('.design-card:not([hidden])').length"),availableTemplates.filter(item=>!group||item.group===group).length);}
  await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await screenshot('aksara-catalog-desktop');
  for(const width of [390,320]){await viewport(width,844,true);await navigate();await noOverflow(width);if(width===390)await screenshot('aksara-home-mobile');await evaluate("document.querySelector('#katalog').scrollIntoView()");await wait(900);await noOverflow(width);if(width===390)await screenshot('aksara-catalog-mobile');}
  await viewport(1280,900);
@@ -65,7 +67,7 @@ try{
  assert.equal((await request('/api/editor/invitations/'+ownId)).data.draft.location,'Bandung, Jawa Barat');
  console.log('Customer login and edit passed');
  await screenshot('aksara-customer-desktop');
- await click('[data-tab="photos"]');await upload('[data-upload="couple.0.portrait.src"]',project+'/public/assets/wedding-garden.jpg');await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
+ await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");await click('[data-foto-pilih="potret-0"]');await upload('[data-upload="couple.0.portrait.src"]',project+'/public/assets/wedding-garden.jpg');await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
  assert.ok((await request('/api/editor/invitations/'+ownId)).data.draft.couple[0].portrait.src.startsWith('/uploads/'));
  await click('[data-tab="couple"]');await click('[data-action="publish"]');await until("document.querySelector('.published-link')!==null");
  await viewport(390,844,true);await noOverflow(390);await screenshot('aksara-customer-mobile');

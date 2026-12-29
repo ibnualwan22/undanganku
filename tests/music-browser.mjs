@@ -114,7 +114,7 @@ try {
   assert.equal(await evaluate("document.querySelector('#music-button').disabled"), false);
   unavailable = false;
 
-  await navigate('/'); await click('#open-invitation');
+  await navigate('/demo/floral-reverie'); await click('#open-invitation');
   await until("document.querySelector('#music-button').dataset.state === 'playing'");
   await click('#music-button'); await click('#mempelai h2');
   assert.equal(await evaluate("document.querySelector('#music-button').dataset.state"), 'off');

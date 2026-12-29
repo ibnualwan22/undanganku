@@ -8,7 +8,7 @@ Template ketiga yang siap digunakan. Disetujui pengguna: hitam-putih, potret seb
 - Monogram, serif editorial italic, garis bingkai, bidang hitam dan putih; profil mempelai berselang tinggi dan galeri dua kolom pada desktop.
 - HP memakai dua potongan potret pendek di sisi nama, lalu sapaan dan tombol buka yang mudah disentuh.
 - Pilih **Monochrome Vows** saat membuat undangan, atau dari pilihan desain editor.
-- Di **Foto & dekorasi**, upload dua potret, lalu atur geser horizontal, vertikal, dan zoom. Crop langsung terlihat pada pratinjau kecil; simpan untuk memperbarui preview undangan.
+- Di **Foto**, upload dua potret, lalu atur geser horizontal, vertikal, dan zoom. Hasilnya langsung terlihat di undangan aslinya di sebelah kanan; simpan untuk memperbarui preview undangan.
 - Gunakan potret tegak dengan wajah jelas. Tanpa foto atau ketika gambar gagal dimuat, sampul menampilkan inisial pasangan; foto contoh tidak dimasukkan ke undangan nyata.
 - Foto berwarna otomatis ditampilkan monokrom menggunakan CSS. File asli di Cloudinary tetap utuh. Foto contoh AI hanya digunakan pada preview template dan gambar katalog.
 

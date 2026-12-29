@@ -67,7 +67,7 @@ try{
   if(long>40){await flick(440);await wait(1500);assert.equal(await evaluate("(()=>{const box=document.querySelector('[data-stop=hadir]').getBoundingClientRect();return Math.abs(box.bottom-innerHeight)<3;})()"),true);await flick(440);await at('ucapan');}
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});console.log('PASS: one swipe, one slide · '+design);
   // The camera is held steady: no hops between two pictures and no whip pans, even with uneven frame times.
-  await navigate('demo/'+design+'?scene=manual');await until("window.invitationStage");await click('#open-invitation');
+  await navigate('demo/'+design+'?scene=manual');await until("!!window.invitationStage");await click('#open-invitation');
   if(garden(design)){
    const rough=await evaluate(`(()=>{const s=window.invitationStage;for(const part of [s.painter,s.scene,s.cloth])if(part)part.draw=()=>{};const found=[],place=()=>s.held??s.value;let t=1,k=0;
     for(let stop=1;stop<s.marks.length;stop++){s.goTo(stop);let p=place(),v=0,hop=0;
@@ -113,7 +113,7 @@ try{
  else{await fill('#f-couple-0-nameArabic','Salma');await click('[data-action="save"]');await until("document.querySelector('#admin-toast').textContent.includes('huruf Arab')");
   await fill('#f-couple-0-nameArabic','سلمى');await fill('#f-couple-1-nameArabic','فارس');}
  await click('[data-action="save"]');await until("document.querySelector('#save-state').textContent==='Semua perubahan tersimpan'");
- await click('[data-tab="photos"]');assert.equal(await evaluate("document.querySelectorAll('.portrait-editor.framed .portrait-editor-card').length"),2);
+ await click('[data-tab="photos"]');await until("!!document.querySelector('.foto-telepon:not([data-memuat])')");assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-foto-pilih]')].map(el=>el.dataset.fotoPilih)"),[...{kelir:['cover'],photobox:['cover','berdua']}[designs[0]]||[],'potret-0','potret-1']);
  const ownId=await evaluate("document.querySelector('#invitation-preview').getAttribute('src').split('/').at(-1)");let record=(await request('/api/admin/invitations/'+ownId)).data;
  assert.deepEqual(record.draft.couple.map(person=>person.nameArabic||''),garden(designs[0])?['','']:['سلمى','فارس']);assert.equal((await request('/api/admin/invitations/'+ownId+'/publish','POST',{revision:record.revision})).status,200);
  await viewport(390,844,true);await navigate('u/'+record.slug+'?scene=low');await until("document.querySelector('.im')?.dataset.ready!==undefined");await click('#open-invitation');await at('salam');assert.equal(await evaluate("document.body.dataset.immersive"),garden(designs[0])?'latin':'arabic');assert.equal(await evaluate("!!document.querySelector('.demo-notice, .preview-banner')&&getComputedStyle(document.querySelector('.demo-notice')).display!=='none'"),false,'sample notices are not shown to guests');

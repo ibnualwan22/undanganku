@@ -29,6 +29,8 @@ async function fill(selector,value){await evaluate(`(()=>{const el=document.quer
 async function check(selector,checked){if(await evaluate(`document.querySelector(${JSON.stringify(selector)}).checked`)!==checked)await click(selector);}
 async function upload(selector,path){const {root}=await send('DOM.getDocument');const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector});await send('DOM.setFileInputFiles',{nodeId,files:[path]});await wait(100);await until("!document.querySelector('#editor-fieldset').disabled");}
 async function noOverflow(width){const actual=await evaluate('document.documentElement.scrollWidth');assert.ok(actual<=width,`overflow ${actual} > ${width}`);}
+// The photo editor shows the real invitation in a phone; every photo has a button in the strip above it.
+const phone=()=>until("!!document.querySelector('.foto-telepon:not([data-memuat])')"),place=async id=>{await click(`[data-foto-pilih="${id}"]`);await phone();},places=()=>evaluate("[...document.querySelectorAll('[data-foto-pilih]')].map(el=>el.dataset.fotoPilih)");
 try{
  await mkdir(output,{recursive:true});await send('Page.enable');await send('Runtime.enable');await send('Emulation.setFocusEmulationEnabled',{enabled:true});await send('Page.bringToFront');
  await viewport(1440,1000);await navigate('?preview=monochrome-vows&to=Bapak%20Budi%20%26%20Keluarga');
@@ -62,13 +64,13 @@ try{
  await click('[data-template="monochrome-vows"]');await until("!!document.querySelector('#editor-pane')");
  const recordId=await evaluate("document.querySelector('#invitation-preview').getAttribute('src').split('/').at(-1)");
  await fill('[data-field="couple.0.name"]','Alya');await fill('[data-field="couple.1.name"]','Raka');
- await click('[data-tab="photos"]');await until("!!document.querySelector('.portrait-editor')");
- await upload('[data-upload="couple.0.portrait.src"]',resolve(project,'public/assets/monochrome-bride.webp'));
- await upload('[data-upload="couple.1.portrait.src"]',resolve(project,'public/assets/wedding-garden.jpg'));
- await fill('[data-field="couple.0.portrait.x"]','12');await fill('[data-field="couple.0.portrait.zoom"]','1.25');await fill('[data-field="couple.1.portrait.y"]','40');
- assert.equal(await evaluate("document.querySelector('[data-portrait-preview=\"0\"]').style.getPropertyValue('--portrait-x')"),'12%');
- assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-portrait-preview=\"1\"] img')).filter"),'grayscale(1)');
- await evaluate("document.querySelector('.portrait-editor').scrollIntoView({behavior:'instant'})");await screenshot('mono-portrait-admin');
+ await click('[data-tab="photos"]');await phone();assert.deepEqual(await places(),['potret-1','potret-0','cover','berdua']);
+ await place('potret-0');await upload('[data-upload="couple.0.portrait.src"]',resolve(project,'public/assets/monochrome-bride.webp'));
+ await place('potret-1');await upload('[data-upload="couple.1.portrait.src"]',resolve(project,'public/assets/wedding-garden.jpg'));
+ await fill('#foto-y','40');await place('potret-0');await fill('#foto-x','12');await fill('#foto-zoom','1.25');
+ const shown=await evaluate("(()=>{const frame=document.querySelector('#foto-layar'),img=[...frame.contentDocument.querySelectorAll('[data-tempat=\"potret-0\"]')].find(el=>el.closest('.mono-portrait')),style=frame.contentWindow.getComputedStyle(img);return {src:img.getAttribute('src'),position:style.objectPosition,zoom:style.transform==='none'?style.scale:style.transform,filter:style.filter};})()");
+ assert.match(shown.src,/^(blob:|\/uploads\/)/);assert.match(shown.position,/^12%/);assert.match(shown.zoom,/1\.25/);assert.equal(shown.filter,'grayscale(1)');
+ await screenshot('mono-portrait-admin');
  await click('[data-action="publish"]');await until("!!document.querySelector('.published-link')");
  const apiData=await evaluate(`fetch('/api/admin/invitations/${recordId}').then(r=>r.json())`);
  assert.equal(apiData.published.templateId,'monochrome-vows');assert.equal(apiData.published.couple[0].portrait.x,12);assert.equal(apiData.published.couple[0].portrait.zoom,1.25);

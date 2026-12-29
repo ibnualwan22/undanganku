@@ -1,6 +1,6 @@
 // What a guest reads at every place: the invitation's own words, in ordinary HTML.
 import { findBank } from './banks.js';
-import { portraitStyle } from './portraits.js';
+import { cropStyle, portraitStyle } from './portraits.js';
 import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 
 export const alamat = src => src?.startsWith('/assets/') ? new URL(`..${src}`, import.meta.url).href : src;
@@ -14,15 +14,15 @@ export function daftarTitik(data, kata) {
 }
 
 const acara = (a, zona, label) => `<article class="kp-acara"><h3>${esc(a.title)}</h3><p class="kp-tanggal">${esc(formatDate(a.start, zona))}</p><p>${esc(formatTime(a.start, zona))} sampai ${esc(formatTime(a.end, zona))} ${esc(label)}</p><p><strong>${esc(a.venue)}</strong><br>${esc(a.address)}</p><a class="kp-tombol" href="${esc(petaUrl(a))}" target="_blank" rel="noopener noreferrer">Buka peta</a></article>`;
-const orang = (p, gambar) => `<article class="kp-orang">${p.portrait?.src ? `<div class="kp-potret" style="${portraitStyle(p.portrait)}"><img src="${esc(alamat(p.portrait.src))}" alt="Foto ${esc(p.name)}" width="600" height="750"/></div>` : `<canvas class="kp-wajah" data-wajah="${gambar}" width="88" height="88" aria-hidden="true"></canvas>`}<div><h3>${esc(p.fullName)}</h3><p>${alinea(p.family)}</p></div></article>`;
+const orang = (p, gambar, i) => `<article class="kp-orang">${p.portrait?.src ? `<div class="kp-potret" style="${portraitStyle(p.portrait)}"><img data-tempat="potret-${i}" src="${esc(alamat(p.portrait.src))}" alt="Foto ${esc(p.name)}" width="600" height="750"/></div>` : `<canvas class="kp-wajah" data-wajah="${gambar}" width="88" height="88" aria-hidden="true"></canvas>`}<div><h3>${esc(p.fullName)}</h3><p>${alinea(p.family)}</p></div></article>`;
 
 const PAPAN = {
-  mempelai: (d, wajah) => `<div class="kp-dua">${orang(d.couple[0], wajah[0])}${orang(d.couple[1], wajah[1])}</div>${d.introduction ? `<p class="kp-tengah">${alinea(d.introduction)}</p>` : ''}`,
+  mempelai: (d, wajah) => `<div class="kp-dua">${orang(d.couple[0], wajah[0], 0)}${orang(d.couple[1], wajah[1], 1)}</div>${d.introduction ? `<p class="kp-tengah">${alinea(d.introduction)}</p>` : ''}`,
   akad: d => `${acara(d.events[0], d.timeZone, d.timeZoneLabel)}${d.quote ? `<blockquote class="kp-ayat">${alinea(d.quote)}</blockquote>` : ''}`,
   acara: d => `${d.sections.countdown ? `<div class="kp-hitung" role="timer" aria-label="Hitung mundur">${[['days', 'hari'], ['hours', 'jam'], ['minutes', 'menit'], ['seconds', 'detik']].map(([k, n]) => `<div><b data-hitung="${k}">0</b><span>${n}</span></div>`).join('')}</div><p class="kp-tengah" data-tiba hidden>Hari bahagia telah tiba. Terima kasih atas doamu.</p>` : ''}${d.events.map(a => acara(a, d.timeZone, d.timeZoneLabel)).join('')}${d.sections.calendar ? '<button type="button" class="kp-tombol kp-tombol-utama" data-kalender>Simpan ke kalender</button>' : ''}`,
   lokasi: d => `${d.events.map((a, i) => d.events.findIndex(b => b.venue === a.venue && b.address === a.address) !== i ? '' : `<article class="kp-acara"><h3>${esc(a.venue)}</h3><p>${esc(a.address)}</p><p class="kp-kecil">${esc(d.events.filter(b => b.venue === a.venue && b.address === a.address).map(b => b.title).join(' dan '))}</p>${d.sections.map && a.mapEmbed ? `<iframe class="kp-petaluar" src="${esc(a.mapEmbed)}" title="Peta ${esc(a.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` : ''}<a class="kp-tombol kp-tombol-utama" href="${esc(petaUrl(a))}" target="_blank" rel="noopener noreferrer">Buka di Google Maps</a></article>`).join('')}`,
   cerita: d => `<ol class="kp-cerita">${d.story.map(c => `<li><span>${esc(c.year)}</span><h3>${esc(c.title)}</h3><p>${alinea(c.text)}</p></li>`).join('')}</ol>`,
-  galeri: d => `<div class="kp-foto">${d.gallery.map((f, i) => `<button type="button" data-foto="${i}" aria-label="Perbesar foto ${i + 1}${f.alt ? `: ${esc(f.alt)}` : ''}"><img src="${esc(alamat(f.src))}" alt="${esc(f.alt)}" loading="lazy" width="600" height="720"/></button>`).join('')}</div>`,
+  galeri: d => `<div class="kp-foto">${d.gallery.map((f, i) => `<button type="button" data-foto="${i}" aria-label="Perbesar foto ${i + 1}${f.alt ? `: ${esc(f.alt)}` : ''}"><img data-tempat="galeri-${i}" style="${cropStyle(f)}" src="${esc(alamat(f.src))}" alt="${esc(f.alt)}" loading="lazy" width="600" height="720"/></button>`).join('')}</div>`,
   kado: d => `${d.giftIntro ? `<p>${alinea(d.giftIntro)}</p>` : ''}${d.accounts.map(a => { const bank = findBank(a.bank); return `<article class="kp-rekening">${bank ? `<img class="kp-bank" src="${esc(alamat(bank.logo))}" alt="" width="144" height="52"/>` : ''}<h3>${esc(a.bank)}</h3><p class="kp-nomor">${esc(a.number)}</p><p>a.n. ${esc(a.holder)}</p>${a.qr ? `<img class="kp-qr" src="${esc(alamat(a.qr))}" alt="QR rekening ${esc(a.holder)}" loading="lazy" width="220" height="220"/>` : ''}<button type="button" class="kp-tombol" data-salin="${esc(a.number)}">Salin nomor</button></article>`; }).join('')}`,
 };
 /** One board: its heading and its text. `wajah` are the two portraits used when there is no photo. */

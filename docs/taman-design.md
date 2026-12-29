@@ -26,7 +26,7 @@ Aturan gerak, dari masukan pengguna setelah mencoba di HP:
 
 ## Mengisi undangan
 
-- **Foto & dekorasi**: potret setiap mempelai tampil dalam lengkung dengan warna asli. Tanpa potret, namanya tampil di kertas berbunga.
+- **Foto**: potret setiap mempelai tampil dalam lengkung dengan warna asli. Tanpa potret, namanya tampil di kertas berbunga.
 - Enam foto galeri pertama mendapat slide sendiri. Foto berikutnya menjadi gambar kecil di slide galeri terakhir.
 - Ayat atau kutipan punya slide sendiri. Sumber di dalam kurung pada akhir teks, misalnya `(QS. Ar-Rum: 21)`, ditulis terpisah di bawahnya. Kalau kosong, slidenya tidak ada.
 - Desain ini tidak memakai nama Arab, foto sampul, atau dekorasi bunga unggahan.

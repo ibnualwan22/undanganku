@@ -1,6 +1,7 @@
 // The gallery of Photobox in the editor. The couple sees the very sheets their guests will see, with a
 // number in every place: which photo goes where, how many fit, and which shape suits each place.
 import { potongan } from './photobox-isi.js';
+import { dragCrop } from './portraits.js';
 import { ratioNote } from './photo-ratio.js';
 import { arah, KERTAS, MAKS, PAKET, planOf, rapikan, RASIO, SARAN, kebutuhan, susun, tidakPas } from './photobox-susunan.js';
 import { escapeHTML as e } from './utils.js';
@@ -9,12 +10,6 @@ const [WIDE, HIGH] = KERTAS, SHAPE = { tegak: 'tegak', mendatar: 'mendatar', beb
 const needs = count => { const need = kebutuhan(count); return Object.keys(SHAPE).filter(key => need[key]).map(key => `<li>${ratioNote(RASIO[key], need[key])}</li>`).join(''); };
 const pct = (value, whole) => `${+(value / whole * 100).toFixed(3)}%`;
 const crop = photo => { const { x, y, zoom } = potongan(photo); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;scale:${zoom}`; };
-
-/** Moves the crop with a finger or the mouse: the photo follows the pointer. */
-export function dragCrop({ x, y, zoom }, [dx, dy], [w, h], ratio) {
-  const wide = Math.max(w, h * ratio) * zoom - w, high = Math.max(h, w / ratio) * zoom - h, go = (at, by, room) => room < 1 ? at : Math.round(Math.max(0, Math.min(100, at - by / room * 100)) * 10) / 10;
-  return { x: go(x, dx, wide), y: go(y, dy, high) };
-}
 
 export function createSheetEditor({ root, icon, notify, draft, changed }) {
   let chosen = -1, swapping = false, now = false; const ratios = new Map(), box = () => root.querySelector('#lembar-foto'), gallery = () => draft().gallery, ratio = photo => ratios.get(photo?.src) || 0;

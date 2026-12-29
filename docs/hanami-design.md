@@ -26,7 +26,7 @@ Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, kamera lurus 
 
 ## Mengisi undangan
 
-- **Foto & dekorasi**: potret setiap mempelai tampil di jendela bundar dengan warna asli. Tanpa potret, namanya tampil di kertas berbunga.
+- **Foto**: potret setiap mempelai tampil di jendela bundar dengan warna asli. Tanpa potret, namanya tampil di kertas berbunga.
 - Cap di slide pembuka memakai huruf pertama nama panggilan kedua mempelai.
 - Bangau: tujuh sudah tergantung sejak awal, lalu bertambah satu untuk setiap ucapan sampai talinya penuh (38).
 - Galeri, ayat, dan bagian yang dinonaktifkan mengikuti aturan yang sama dengan Taman Melati. Desain ini tidak memakai nama Arab, foto sampul, atau dekorasi bunga unggahan.

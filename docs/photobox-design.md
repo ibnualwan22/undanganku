@@ -34,7 +34,7 @@ Jumlah di luar paket tetap rapi. Setiap jumlah dari 1 sampai 30 punya susunan se
 
 ## Mengisi undangan
 
-Di **Foto & dekorasi → Lembar foto**:
+Di **Foto → Lembar foto**:
 
 1. Pilih paket. Tanpa pilihan, 18 foto disarankan, atau paket yang lebih besar bila fotonya lebih banyak.
 2. **Pilih foto sekaligus.** Kotak terisi berurutan. Satu kotak kosong juga bisa diketuk langsung.

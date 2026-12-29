@@ -33,7 +33,7 @@ Acara ketiga memakai gangsa dan kendang; acara berikutnya mengulang dari yang pe
 
 ## Leak bisa dimatikan
 
-Tidak semua keluarga ingin leak di undangan pernikahan. Di admin, buka **Komponen** lalu matikan **Leak**. Leak, tangannya, dan bola apinya hilang; barong tampil sendiri di sampul dan hitung mundur. Pilihannya disimpan di `sections.leak`.
+Tidak semua keluarga ingin leak di undangan pernikahan. Di admin, buka **Bagian yang tampil** lalu matikan **Leak**. Leak, tangannya, dan bola apinya hilang; barong tampil sendiri di sampul dan hitung mundur. Pilihannya disimpan di `sections.leak`.
 
 Leak digambar sebagai topeng Rangda yang megah, tanpa darah. Barong dan Rangda adalah tokoh yang dihormati, jadi keduanya tidak dijadikan lelucon. Pratima, padmasana, dan tempat duduk dewa tidak dipakai sebagai hiasan.
 

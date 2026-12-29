@@ -10,21 +10,36 @@ Memerlukan Node.js 22+. Jalankan `npm ci` untuk memasang driver PostgreSQL.
 2. Jalankan `npm run dev`.
 3. Buka **http://localhost:4173/admin**.
 4. Pada penggunaan lokal pertama, buat username dan password admin (minimal 12 karakter).
-5. Pilih **Kelola** pada undangan contoh atau **Buat undangan** untuk pasangan baru.
+5. Buka undangan contoh dari daftar atau **Buat undangan** untuk pasangan baru.
 
-Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
+Halaman `/` adalah halaman pemasaran Aksara Invitation dengan katalog desain dan konsultasi WhatsApp. Contoh template tersedia di `/demo/ID-DESAIN`. Bagian atasnya memutar delapan desain adat dengan warna dan huruf masing-masing (`tones` di `src/home.js`), dan katalognya bisa disaring menurut kelompok. Harga, desain unggulan, dan tautan anggota diatur dari admin. Undangan sebenarnya menggunakan `/u/nama-tautan` setelah diterbitkan. Data contoh bawaan perlu diganti sebelum digunakan untuk acara sungguhan.
 
 ## Akses pelanggan
 
 - Halaman publik: `/`. Login pelanggan: `/masuk` (alias `/akun`). Admin: `/admin`.
 - Nomor konsultasi: **6281227225453**. Katalog memakai daftar yang sama dengan pemilih desain di admin (`src/templates.js`); desain berstatus `planned` tidak dapat dipesan atau dipreview.
-- Setelah admin membuat undangan, sistem otomatis membuat username dan password khusus. Dialog **Akses pelanggan** menampilkan detail login **sekali**. Salin dan simpan secara pribadi; lengkapi nama mempelai, desain, dan tautan sebelum membagikan akses.
-- Untuk undangan lama, buka **Kelola → Akses pelanggan → Buat akses pelanggan**. Admin dapat membuat password baru atau menonaktifkan akses. Reset dan penonaktifan langsung membatalkan sesi pelanggan lama; undangan yang sudah terbit tetap dapat dibuka tamu.
+- Setelah admin membuat undangan, sistem otomatis membuat username dan password khusus. Dialog **Akses pembeli siap** menampilkan detail login **sekali**. Salin dan simpan secara pribadi; lengkapi nama mempelai, desain, dan tautan sebelum membagikan akses.
+- Untuk undangan lama, buka undangannya, lalu **Akses pembeli → Buat akses pembeli**. Admin dapat membuat password baru atau menonaktifkan akses. Reset dan penonaktifan langsung membatalkan sesi pelanggan lama; undangan yang sudah terbit tetap dapat dibuka tamu.
 - Pelanggan langsung masuk ke undangannya sendiri. Foto, musik, acara, peta, cerita, rekening, komponen, tautan tamu, dan moderasi respons dapat dikelola. Pelanggan juga dapat menyimpan draft, menerbitkan perubahan, dan membatalkan publikasi.
 - **Nama panggilan dan nama lengkap kedua mempelai, desain, serta tautan utama dikunci untuk pelanggan.** Kunci berlaku pada UI dan API. Admin tetap bisa mengoreksi identitas/desain; tautan utama tetap tidak dapat diganti setelah pernah terbit.
-- Password hanya disimpan sebagai hash scrypt. API pembacaan undangan tidak mengirim hash atau password. API `/api/admin/*` khusus admin; `/api/editor/*` membatasi pelanggan pada undangannya. Tiket upload Cloudinary dan aset pelanggan terikat pada undangan pemiliknya.
+- Password hanya disimpan sebagai hash scrypt. API pembacaan undangan tidak mengirim hash atau password. API `/api/admin/*` untuk pengelola dan anggota, dan anggota hanya mendapat undangan, harga, dan setorannya sendiri; `/api/editor/*` membatasi pelanggan pada undangannya. Tiket upload Cloudinary dan aset pelanggan terikat pada undangan pemiliknya.
 - Migrasi PostgreSQL `003-customer-access.sql` otomatis menambah kolom akses, pemilik media, dan principal sesi pada saat aplikasi terhubung. Isi undangan dan URL media yang sudah ada dipertahankan. Sesi pelanggan tetap dikenali lintas instance Vercel.
 - Perubahan ini perlu di-deploy ke Vercel agar muncul pada domain produksi. Tetap gunakan `DATABASE_URL`, `APP_ORIGIN`, `ADMIN_PASSWORD`, dan konfigurasi Cloudinary yang ada; tidak ada variabel rahasia pelanggan baru di frontend.
+
+## Harga, anggota, dan setoran
+
+Ada tiga jenis akun. **Pengelola** melihat semuanya. **Anggota** membuat dan mengisi undangan pembelinya sendiri. **Pasangan** hanya membuka undangannya.
+
+- **Harga:** dua tingkat, **Klasik** (Floral Reverie, Sunset Bloom, Monochrome Vows, Champagne Vows) dan **Istimewa** (desain lainnya; `tier` di `src/templates.js`). Setiap kartu katalog menampilkan harga sekarang dan harga normal yang dicoret. Selisihnya awalnya Rp100.000. Selama harga belum diisi, kartu menampilkan "Tanya harga".
+- **Promo sampai tanggal:** setelah tanggal itu lewat, harga normal yang berlaku dan coretannya hilang. Tanpa tanggal, coretannya tampil terus. Tanggal dihitung menurut WIB.
+- **Sorotan:** paling banyak enam desain baru atau musiman, tampil di halaman depan tepat di bawah bagian adat. Judul, kalimat, label, urutan, dan tanggal selesainya diatur di admin.
+- **Anggota:** pengelola membuat akunnya dan bisa menonaktifkannya. Password hanya ditampilkan sekali. Kalau dinonaktifkan, sesi anggota langsung berakhir dan tautan katalognya menampilkan katalog biasa; undangan pembelinya tetap jalan.
+- **Tautan katalog anggota:** `/dari/KODE`. Tampilannya sama dengan halaman depan, dengan harga dan nomor WhatsApp anggota itu.
+- **Harga anggota:** anggota mengatur harganya sendiri. Harga pengelola adalah batas terendah, diperiksa di server. Kalau pengelola menaikkan harga, harga anggota yang di bawahnya ikut naik.
+- **Potongan:** awalnya 10%, dihitung dari harga jual anggota saat undangannya **pertama kali** terbit. Angkanya tetap walaupun harga berubah kemudian. Anggota langsung melihat simulasinya setelah masuk.
+- **Setoran:** pengelola menandai potongan yang sudah diterima. Uangnya sendiri tidak lewat aplikasi ini.
+
+Perhitungannya ada di `src/harga.js`, dipakai server, admin, dan halaman depan. Saat pertama kali terhubung, aplikasi menambah tabel `members` dan `settings` serta kolom `owner_id` dan `fee` di `invitations` secara otomatis (`server/postgres-store.mjs`). Data yang sudah ada tidak diubah, dan versi lama aplikasi mengabaikan tambahan ini. Tidak ada variabel lingkungan baru.
 
 ## Pilihan desain
 
@@ -61,13 +76,13 @@ Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/
 
 - **Pasangan & teks:** identitas, keluarga, sapaan tamu, tanggal utama, zona waktu, kota, kata pembuka, dan penutup.
 - **Acara & peta:** beberapa acara, waktu, tempat, alamat, tombol lokasi, dan peta embed.
-- **Foto & dekorasi:** upload foto sampul, foto pasangan, dekorasi transparan, serta galeri hingga 30 foto. Rasio dan ukuran yang cocok untuk desain terpilih tertulis di atas setiap tempat unggah. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum, Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, Ragi Hotang, dan Lamiang) juga menampilkan satu foto di setiap babak cerita; unggah di **Cerita cinta**.
+- **Foto:** foto dipasang langsung di undangan aslinya. Layar HP di editor membuka desain yang dipilih, berhenti di bingkai yang sedang diisi, dan fotonya digeser atau diperbesar di sana dengan jari atau mouse. Karena halamannya sama dengan yang dibuka tamu, hasilnya juga sama. Rasio dan ukuran yang cocok tertulis di setiap tempat, dan editor memberi tahu kalau bentuk fotonya tidak pas. Galeri menampung hingga 30 foto. Pada desain Photobox, galeri berubah menjadi editor lembar foto: pilih paket, isi kotak bernomor, geser potongan, dan rapikan otomatis. Desain adat (Truntum, Priangan, Suntiang, Palang Pintu, Walasuji, Rwa Bhineda, Ragi Hotang, dan Lamiang) juga menampilkan satu foto di setiap babak cerita; tulis ceritanya dulu di **Cerita cinta**, lalu tempatnya muncul di **Foto**.
 - **Musik:** upload MP3/WAV/OGG, nama lagu, dan volume awal. Musik dicoba menyala otomatis, lalu dimulai pada interaksi pertama jika browser memblokir autoplay. Tamu dapat jeda/putar melalui tombol melayang; musik yang dijeda tidak menyala kembali hanya karena mengetuk halaman. Preview di dalam editor tidak memutar musik otomatis.
 - **Cerita cinta:** tambah, edit, dan hapus momen perjalanan pasangan.
 - **Rekening:** pilih BCA, BRI, BNI, Mandiri, BSI, BTN, CIMB Niaga, atau Permata Bank dari dropdown. Logo bank terpilih muncul di editor dan undangan dalam warna asli, termasuk pada Monochrome Vows. Pilihan **Bank lainnya** mempertahankan dukungan bank di luar daftar dan rekening lama. Nomor rekening tetap berupa teks (nol awal dipertahankan), dengan nama pemilik serta upload QR opsional. Tamu dapat menyalin nomornya.
 
 Nama bank tetap disimpan sebagai string dalam JSON undangan; pembaruan rekening ini tidak memerlukan migrasi database. Logo disimpan lokal di `public/assets/banks/`; sumber masing-masing aset tercatat dalam `SOURCES.md` di folder tersebut. Foto pasangan tetap dapat menjadi hitam putih tanpa menerapkan filter pada logo bank atau QR rekening.
-- **Komponen:** aktif/nonaktif bagian undangan tanpa menghapus isinya. Data bagian yang dinonaktifkan tidak disertakan dalam respons API publik.
+- **Bagian yang tampil:** aktif/nonaktif bagian undangan tanpa menghapus isinya. Data bagian yang dinonaktifkan tidak disertakan dalam respons API publik.
 - **RSVP & ucapan:** respons tersimpan di server. Ucapan baru tampil publik setelah admin menyetujuinya; jumlah tamu dan status kehadiran tidak ditampilkan bersama ucapan publik.
 
 **Simpan draft** menyimpan pekerjaan dan memperbarui preview. **Terbitkan / Perbarui terbitan** mengganti versi yang dapat dibuka tamu. Menyimpan draft tidak mengubah versi terbit. Slug tidak dapat diubah setelah pernah diterbitkan, agar tautan lama tetap berlaku. **Batalkan publikasi** menutup akses tamu, sementara data tetap tersedia di admin.
@@ -125,7 +140,7 @@ Migrasi hanya berjalan ke database aplikasi yang kosong. Hash password, slug, dr
 
 Ketika `DATABASE_URL` terisi, aplikasi memakai PostgreSQL dan tidak beralih diam-diam ke JSON jika koneksi gagal. Jika kosong, mode lokal tetap memakai JSON. Vercel mewajibkan PostgreSQL. Pada database kosong tanpa data JSON lama, contoh undangan dibuat saat startup.
 
-Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, dan `sessions`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
+Tabel: `admins`, `invitations` (draft/terbit memakai JSONB), `responses`, `assets`, `sessions`, `members`, dan `settings`. Perubahan memakai transaksi; penulisan diserialkan melalui advisory lock agar perubahan bersamaan tidak saling menimpa. Adapter saat ini membaca snapshot data aplikasi sebelum perubahan dan hanya menulis baris yang berubah. Untuk volume besar, lapisan repository perlu query per undangan dan pagination. Pola transaksi mengikuti [node-postgres](https://node-postgres.com/features/transactions).
 
 ## Upload musik di Vercel
 
@@ -137,13 +152,13 @@ Jika upload masih gagal, catat HTTP status yang ditampilkan admin. HTTP 401 memi
 
 ## Embed Google Maps
 
-Buka lokasi di Google Maps pada komputer, pilih **Bagikan → Sematkan peta → Salin HTML**, lalu tempel pada kolom **Embed Google Maps** di acara yang sesuai. Tombol **Lihat peta** menampilkan preview. Aktifkan **Peta lokasi** pada Komponen, simpan, lalu perbarui terbitan.
+Buka lokasi di Google Maps pada komputer, pilih **Bagikan → Sematkan peta → Salin HTML**, lalu tempel pada kolom **Embed Google Maps** di acara yang sesuai. Tombol **Lihat peta** menampilkan preview. Aktifkan **Peta lokasi** di **Bagian yang tampil**, simpan, lalu perbarui terbitan.
 
 Server hanya menyimpan URL HTTPS embed Google Maps yang diizinkan; kode HTML atau atribut tambahan tidak dijalankan. Tautan pendek `maps.app.goo.gl` dan tautan lokasi biasa tidak dapat menggantikan kode embed. Instruksi sumber: [Google Maps Help](https://support.google.com/maps/answer/11471036).
 
 ## Nama tamu
 
-Di admin, buka **Kelola → Buat Link Tamu**. Tempel satu nama per baris (bisa dari satu kolom Excel), lalu pilih **Buat Tautan**. Undangan harus sudah diterbitkan. Gunakan **Salin** untuk satu tautan atau **Salin Semua** untuk daftar nama beserta tautannya.
+Di admin, buka undangannya, lalu **Link tamu**. Tempel satu nama per baris (bisa dari satu kolom Excel), lalu pilih **Buat Tautan**. Undangan harus sudah diterbitkan. Gunakan **Salin** untuk satu tautan atau **Salin Semua** untuk daftar nama beserta tautannya.
 
 Generator mengabaikan baris kosong dan nama duplikat, serta mendukung maksimal 1.000 penerima per proses dan 100 karakter per nama. Daftar hanya disimpan sementara dalam memori editor, tidak dikirim ke database atau disimpan di penyimpanan browser. Salin hasil sebelum meninggalkan editor atau memuat ulang halaman. Tautan yang sudah disalin tetap bisa dibuka berulang kali selama undangan aktif.
 
@@ -183,6 +198,7 @@ Tes mencakup input, zona waktu, kalender, validasi peta/media, login dan CSRF, u
 DATABASE_URL= APP_ORIGIN= VERCEL= MEDIA_STORAGE=local CLOUDINARY_CLOUD_NAME= CLOUDINARY_API_KEY= CLOUDINARY_API_SECRET= ADMIN_USERNAME=admin ADMIN_PASSWORD=local-browser-test-password PORT=4180 DATA_DIR=./test-results/admin-browser-data npm run dev
 # Jalankan Chromium terpisah dengan --remote-debugging-port=9222.
 node tests/browser.mjs
+node tests/kantor-browser.mjs     # harga, sorotan, anggota, setoran, editor foto, dan halaman depan; perlu data uji yang masih kosong
 node tests/templates-browser.mjs
 node tests/monochrome-browser.mjs
 node tests/champagne-browser.mjs
@@ -237,7 +253,11 @@ src/aksara-bali.js                        Alih aksara Bali untuk nama mempelai
 src/aksara-batak.js                       Alih aksara Batak Toba untuk nama mempelai
 src/bride-choice.js                       Pilihan putri berhijab atau tidak di admin
 src/scene-*.js, src/arabic.js             Adegan 3D, kamera, dan huruf Arab
-src/portraits.js, src/portrait-editor.js  Normalisasi potret dan pengaturan crop
+src/admin-kantor.js, src/admin-ikon.js    Halaman harga, sorotan, anggota, setoran, dan beranda anggota
+src/harga.js                              Harga, harga coret, dan potongan; dipakai server dan browser
+src/foto-tempat.js                        Daftar tempat foto di setiap desain
+src/foto-editor.js, src/foto-langsung.js  Editor foto di admin, dan bagiannya yang berjalan di dalam undangan
+src/portraits.js                          Normalisasi potret dan posisi foto dalam bingkai
 src/load-invitation.js                   Pemilihan demo, preview, atau undangan terbit
 src/invitation.js                        Data contoh
 src/templates.js, src/template-picker.js Registry dan pemilihan desain di admin
@@ -279,7 +299,7 @@ tools/lamiang/                          Alat pemotong gambar Lamiang
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 
-Belum termasuk katalog/order publik, pembayaran, editor desain bebas, atau impor daftar tamu ke database. Penambahan desain baru memerlukan implementasi tampilan, aset, dan pendaftaran pada `src/templates.js`. Template berstatus `planned` hanya ditampilkan sebagai rencana; ubah menjadi `ready` setelah desain siap dan diuji.
+Belum termasuk katalog/order publik, pembayaran, editor desain bebas, atau impor daftar tamu ke database. Penambahan desain baru memerlukan implementasi tampilan, aset, dan pendaftaran pada `src/templates.js`. Supaya tampil di beranda, desain baru juga perlu `group`, `letters`, dan `short` di berkas itu, `@font-face` hurufnya di `src/home.css`, dan sampul dari `node tools/katalog/gambar.cjs` (server harus sedang berjalan). Template berstatus `planned` tidak tampil di beranda; ubah menjadi `ready` setelah desain siap dan diuji.
 
 ## Pengujian upgrade Aksara
 

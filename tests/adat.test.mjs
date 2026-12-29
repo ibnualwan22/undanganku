@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { customerAssets } from '../server/customer-access.mjs';
+import { allowedAssets } from '../server/customer-access.mjs';
 import { newInvitation, publicInvitation, validateInvitation } from '../server/schema.mjs';
 import { invitation } from '../src/invitation.js';
 import { ratioFor, ratioNote } from '../src/photo-ratio.js';
@@ -61,7 +61,7 @@ test('a story photo is kept, checked like any other photo, and only offered wher
   const draft = newInvitation('sample', 'truntum'); draft.story = [{ year: '2024', title: 'Satu', text: 'a', photo: '/uploads/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed.webp' }, { year: '', title: 'Dua', text: 'b', photo: '' }, { year: '', title: 'Tiga', text: 'c' }];
   const mine = [{ url: draft.story[0].photo, kind: 'image' }], saved = validateInvitation(draft, 'sample', mine).story; assert.equal(saved[0].photo, draft.story[0].photo); assert.ok(!('photo' in saved[1]) && !('photo' in saved[2]));
   draft.story[0].photo = 'javascript:alert(1)'; assert.throws(() => validateInvitation(draft, 'sample', mine));
-  const own = customerAssets({ assets: [{ url: '/uploads/a.webp', invitationId: 'other' }, { url: '/uploads/b.webp', invitationId: 'other' }] }, { id: 'sample', draft: { story: [{ photo: '/uploads/a.webp' }] } }); assert.deepEqual(own.map(asset => asset.url), ['/uploads/a.webp']);
+  const own = allowedAssets({ assets: [{ url: '/uploads/a.webp', invitationId: 'other' }, { url: '/uploads/b.webp', invitationId: 'other' }] }, { id: 'sample', draft: { story: [{ photo: '/uploads/a.webp' }] } }, { role: 'customer' }); assert.deepEqual(own.map(asset => asset.url), ['/uploads/a.webp']);
   assert.equal(ratioFor(getTemplate('truntum'), 'story'), '4:3'); assert.equal(ratioFor(getTemplate('hanami'), 'story'), ''); assert.match(ratioNote('4:3'), /mendatar.*1200 × 900/); assert.equal(ratioFor(getTemplate('truntum'), 'coverPhoto'), '');
 });
 

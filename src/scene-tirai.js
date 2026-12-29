@@ -108,15 +108,15 @@ export async function build({ scene, data, keys }) {
   for (const x of [-.7, .7]) { const l = new T.Mesh(new T.CylinderGeometry(.006, .006, 9, 4), brass); l.position.set(x * size / 2.4, 4.5 + size / word.ratio * .3, .02); sign.add(l); }
 
   // --- framed portraits
-  const pictures = [], hang = ({ w, h, position, turn, src, crop, initial }) => {
+  const pictures = [], hang = ({ w, h, position, turn, src, crop, initial, place }) => {
     const g = new T.Group(), line = ogeeOutline(w, h, { steps: 14, shoulder: .58 }), flip = l => [...l].reverse(), ring = (a, b, depth, z, material) => { const s = archShape(flip(offsetOutline(line, b))); s.holes.push(new T.Path(offsetOutline(line, a).map(p => new T.Vector2(...p)))); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .035, bevelSize: .025, bevelSegments: 3, curveSegments: 1 }), material); m.position.z = z; m.castShadow = m.receiveShadow = true; g.add(m); };
     const k = w / 2.3; ring(0, .07 * k, .1, 0, brass); ring(.06 * k, .24 * k, .04, 0, litMaterial(shared, { color: '#2b0510', sky: .7, lamp: .3 })); ring(.23 * k, .3 * k, .13, 0, brass);
     const picture = new T.Mesh(new T.ShapeGeometry(archShape(flip(line))), photoMaterial(shared, { warm: '#ffe2d2', idle: '#3d0714' })); picture.position.z = .03; g.add(picture);
     if (initial) { const l = lettering([initial], { font: script, size: 420, rtl: Boolean(names) }), m = new T.Mesh(new T.PlaneGeometry(1, 1 / l.ratio), litMaterial(shared, { color: '#f0c79c', alphaMap: l.texture, transparent: true, depthWrite: false, sky: .9, lamp: .5 })); m.scale.setScalar(Math.min(w * .7, h * .4 * l.ratio)); m.position.set(0, h * .45, .06); g.add(m); picture.userData.initial = m; }
-    g.position.set(...position); g.rotation.y = turn; g.userData.room = roomAt(position[2]); scene.add(g); rooms.push(g); pictures.push(picture); picture.userData.load = src ? () => { picture.userData.load = null; loadPhoto(picture, { x: -w / 2, y: 0, w, h }, src, crop); } : null;
+    g.position.set(...position); g.rotation.y = turn; g.userData.room = roomAt(position[2]); scene.add(g); rooms.push(g); pictures.push(picture); const box = { x: -w / 2, y: 0, w, h }; picture.userData.load = src ? () => { picture.userData.load = null; loadPhoto(picture, box, src, crop); } : null; picture.userData.box = box; picture.userData.place = place;
   };
-  FRAMES.forEach(({ p, side }, i) => { const person = data.couple[i]; hang({ w: 2.3, h: 3.6, position: p, turn: -side * Math.PI / 2, src: data.sections.couplePhoto === false ? '' : person.portrait?.src, crop: person.portrait, initial: names ? stretch(person.nameArabic.trim(), 2) : person.name }); });
-  const photos = data.sections.gallery === false ? [] : data.gallery.slice(0, WALLPHOTOS.z.length); photos.forEach((photo, i) => hang({ w: 1.62, h: 2.5, position: [WALLPHOTOS.x, WALLPHOTOS.y, WALLPHOTOS.z[i]], turn: -Math.PI / 2, src: photo.src, crop: { x: 50, y: 50, zoom: 1 } }));
+  FRAMES.forEach(({ p, side }, i) => { const person = data.couple[i]; hang({ w: 2.3, h: 3.6, position: p, turn: -side * Math.PI / 2, src: data.sections.couplePhoto === false ? '' : person.portrait?.src, crop: person.portrait, place: `potret-${i}`, initial: names ? stretch(person.nameArabic.trim(), 2) : person.name }); });
+  const photos = data.sections.gallery === false ? [] : data.gallery.slice(0, WALLPHOTOS.z.length); photos.forEach((photo, i) => hang({ w: 1.62, h: 2.5, position: [WALLPHOTOS.x, WALLPHOTOS.y, WALLPHOTOS.z[i]], turn: -Math.PI / 2, src: photo.src, crop: photo, place: `galeri-${i}` }));
   for (const [room, soup] of brassSoup) { const m = new T.Mesh(soup.build(), brass); m.castShadow = true; m.userData.room = room; rooms.push(m); scene.add(m); }
 
   // --- dust in the stage light
@@ -144,6 +144,7 @@ export async function build({ scene, data, keys }) {
   const lightWish = () => { lit.count = lights.geometry.instanceCount = wish; };
   return {
     rail, state, openSeconds: 3.4,
+    foto: pictures,
     setWishes(count) { wanted = Math.min(waiting.length, 12 + count); if (!wish) { wish = wanted; lightWish(); } },
     simplify() { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; },
     update({ dt, time, value, opening, opened, camera, reduced }) {

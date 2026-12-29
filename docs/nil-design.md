@@ -28,11 +28,11 @@ Aturan geraknya sama dengan Taman Melati: satu geseran satu slide, pandangan lur
 - Nama panggilan ditulis **menurut bunyi**, bukan diterjemahkan. "Syifa" menjadi sy-i-f-a. Bunyi yang tidak ada padanannya memakai tanda terdekat.
 - Setiap nama paling banyak memakai sembilan tanda. Nama panggilan yang terdiri dari beberapa kata hanya ditulis kata pertamanya.
 - Nama yang tidak ditulis dengan huruf Latin tidak mendapat hieroglif.
-- Untuk mematikannya, buka **Komponen → Nama dalam hieroglif**. Pilihan ini hanya muncul untuk desain Sungai Nil. Tanpa hieroglif, sampul dan penutup memakai pita teratai.
+- Untuk mematikannya, buka **Bagian yang tampil → Nama dalam hieroglif**. Pilihan ini hanya muncul untuk desain Sungai Nil. Tanpa hieroglif, sampul dan penutup memakai pita teratai.
 
 ## Mengisi undangan
 
-- **Foto & dekorasi**: potret setiap mempelai tampil di dalam cincin nama dengan warna asli. Tanpa potret, namanya tampil di papirus berbunga.
+- **Foto**: potret setiap mempelai tampil di dalam cincin nama dengan warna asli. Tanpa potret, namanya tampil di papirus berbunga.
 - Enam lampion fanus sudah menyala sejak awal, lalu bertambah satu untuk setiap ucapan.
 - Galeri, ayat, dan bagian yang dinonaktifkan mengikuti aturan yang sama dengan Taman Melati. Desain ini tidak memakai nama Arab, foto sampul, atau dekorasi bunga unggahan.
 

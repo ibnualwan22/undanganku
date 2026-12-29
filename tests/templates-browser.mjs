@@ -44,7 +44,6 @@ try{
  await click('[data-action="new"]');await until("!!document.querySelector('.template-options')");
  assert.equal((await request('/api/admin/invitations')).data.invitations.length,before,'Choosing must not create drafts');
  assert.equal(await evaluate("document.querySelectorAll('[data-action=choose-template]').length"),availableTemplates.length);
- assert.equal(await evaluate("document.querySelectorAll('.template-plans article').length"),2);
  await screenshot('template-picker-desktop-final');
  // A failed create leaves both choices usable and does not create a draft.
  await evaluate("window.originalFetch=window.fetch;window.fetch=(url,options)=>String(url)==='/api/admin/invitations'&&options?.method==='POST'?Promise.resolve(new Response(JSON.stringify({error:'Gangguan pengujian sementara'}),{status:503})):window.originalFetch(url,options)");

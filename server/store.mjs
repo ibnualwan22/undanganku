@@ -2,10 +2,11 @@ import { readFile, mkdir, writeFile, rename, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { newInvitation, AppError } from './schema.mjs';
+import { withDefaults } from './members.mjs';
 
 export function initialState() {
   const now = new Date().toISOString(), id = randomUUID();
-  return { version:1, admin:null, assets:[], invitations:[{id, slug:'contoh-undangan', revision:1, createdAt:now, updatedAt:now, publishedAt:null, draft:newInvitation(id), published:null, responses:[]}] };
+  return withDefaults({ version:1, admin:null, assets:[], invitations:[{id, slug:'contoh-undangan', revision:1, createdAt:now, updatedAt:now, publishedAt:null, draft:newInvitation(id), published:null, responses:[]}] });
 }
 export const isEmptyState = state => !state.admin && !state.assets.length && !state.invitations.length;
 
@@ -31,7 +32,7 @@ export async function createStore(directory) {
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const path = join(directory,'store.json');
   let state;
-  try { state = JSON.parse(await readFile(path,'utf8')); if (state.version !== 1 || !Array.isArray(state.invitations) || !Array.isArray(state.assets)) throw new Error('Format penyimpanan tidak dikenali.'); }
+  try { state = JSON.parse(await readFile(path,'utf8')); if (state.version !== 1 || !Array.isArray(state.invitations) || !Array.isArray(state.assets)) throw new Error('Format penyimpanan tidak dikenali.'); withDefaults(state); }
   catch (error) {
     if (error.code !== 'ENOENT') throw error;
     state = initialState();
