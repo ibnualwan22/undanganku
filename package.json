@@ -1,23 +1,24 @@
 {
-  "name": "undangan-onlineku",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "description": "Floral Reverie, template undangan pernikahan dengan dekorasi bunga cat air.",
-  "scripts": {
-    "dev": "node scripts/server.mjs",
-    "start": "node scripts/server.mjs",
-    "build": "node scripts/build.mjs",
-    "preview": "node scripts/server.mjs --dist",
-    "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check.mjs",
-    "db:check": "node scripts/database.mjs check",
-    "db:migrate-json": "node scripts/database.mjs migrate-json"
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "pg": "^8.23.1"
   },
+  "description": "Floral Reverie, template undangan pernikahan dengan dekorasi bunga cat air.",
   "engines": {
     "node": ">=22"
   },
-  "dependencies": {
-    "pg": "^8.23.1"
-  }
+  "name": "undangan-onlineku",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "db:check": "node scripts/database.mjs check",
+    "db:migrate-json": "node scripts/database.mjs migrate-json",
+    "dev": "node scripts/server.mjs",
+    "preview": "node scripts/server.mjs --dist",
+    "start": "node scripts/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
 }

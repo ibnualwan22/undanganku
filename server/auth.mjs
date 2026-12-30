@@ -1,5 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
+import bcrypt from 'bcryptjs';
 import { AppError } from './schema.mjs';
 const derive = promisify(scrypt);
 export async function hashPassword(password, least = 12) {
@@ -8,6 +9,9 @@ export async function hashPassword(password, least = 12) {
   return `${salt}:${(await derive(password,salt,64)).toString('hex')}`;
 }
 export async function verifyPassword(password,stored) {
+  // Member accounts imported from Siakad civitas keep their bcrypt hash,
+  // so the same password works in both places.
+  if (/^\$2[aby]\$/.test(stored)) return bcrypt.compare(String(password).slice(0,200), stored);
   const [salt,hash] = stored.split(':');
   const actual = await derive(String(password).slice(0,200),salt,64), expected = Buffer.from(hash,'hex');
   return actual.length === expected.length && timingSafeEqual(actual,expected);
