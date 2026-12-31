@@ -107,12 +107,14 @@ body[data-template=gerbang-bulan]:has(.gl-sampul:not([data-tutup])) .mobile-nav{
 /* ---- the story along one plum tree */
 .gl-cerita{padding:46px 0 0;background:var(--sutra)}
 .gl-babak{margin-top:6px}
-.gl-babak li{padding-bottom:26px;--w-batang:1}
+.gl-babak li{padding-bottom:26px}
 .gl-babak li:last-child{padding-bottom:calc(37*var(--u))}
 .gm-ruang{display:block;height:calc(var(--ruang)*var(--u))}
 .gm-batang{position:absolute;z-index:1;left:calc((var(--x) - var(--w)/2)*var(--s));width:calc(var(--w)*var(--s));top:calc(var(--atas)*var(--s));bottom:-1px}
-.gm-batang i{position:absolute;inset:0;background:url('/assets/gerbang-bulan/cerita-batang.webp') 0 0/100% auto repeat-y;clip-path:inset(0 0 100% 0)}
-.gm-batang[data-ada] i{clip-path:inset(0);transition:clip-path 1.6s cubic-bezier(.4,.1,.4,1)}
+.gm-batang i{position:absolute;inset:0;background:url('/assets/gerbang-bulan/cerita-batang.webp') 0 0/100% auto repeat-y;clip-path:inset(100% 0 0 0)}
+/* One trunk for all chapters: it rises from below as a whole, and the crown opens when it is there. */
+.gl-babak:has(.gm-batang[data-ada]) .gm-batang i{clip-path:inset(0);transition:clip-path .35s linear}
+.gl-babak:has(.gm-batang[data-ada]) li:first-child .gm-batang i{transition:clip-path .75s .3s cubic-bezier(.3,.3,.4,1)}
 .gl-ranting .k{transform-origin:20% 100%}
 .gl-ranting .k-rumpun{z-index:2}
 .gl-ranting .gm-murai{z-index:3}
