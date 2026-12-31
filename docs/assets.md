@@ -1362,7 +1362,7 @@ Semua gambar dibuat pemilik proyek dengan AI memakai prompt di bawah, lalu dipot
 Motif bunga, kaligrafi kufi, lambang burung, bintang, dan logo dipotong dari berkas asli milik Anfa' (Mutakhorrijin 2026). Hak atas bentuk itu tetap milik mereka, jadi jangan dipakai di undangan lain tanpa izin. Gambar pelengkapnya dibuat pemilik proyek dengan AI memakai prompt di bawah, dengan motif klien sebagai acuan, lalu dipotong dan dikemas oleh `tools/satu-kain/` (lihat README di sana). Tidak ada model 3D.
 
 - `public/assets/satu-kain/anfa.webp`, `anfa-terang.webp`, `bintang.webp`, `bunga*.webp`, `g-*.webp`, `bulan.webp`, `deret.webp`, dan `jalan.webp` berasal dari berkas klien. `anfa-terang` adalah logo yang sama dengan warna putih keabuan untuk latar gelap.
-- `pohon`, `burung-*`, `kuncup-*`, `rumpun`, `sudut`, `bingkai`, dan `api-*` dipotong dari lembar buatan AI. `kain-terang`, `kain-malam`, dan `celup` dari dua lembar kain.
+- `pohon`, `kuncup-*`, `rumpun`, `sudut`, `bingkai`, dan `api-*` dipotong dari lembar buatan AI. `terbang`, `mendarat`, dan `hinggap-*` adalah lembar kepakan yang dihitung dari dua burung terbang dan dua burung hinggap di lembar 4. `kain-terang`, `kain-malam`, dan `celup` dari dua lembar kain.
 - `contoh-1.webp` sampai `contoh-3.webp` hanya bidang bertulisan *Foto angkatan* untuk demo. Tidak ada foto orang di desain ini.
 - `public/assets/katalog/satu-kain.webp` dipotret dari sampulnya sendiri.
 - Prompt 2 tidak jadi dipakai: lampu di tepi jalan diganti empat tahap kuncup dari lembar 5.

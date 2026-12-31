@@ -51,24 +51,6 @@ class Out:
 def spread(time, inside):
     known = np.sort(time[inside]); return .55 * np.searchsorted(known, time) / len(known) + .45 * np.clip(time / known[-1], 0, 1)
 
-# ---- the flower of the client: one petal first, then the other three, then the dye from the middle, and the star at the very end
-def petal_paths(im):
-    """Where the tip of the canting is while it draws the first petal, in hundredths of the picture."""
-    a = np.asarray(im)[..., 3] > 127; n = a.shape[0]; quarter = a.copy(); quarter[n // 2:] = False; quarter[:, :n // 2] = False
-    yy, xx = np.mgrid[:n, :n]; quarter &= np.hypot(yy - n / 2, xx - n / 2) > n * .19; cy, cx = nd.center_of_mass(nd.binary_fill_holes(quarter)); ys, xs = np.where(quarter); ang = (np.arctan2(ys - cy, xs - cx) - np.arctan2(n / 2 - cy, n / 2 - cx)) % (2 * np.pi); far = np.hypot(ys - cy, xs - cx); path = []
-    for t in np.linspace(0, 1, 49):
-        near = np.abs((ang - t * 2 * np.pi + np.pi) % (2 * np.pi) - np.pi) < .07; k = np.argmax(np.where(near, far, -1)); path.append((xs[k] / n * 100, ys[k] / n * 100))
-    path = np.array(path); soft = nd.uniform_filter1d(path, 3, axis=0, mode='nearest'); return (cx / n, cy / n), [[round(float(x), 1), round(float(y), 1)] for x, y in soft]
-def flower_times(centre):
-    def when(small, strokes):
-        n = small.width; yy, xx = np.mgrid[:n, :n] / (n - 1.); u, v = xx - .5, yy - .5; first = np.zeros((n, n)); cx, cy = centre[0] - .5, centre[1] - .5
-        for sx, sy in ((1, -1), (-1, -1), (1, 1), (-1, 1)):
-            here = (np.sign(u + 1e-9) == sx) & (np.sign(v + 1e-9) == sy); x, y = u * sx, -v * sy   # folded onto the upper right petal
-            turn = ((np.arctan2(-(y - (-cy)), x - cx) - np.arctan2(-cy, -cx)) % (2 * np.pi)) / (2 * np.pi); first[here] = (turn * .5 if (sx, sy) == (1, -1) else .5 + turn * .44)[here]
-        r = np.hypot(u, v); p = np.asarray(small).astype(int); star = (p[..., 0] - p[..., 2] > 60) & (r < .2); first[star] = .93 + .07 * unit(r)[star]
-        dye = unit(r + .035 * grain(n, n, 6)) * .84; dye[star] = .87 + .13 * (r / .2)[star]; return first, dye
-    return when
-
 # ---- the tree: up the trunk, along every branch, and each blossom opens once its branch has arrived
 def tree_times(small, strokes):
     a, lab, n, size = parts(small, 0); h, w = a.shape; trunk = lab == 1 + int(np.argmax(size)); cost = np.where(trunk, 1., 60.); seeds = [int((h - 2) * w + x) for x in np.where(trunk[h - 2])[0]]
@@ -146,7 +128,7 @@ def rows(motif, w=1240, across=4, down=3):
 def main(sheets, motifs, raw, project, only):
     out = Out(project / 'public/assets/satu-kain'); want = lambda key: not only or key in only; M = {f.stem: Image.open(f).convert('RGBA') for f in motifs.glob('*.png')}; sheet = lambda name: Image.open(sheets / f'{name}.png')
     if want('motif'):
-        b = fit(M['bunga-l'], 1000); centre, _ = petal_paths(b); out.drawn('bunga', b, 1000, flower_times(centre), 78)
+        out.plain('bunga', M['bunga-l'], 1000, 78)
         im, when = rows(M); out.drawn('deret', im, 1240, when); out.drawn('bulan', disc(M['g-lambang']), 520, lambda s, l: soak(s, l, [(.5, .5)]))
         out.plain('bintang', M['bintang'], 260, 80); out.plain('bunga-kecil', M['bunga-l'], 340); out.plain('anfa', M['anfa'], 760, 84); out.plain('anfa-terang', M['anfa-terang'], 760, 84)
         for n in ('g-bunga', 'g-kufi', 'g-lambang'): out.plain(n, M[n], 340, 60)
@@ -160,9 +142,6 @@ def main(sheets, motifs, raw, project, only):
     if want('satuan'):
         names = ['kuncup-1', 'kuncup-2', 'kuncup-3', 'kuncup-4']; got = pieces(sheet('kuncup'), 12); print('kuncup', len(got))
         for name, (im, box) in zip(names, got): out.plain(name, wax(im, 5, (150, 164, 224)), round(im.width * .5), 78); print(name, im.size, [s.start for s in box])
-    if want('burung'):
-        for i, (im, box) in enumerate(pieces(sheet('burung'), 8)):
-            if i + 1 in (1, 2, 3, 5): out.plain(f'burung-{i + 1}', wax(im, 4, (150, 164, 224)), round(im.width * .72), 78)
     if want('rangkaian'):
         for (im, box), name, spots in zip(pieces(sheet('rangkaian'), 40, 30000), ('sudut', 'rumpun'), ([(.22, .82)], [(.5, 1)])): print(name, im.size); out.drawn(name, im, 900, seeds(*spots))
     if want('bingkai'): im = crop(sheet('bingkai')); print('bingkai', im.size); out.drawn('bingkai', im, 1300, seeds((.13, .165), (.87, .165), (.13, .84), (.87, .84)))
@@ -171,7 +150,7 @@ def main(sheets, motifs, raw, project, only):
         weave(cloth, (300, 300, 1100, 1100), (240, 241, 243), (5.2, 5.2, 5.0)).save(out.at / 'kain-terang.webp', quality=74, method=6); weave(dip, (300, int(h * .64), 1100, int(h * .64) + 800), NAVY, (3.6, 5.2, 9.5)).save(out.at / 'kain-malam.webp', quality=74, method=6)
         out.plain('celup', dyed_edge(dip), 1200, 74); out.plain('jalan', road(M), 1080, 84)
     if want('atlas'):  # last: it is read back from the folder, so the parts before it may be made at the same time
-        sizes = {f.stem: list(Image.open(f).size) for f in sorted(out.at.glob('*.webp')) if not f.stem.endswith(('-garis', '-waktu'))}; js = lambda value: json.dumps(value, separators=(',', ':'))
-        (project / 'src/satu-kain-atlas.js').write_text(f"// Written by tools/satu-kain/kemas.py: width and height of every piece, and the way of the canting along the first petal.\nexport const ATLAS = {js(sizes)};\nexport const JALUR = {js(petal_paths(fit(M['bunga-l'], 1000))[1])};\n")
+        sizes = {f.stem: list(Image.open(f).size) for f in sorted(out.at.glob('*.webp')) if not f.stem.endswith(('-garis', '-waktu')) and not f.stem.startswith(('terbang', 'mendarat', 'hinggap'))}; js = lambda value: json.dumps(value, separators=(',', ':'))
+        (project / 'src/satu-kain-atlas.js').write_text(f"// Written by tools/satu-kain/kemas.py: width and height of every piece.\nexport const ATLAS = {js(sizes)};\n")
 
 if __name__ == '__main__': main(*map(Path, sys.argv[1:5]), set(sys.argv[5:]))

@@ -12,7 +12,9 @@ import { editorRecord, checkLocked } from '../server/customer-access.mjs';
 import { hiddenDesigns, onSale } from '../server/shop.mjs';
 import { createAPI, json } from '../server/api.mjs';
 import { ANFA, HELAT, judulHelat, punyaLogo, waktuHelat } from '../src/helat.js';
-import { ATLAS, JALUR } from '../src/satu-kain-atlas.js';
+import { ATLAS } from '../src/satu-kain-atlas.js';
+import { KEPAK } from '../src/satu-kain-kepak.js';
+import { KAWANAN, lintasan } from '../src/satu-kain-burung.js';
 import { ratioFor } from '../src/photo-ratio.js';
 import { tempatFoto } from '../src/foto-tempat.js';
 import { createCalendar } from '../src/utils.js';
@@ -58,8 +60,17 @@ test('photos have one shape and one place, and the calendar names the event', as
 
 test('every picture that is drawn has its outline and its timing', async () => {
   for (const name of Object.keys(ATLAS)) await file(`satu-kain/${name}.webp`);
-  for (const name of ['bunga', 'deret', 'bulan', 'pohon', 'bingkai', 'rumpun', 'sudut', 'api-3']) for (const part of ['garis', 'waktu']) await file(`satu-kain/${name}-${part}.webp`);
-  assert.ok(JALUR.length > 30 && JALUR.flat().every(value => value > 0 && value < 100)); await file('katalog/satu-kain.webp'); await file('fonts/suranna.woff2');
+  for (const name of ['deret', 'bulan', 'pohon', 'bingkai', 'rumpun', 'sudut', 'api-3']) for (const part of ['garis', 'waktu']) await file(`satu-kain/${name}-${part}.webp`);
+  for (const name of Object.keys(KEPAK)) await file(`satu-kain/${name}.webp`); await file('katalog/satu-kain.webp'); await file('fonts/suranna.woff2');
+});
+
+test('a bird flies head first, beats its wings, and comes to rest where it lands', () => {
+  for (const { jalan, lama } of KAWANAN) {
+    const line = lintasan(jalan, lama), left = jalan.at(-1)[0] < jalan[0][0], seen = Array.from({ length: 200 }, (_, i) => line.at(i / 199 * lama));
+    assert.ok(seen.every((spot, i) => spot.left === left && (!i || (spot.x < seen[i - 1].x) === left)), 'never backwards'); assert.ok(seen.at(-1).wing - seen[0].wing > 4, 'several wing beats'); assert.ok(seen.every(({ up }) => Math.abs(up) < 1.1));
+    assert.ok(Math.abs(seen.at(-1).x - jalan.at(-1)[0]) < 1 && Math.min(jalan[0][0], jalan.at(-1)[0]) < -30 && Math.max(jalan[0][0], jalan.at(-1)[0]) > 420, 'from edge to edge');
+  }
+  const landing = lintasan([[-60, 0], [100, -40], [200, 60], [260, 70]], 3, { brake: .8 }), pace = at => Math.hypot(landing.at(at + .05).x - landing.at(at).x, landing.at(at + .05).y - landing.at(at).y); assert.ok(pace(2.9) < pace(1) * .6);
 });
 
 test('the office makes, fills and publishes it; a guest reads it, and the place has to be real', async t => {
