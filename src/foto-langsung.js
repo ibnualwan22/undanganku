@@ -72,7 +72,7 @@ export async function mulai({ data, walk, buka, peta }) {
       const key = kind === 'cover' ? 'sampul' : kind === 'berdua' ? 'salam' : kind === 'potret' ? `mempelai-${i}` : `galeri-${Math.min(i, WALL - 1)}`, made = await walk.slide(key); if (!made) return false;
       if (made !== true) { engine = made; if (engine.world.foto) parts ||= { ...await import('./scene-parts.js'), T: (await import('./scene-engine.js')).T }; } await frames(3); if (made === true || kind === 'galeri' && i >= WALL) center(id);
     } else {
-      const top = kind === 'cover' || layout === 'portrait' && kind === 'potret'; if (top && layout === 'gulir') return false;
+      const top = kind === 'cover' || layout === 'portrait' && kind === 'potret'; if (top && layout === 'gulir') { if (!marked(id).length) return false; if (opened) { opened = false; buka('#cover'); await wait(60); } }
       if (top) scrollTo({ top: 0, behavior: 'instant' }); else { if (!opened) { opened = true; buka('#invitation-content'); await wait(60); } if (korsel && kind === 'galeri') turn(i); await frames(2); center(id); await frames(2); center(id); }
     }
     pick(id); return true;

@@ -183,6 +183,13 @@ export const templates = [
     preview: '/demo/lentera-ramadhan',
   },
   {
+    id: 'gunungan-biru', name: 'Gunungan Biru', layout: 'gulir', status: 'ready', category: 'Floral',
+    group: 'bunga', letters: 'IM Fell', short: 'Foto kalian masuk ke gunungan, lalu pintunya terbuka.',
+    description: 'Lukisan porselen biru dan emas. Foto kalian masuk ke dalam gunungan, sepasang merak menutup pintunya, pohon emas dan anggrek tumbuh, lalu pintunya terbuka ke air terjun yang mengalir. Halaman sesudahnya tenang, dengan anggrek yang bergoyang kena angin.',
+    palette: ['#16325f', '#f3f6f8', '#c99c58'], decoration: '', poster: '/assets/gunungan-biru/sampul.webp',
+    preview: '/demo/gunungan-biru',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
