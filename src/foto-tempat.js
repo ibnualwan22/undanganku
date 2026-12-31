@@ -22,10 +22,11 @@ export function tempatFoto(data) {
     start: (({ x, y }) => ({ x, y }))(normalizePortrait({}, i, isFramed(layout))), section: ['karpet-sadu', 'tirai-maroon'].includes(design) ? 'couplePhoto' : '',
     note: layout === 'portrait' ? 'Geser wajah mendekati tepi luar supaya tampil separuh. Foto ini juga tampil di bagian mempelai.' : 'Letakkan wajah di tengah, sedikit di atas garis tengah.',
   }));
-  if (layout === 'portrait') { people([1, 0]); cover(); both(); }
+  if (layout === 'acara') { /* an event has photos of the group only */ }
+  else if (layout === 'portrait') { people([1, 0]); cover(); both(); }
   else { cover(); both(); people([0, 1]); }
-  data.story.forEach((item, i) => add(`cerita-${i}`, 'story', `Cerita ${i + 1}`, `story.${i}.photo`, `story.${i}`, { section: 'story', optional: true, note: `Tampil di kartu cerita “${item.title}”.` }));
-  if (!template.sheets) data.gallery.forEach((_, i) => add(`galeri-${i}`, 'gallery', `Galeri ${i + 1}`, `gallery.${i}.src`, `gallery.${i}`, { section: 'gallery', gallery: i, ...(layout === 'classic' && !i ? { ratio: '4:3' } : {}), note: layout === 'classic' && !i ? 'Foto pertama tampil lebar di HP dan tegak di laptop.' : layout === 'immersive' && i >= WALL ? `Foto ke-${WALL + 1} dan seterusnya tampil kecil di slide galeri terakhir.` : '' }));
+  if (layout !== 'acara') data.story.forEach((item, i) => add(`cerita-${i}`, 'story', `Cerita ${i + 1}`, `story.${i}.photo`, `story.${i}`, { section: 'story', optional: true, note: `Tampil di kartu cerita “${item.title}”.` }));
+  if (!template.sheets) data.gallery.forEach((_, i) => add(`galeri-${i}`, 'gallery', `Galeri ${i + 1}`, `gallery.${i}.src`, `gallery.${i}`, { section: 'gallery', gallery: i, ...(layout === 'classic' && !i ? { ratio: '4:3' } : {}), note: layout === 'acara' && !i ? 'Foto pertama yang terlihat di dalam bingkai. Foto lain bergantian dengan sendirinya.' : layout === 'classic' && !i ? 'Foto pertama tampil lebar di HP dan tegak di laptop.' : layout === 'immersive' && i >= WALL ? `Foto ke-${WALL + 1} dan seterusnya tampil kecil di slide galeri terakhir.` : '' }));
   return places;
 }
 export const fotoDi = (data, place) => get(data, place.path) || '';

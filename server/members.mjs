@@ -3,7 +3,7 @@ import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
 import { amount, fromTiers, hasPromo, memberPromos, onSale, shopOf, text } from './shop.mjs';
 import { hargaAnggota, hargaDasar, hargaKini, potong, rupiah, setelanAwal } from '../src/harga.js';
-import { availableTemplates, CUSTOM, findOffer } from '../src/templates.js';
+import { availableTemplates, CUSTOM, findOffer, sebutan } from '../src/templates.js';
 
 /** Older data has no members and no settings. Both stores pass through here, so the rest of the code need not ask. */
 export function withDefaults(state) {
@@ -109,7 +109,7 @@ export function setFee(state, record) {
 }
 /** An invitation published before there was a price gets its share worked out as soon as there is one. */
 export const priceOpenFees = state => { for (const record of state.invitations) if (record.fee && record.fee.price == null) setFee(state, record); };
-const feeRow = (state, record) => ({ id: record.id, names: record.draft.couple.map(person => person.name).join(' & '), slug: record.slug, memberId: record.ownerId, member: ownerOf(state, record)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee, templateId: soldAs(record) });
+const feeRow = (state, record) => ({ id: record.id, names: sebutan(record.draft), slug: record.slug, memberId: record.ownerId, member: ownerOf(state, record)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee, templateId: soldAs(record) });
 export const feeRows = (state, memberId = null) => state.invitations.filter(record => record.fee && (!memberId || record.ownerId === memberId)).map(record => feeRow(state, record)).sort((a, b) => b.at.localeCompare(a.at));
 export function settle(state, ids, paid) {
   if (!Array.isArray(ids) || !ids.length || typeof paid !== 'boolean') throw new AppError('Pilih setoran yang mau ditandai.');

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
-import { AppError } from './schema.mjs';
+import { AppError, isEvent } from './schema.mjs';
 import { checkMember } from './members.mjs';
 import { buyerInfo, checkCustomer, customerScope } from './customers.mjs';
 import { workInfo } from './custom.mjs';
@@ -30,7 +30,7 @@ export function checkPrincipal(state,principal) {
 /** Whoever ordered alone also fills in the names alone, until guests have seen them: one payment is one wedding. */
 export function checkLocked(record,input,own=false) {
   if(own&&!record.publishedAt){if(input.draft?.templateId!==record.draft.templateId)throw new AppError('Desain mengikuti yang kamu pesan. Untuk menggantinya, hubungi penjualmu.',403);return;}
-  if(input.slug!==record.slug || input.draft?.templateId!==record.draft.templateId || !Array.isArray(input.draft?.couple) || input.draft.couple.length!==2 || record.draft.couple.some((person,i)=>person.name!==input.draft.couple[i]?.name || person.fullName!==input.draft.couple[i]?.fullName))throw new AppError(own?'Nama mempelai, desain, dan tautan tidak bisa diubah lagi setelah terbit. Untuk mengoreksinya, hubungi penjualmu.':'Nama mempelai, desain, dan tautan undangan hanya dapat diubah oleh admin.',403);
+  if(input.slug!==record.slug || input.draft?.templateId!==record.draft.templateId || !Array.isArray(input.draft?.couple) || input.draft.couple.length!==2 || (isEvent(record.draft)?['atas','nama','bawah'].some(key=>record.draft.helat[key]!==input.draft.helat?.[key]):record.draft.couple.some((person,i)=>person.name!==input.draft.couple[i]?.name || person.fullName!==input.draft.couple[i]?.fullName)))throw new AppError(own?`Nama ${isEvent(record.draft)?'acara':'mempelai'}, desain, dan tautan tidak bisa diubah lagi setelah terbit. Untuk mengoreksinya, hubungi penjualmu.`:`Nama ${isEvent(record.draft)?'acara':'mempelai'}, desain, dan tautan undangan hanya dapat diubah oleh admin.`,403);
 }
 /** Files a member uploaded carry this mark instead of an invitation, because one member keeps several. */
 export const memberScope=id=>`anggota:${id}`;

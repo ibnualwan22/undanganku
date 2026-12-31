@@ -1,7 +1,8 @@
 import { etalase, hargaKini, rupiah } from './harga.js';
-import { CUSTOM } from './templates.js';
+import { CUSTOM, exclusiveTemplates } from './templates.js';
 import { escapeHTML as e } from './utils.js';
 
+const KHUSUS = 'khusus';
 export const cover = id => `/assets/katalog/${id}.webp`;
 
 /** Choosing a design for a new invitation: the same covers and categories as the public catalogue. */
@@ -15,7 +16,7 @@ export function templatePicker(settings, member, own) {
     </article>`;
   return `<div class="workspace template-workspace">
     <div class="workspace-heading"><div><h1 tabindex="-1">Pilih desain</h1><p>Undangan baru tersimpan sebagai draft. Desainnya masih bisa diganti nanti tanpa mengisi ulang.</p></div></div>
-    <div class="list-tools"><div class="chips" role="group" aria-label="Kategori desain">${[['', 'Semua'], ...shelves.map(({ id, name }) => [id, name]), [CUSTOM.id, CUSTOM.name]].map(([id, label]) => `<button type="button" data-design-group="${e(id)}" aria-pressed="${!id}">${e(label)}</button>`).join('')}</div></div>
-    <div class="template-options">${shelves.flatMap(shelf => shelf.items.map(({ id, name, category, preview }) => card(id, name, `${e(category)} · ${shop.designs[id].hidden ? 'tidak tampil di katalog' : price(id)}`, shelf.id, 'Pakai desain', preview))).join('')}${card(CUSTOM.id, CUSTOM.name, 'Pembeli melihat statusnya dulu, sampai undangannya diterbitkan.', CUSTOM.id, 'Buat sesi custom')}</div>
+    <div class="list-tools"><div class="chips" role="group" aria-label="Kategori desain">${[['', 'Semua'], ...shelves.map(({ id, name }) => [id, name]), ...(own ? [] : [[KHUSUS, 'Khusus klien']]), [CUSTOM.id, CUSTOM.name]].map(([id, label]) => `<button type="button" data-design-group="${e(id)}" aria-pressed="${!id}">${e(label)}</button>`).join('')}</div></div>
+    <div class="template-options">${shelves.flatMap(shelf => shelf.items.map(({ id, name, category, preview }) => card(id, name, `${e(category)} · ${shop.designs[id].hidden ? 'tidak tampil di katalog' : price(id)}`, shelf.id, 'Pakai desain', preview))).join('')}${own ? '' : exclusiveTemplates.map(({ id, name, category, preview }) => card(id, name, `${e(category)} · dibuat untuk satu klien, tidak ada di katalog`, KHUSUS, 'Pakai desain', preview)).join('')}${card(CUSTOM.id, CUSTOM.name, 'Pembeli melihat statusnya dulu, sampai undangannya diterbitkan.', CUSTOM.id, 'Buat sesi custom')}</div>
   </div>`;
 }

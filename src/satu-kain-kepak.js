@@ -1,0 +1,2 @@
+// Written by tools/satu-kain/terbang.py: the moments of one wing beat, and where the body (or the feet) is in every cell.
+export const KEPAK = {"terbang":{"n":20,"kolom":4,"w":276,"h":473,"x":158.7,"y":254.3,"skala":0.46},"mendarat":{"n":16,"kolom":4,"w":268,"h":439,"x":140.4,"y":297.6,"skala":0.46},"hinggap-kiri":{"n":5,"kolom":5,"w":276,"h":278,"x":193.2,"y":189.1,"skala":0.46},"hinggap-kanan":{"n":4,"kolom":4,"w":228,"h":290,"x":66.2,"y":203.8,"skala":0.46}};

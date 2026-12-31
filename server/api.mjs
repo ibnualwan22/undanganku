@@ -7,11 +7,12 @@ import { createGoogle, googleReady } from './google.mjs';
 import { createOrdersAPI } from './orders-api.mjs';
 import { statusOf } from './orders.mjs';
 import { hariIni } from '../src/harga.js';
-import { AppError, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
+import { AppError, isEvent, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { blankRecord, findRecord, checkRevision } from './store.mjs';
 import { hashPassword, verifyPassword, createAuth } from './auth.mjs';
 import { isFrame } from '../src/photobox-bingkai.js';
-import { CUSTOM } from '../src/templates.js';
+import { CUSTOM, sebutan } from '../src/templates.js';
+import { TEMPAT_CONTOH } from '../src/satu-kain-contoh.js';
 import { storageStatus, uploadMedia } from './uploads.mjs';
 import { signDirectUpload, completeDirectUpload } from './direct-uploads.mjs';
 
@@ -34,7 +35,7 @@ async function readJSON(req) {
   }
   try { return JSON.parse((await readBody(req)).toString('utf8')); } catch(error) { if(error instanceof AppError) throw error; throw new AppError('Data JSON tidak valid.'); }
 }
-const summary=record=>({id:record.id,slug:record.slug,names:record.draft.couple.map(person=>person.name).join(' & '),date:record.draft.date,templateId:inProgress(record)?CUSTOM.id:record.draft.templateId||'floral-reverie',made:Boolean(record.custom),status:record.published?'published':inProgress(record)?'proses':'draft',revision:record.revision,updatedAt:record.updatedAt,publishedAt:record.publishedAt,responses:record.responses.length,ownerId:record.ownerId||null,fee:record.fee||null});
+const summary=record=>({id:record.id,slug:record.slug,names:sebutan(record.draft),date:record.draft.date,templateId:inProgress(record)?CUSTOM.id:record.draft.templateId||'floral-reverie',made:Boolean(record.custom),status:record.published?'published':inProgress(record)?'proses':'draft',revision:record.revision,updatedAt:record.updatedAt,publishedAt:record.publishedAt,responses:record.responses.length,ownerId:record.ownerId||null,fee:record.fee||null});
 const loopback=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 
 export async function createAPI({store,env,directory,google}) {
@@ -251,7 +252,8 @@ export async function createAPI({store,env,directory,google}) {
             if(action==='publish') {
               if(member&&inProgress(record))throw new AppError('Undangan custom diterbitkan pertama kali oleh pengelola Aksara Invitation.',403);
               const draft=validateInvitation(record.draft,id,state.assets);
-              if(current.customerId&&draft.couple.some(person=>/^Mempelai (Wanita|Pria)$/.test(person.name)||/^Nama lengkap mempelai (wanita|pria)$/.test(person.fullName)))throw new AppError('Isi nama kedua mempelai dulu sebelum menerbitkan.');
+              if(isEvent(draft)&&draft.events[0].venue===TEMPAT_CONTOH)throw new AppError('Isi nama tempat acara dulu sebelum menerbitkan.');
+              if(current.customerId&&!isEvent(draft)&&draft.couple.some(person=>/^Mempelai (Wanita|Pria)$/.test(person.name)||/^Nama lengkap mempelai (wanita|pria)$/.test(person.fullName)))throw new AppError('Isi nama kedua mempelai dulu sebelum menerbitkan.');
               if(draft.sections.gifts&&!draft.accounts.length)throw new AppError('Tambahkan rekening terlebih dahulu atau matikan bagian Hadiah digital.');
               record.published=structuredClone(draft);record.publishedAt=new Date().toISOString();setFee(state,record);
             }else record.published=null;

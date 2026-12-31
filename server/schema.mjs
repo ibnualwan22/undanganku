@@ -6,6 +6,7 @@ import { invitation } from '../src/invitation.js';
 import { ADAT } from '../src/lamiang-adat.js';
 import { isFrame } from '../src/photobox-bingkai.js';
 import { shownPhotos, validPlan } from '../src/photobox-susunan.js';
+import { contoh as contohAcara } from '../src/satu-kain-contoh.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate, getTemplate } from '../src/templates.js';
 
 export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true };
@@ -24,7 +25,15 @@ function validateTemplate(id = DEFAULT_TEMPLATE_ID) {
 
 export function newInvitation(id, templateId) {
   const template = validateTemplate(templateId);
-  return { ...structuredClone(invitation), id, templateId: template.id, demo: false, sections: { ...sectionsDefault }, coverPhoto: '', couplePhoto: invitation.gallery[0].src, decoration: template.decoration, music: { src: '', name: '', volume: 0.4 }, accounts: [], giftIntro: 'Doa dan kehadiranmu adalah hadiah terindah. Jika ingin berbagi tanda kasih, kamu dapat mengirimkannya melalui rekening berikut.', closingText: 'Terima kasih telah menjadi bagian dari perjalanan kami. Doa dan kehadiranmu adalah kebahagiaan bagi kami.', events: invitation.events.map(event => ({ ...event, mapEmbed: '' })) };
+  return { ...structuredClone(invitation), id, templateId: template.id, demo: false, sections: { ...sectionsDefault }, coverPhoto: '', couplePhoto: invitation.gallery[0].src, decoration: template.decoration, music: { src: '', name: '', volume: 0.4 }, accounts: [], giftIntro: 'Doa dan kehadiranmu adalah hadiah terindah. Jika ingin berbagi tanda kasih, kamu dapat mengirimkannya melalui rekening berikut.', closingText: 'Terima kasih telah menjadi bagian dari perjalanan kami. Doa dan kehadiranmu adalah kebahagiaan bagi kami.', events: invitation.events.map(event => ({ ...event, mapEmbed: '' })), ...(template.layout === 'acara' ? eventStart() : {}) };
+}
+/** An event starts with the words of the class it was designed for; place and photos are still to come. */
+const eventStart = () => { const { helat, date, timeZone, timeZoneLabel, events, sections } = structuredClone(contohAcara); return { helat, date, timeZone, timeZoneLabel, events: events.map(event => ({ ...event, mapEmbed: '' })), gallery: [], couplePhoto: '', story: [], closingText: '', giftIntro: '', sections: { ...sectionsDefault, ...sections } }; };
+export const isEvent = draft => getTemplate(draft?.templateId).layout === 'acara';
+/** What an event says instead of the names of a couple. */
+function eventWords(input = {}) {
+  const line = value => text(value, 60), saying = value => text(value, 400);
+  return { sapaan: line(input.sapaan) || contohAcara.helat.sapaan, atas: line(input.atas), nama: required(input.nama, 'Nama utama acara', 40), bawah: line(input.bawah), judul: [required(input.judul?.[0], 'Judul acara', 60), line(input.judul?.[1])], makna: saying(input.makna), kalimat: [saying(input.kalimat?.[0]), saying(input.kalimat?.[1])], jejak: saying(input.jejak), sifat: line(input.sifat), undang: array(input.undang, 6).map(item => ({ nama: required(item?.nama, 'Nama pihak yang mengundang', 80), ket: text(item?.ket, 160) })) };
 }
 
 export function mapEmbedURL(value) {
@@ -58,9 +67,11 @@ export function validateInvitation(input, id, assets = []) {
     return result;
   };
   const timeZone = ['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'].includes(input.timeZone) ? input.timeZone : 'Asia/Jakarta';
-  const couple = array(input.couple, 2).map((person,index) => ({ name: required(person?.name, 'Nama panggilan mempelai', 40), fullName: required(person?.fullName, 'Nama lengkap mempelai', 150), nameArabic: arabicName(person?.nameArabic), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index,isFramed(template.layout)), src: media(person?.portrait?.src) } }));
+  // An event has no couple. The fields stay filled so that the design can still be changed to a wedding.
+  const event = template.layout === 'acara', named = (value, label, max, fallback) => event ? text(value, max) || fallback : required(value, label, max);
+  const couple = array(input.couple, 2).map((person,index) => ({ name: named(person?.name, 'Nama panggilan mempelai', 40, ['Mempelai Wanita','Mempelai Pria'][index]), fullName: named(person?.fullName, 'Nama lengkap mempelai', 150, ['Nama lengkap mempelai wanita','Nama lengkap mempelai pria'][index]), nameArabic: arabicName(person?.nameArabic), family: text(person?.family, 500), portrait: { ...normalizePortrait(person?.portrait,index,isFramed(template.layout)), src: media(person?.portrait?.src) } }));
   if (couple.length !== 2) throw new AppError('Lengkapi kedua mempelai.');
-  const events = array(input.events, 8).map(event => {
+  const events = array(input.events, event ? 1 : 8).map(event => {
     const start = date(event?.start, 'Waktu mulai acara'), end = date(event?.end, 'Waktu selesai acara');
     if (Date.parse(end) <= Date.parse(start)) throw new AppError('Waktu selesai acara harus setelah waktu mulai.');
     return { title: required(event.title, 'Nama acara', 100), subtitle: text(event.subtitle,100), start, end, venue: required(event.venue, 'Nama tempat', 200), address: text(event.address,500), mapQuery: text(event.mapQuery,500), mapEmbed: mapEmbedURL(event.mapEmbed) };
@@ -70,7 +81,7 @@ export function validateInvitation(input, id, assets = []) {
   const accounts = array(input.accounts, 8).map(account => ({ bank: required(account?.bank, 'Nama bank',80), holder: required(account?.holder,'Nama pemilik rekening',150), number: required(account?.number,'Nomor rekening',40).replace(/[ -]/g,''), qr: media(account?.qr) }));
   if (accounts.some(account => !/^\d{5,30}$/.test(account.number))) throw new AppError('Nomor rekening harus berupa 5–30 digit.');
   const volume = Number(input.music?.volume ?? 0.4);
-  return { id, demo: false, templateId: template.id, couple, brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), rites: text(input.rites ?? ADAT,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), ...placed(input, 'coverCrop'), ...placed(input, 'coupleCrop'), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo), ...crop(item) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
+  return { id, demo: false, templateId: template.id, couple, ...(event || input.helat ? { helat: eventWords(input.helat || contohAcara.helat) } : {}), brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: event ? events[0].start : date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), rites: text(input.rites ?? ADAT,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), ...placed(input, 'coverCrop'), ...placed(input, 'coupleCrop'), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo), ...crop(item) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
 }
 
 export function publicInvitation(input) {
@@ -85,6 +96,7 @@ export function publicInvitation(input) {
   if (!s.map) result.events = result.events.map(event => ({ ...event, mapEmbed: '' }));
   if (!s.quote) { result.quote = ''; result.introduction = ''; }
   if (!s.closing) result.closingText = '';
+  if (isEvent(result)) { for (const key of ['couplePhoto', 'coverPhoto']) result[key] = ''; Object.assign(result, { story: [], accounts: [], giftIntro: '', quote: '', introduction: '' }); s.rsvp = s.wishes = false; } else delete result.helat;
   if (!s.rites || getTemplate(result.templateId).id !== 'lamiang') delete result.rites;
   return result;
 }
