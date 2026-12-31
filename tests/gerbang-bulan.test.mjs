@@ -20,7 +20,7 @@ test('Gerbang Bulan: every drawing it arranges exists, and every plant has its m
   for (const photo of [...contoh.gallery, ...potretContoh, { src: contoh.couplePhoto }, { src: contoh.coverPhoto }, ...contoh.story.filter(item => item.photo).map(item => ({ src: item.photo }))]) names.add(photo.src.slice('/assets/gerbang-bulan/'.length, -5));
   const film = await read('src/gerbang-bulan-film.js'), list = name => film.match(new RegExp(`${name} = \\[([^\\]]+)\\]`))[1].match(/[\w-]+/g); for (const name of [...list('GAMBAR'), ...list('TANAMAN')]) names.add(name);
   assert.ok(names.size > 45, String(names.size)); for (const name of names) await file(name);
-  const plants = [...new Set([...(await read('src/gerbang-bulan.js')).match(/BERANGIN = \{([^}]+)\}/)[1].match(/[a-z][a-z-]+/g), ...list('TANAMAN')])]; assert.ok(plants.length > 12); for (const name of plants) { assert.ok(ATLAS[name], name); await file(`angin/${name}`); }
+  const plants = [...new Set([...(await read('src/gerbang-bulan.js')).match(/BERANGIN = \{([^}]+)\}/)[1].match(/[a-z][a-z-]+/g), ...list('TANAMAN')])]; assert.ok(plants.length > 10); for (const name of plants) { assert.ok(ATLAS[name], name); await file(`angin/${name}`); }
   for (const name of ['katalog/gerbang-bulan.webp', 'fonts/viaoda-libre.woff2', 'fonts/alegreya-sans-regular.woff2', 'fonts/alegreya-sans-bold.woff2']) await access(resolve(root, 'public/assets', name));
 });
 

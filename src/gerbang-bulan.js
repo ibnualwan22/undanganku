@@ -14,7 +14,7 @@ import { escapeHTML as esc } from './utils.js';
 const FOLDER = '/assets/gerbang-bulan/', { k, hias } = alatDari(FOLDER, ATLAS), tinggi = (name, w) => w * ATLAS[name][1] / ATLAS[name][0];
 const lambang = (name, w = 20) => k(`lambang-${name}`, { w, cls: 'gm-lambang', lama: 1700 });
 // Everything with a map in angin/ grows from its root and then stands in the wind; the rest rises quietly, and a lantern is only lit.
-const BERANGIN = { rumpun: 1, sabit: .9, 'sabit-kecil': .9, pita: .8, rangkaian: .9, pembatas: .6, garis: .25, 'teratai-kiri': 1, 'teratai-kanan': 1, 'cerita-pucuk': .55, 'cerita-dahan': .7, 'cerita-ranting': .7 };
+const BERANGIN = { rumpun: 1, sabit: .9, 'sabit-kecil': .9, pita: .8, rangkaian: .9, pembatas: .6, 'teratai-kiri': 1, 'teratai-kanan': 1, 'cerita-pucuk': .55, 'cerita-dahan': .7, 'cerita-ranting': .7 };
 let tenang = () => false;
 async function gambar(holder, image, lama = 2300) {
   const name = image.getAttribute('src').slice(FOLDER.length, -5);
