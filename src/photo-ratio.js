@@ -11,7 +11,8 @@ const LAYOUT = {
 const DESIGN = {
   'monochrome-vows': { portrait: '2:3' }, 'karpet-sadu': { portrait: '2:3' }, 'tirai-maroon': { portrait: '2:3', gallery: '2:3' }, hanami: { portrait: '1:1' }, 'sungai-nil': { portrait: '2:3' },
   kelir: { coverPhoto: '4:5' }, photobox: { portrait: '1:1', couplePhoto: '3:2', coverPhoto: '3:2' },
-  'gunungan-biru': { coverPhoto: '9:16', couplePhoto: '1:1' }, 'palang-pintu': { couplePhoto: '3:4' }, 'ragi-hotang': { couplePhoto: '3:4' },
+  'gunungan-biru': { coverPhoto: '9:16', couplePhoto: '1:1' }, 'gerbang-bulan': { coverPhoto: '9:16', couplePhoto: '1:1', portrait: '1:1', gallery: '4:5' },
+  'palang-pintu': { couplePhoto: '3:4' }, 'ragi-hotang': { couplePhoto: '3:4' },
 };
 // Sharp on a phone with a dense screen, and still far below what any phone camera delivers.
 const SIZE = { '1:1': [1000, 1000], '2:3': [800, 1200], '3:4': [900, 1200], '4:5': [960, 1200], '5:6': [1000, 1200], '3:2': [1200, 800], '7:5': [1260, 900], '4:3': [1200, 900], '16:9': [1600, 900], '9:16': [1080, 1920] };

@@ -190,6 +190,13 @@ export const templates = [
     preview: '/demo/gunungan-biru',
   },
   {
+    id: 'gerbang-bulan', name: 'Gerbang Bulan', layout: 'gulir', status: 'ready', category: 'Tionghoa',
+    group: 'adat', letters: 'Viaoda Libre', short: 'Pintu burung hong terbuka, lalu nama kalian ada di bulan.',
+    description: 'Pernikahan Tionghoa Peranakan di taman malam, dengan warna burgundy, giok, dan emas. Foto kalian masuk ke gerbang bulan, sepasang burung hong menutup pintunya, lampion menyala, lalu pintunya terbuka ke telaga teratai dan bulan terbit membawa nama kalian. Sesudahnya ada pohon plum untuk cerita, kolam koi untuk doa, dan jembatan bulan saat fajar.',
+    palette: ['#6d1623', '#143c36', '#d9b166'], decoration: '', poster: '/assets/gerbang-bulan/sampul.webp',
+    preview: '/demo/gerbang-bulan',
+  },
+  {
     id: 'garden-celebration', name: 'Garden Celebration', status: 'planned',
     description: 'Burgundy, coral, peach, dan ivory dengan aksen emas. Meriah dan elegan.',
     palette: ['#6c253b', '#df876e', '#f7ebdb'],

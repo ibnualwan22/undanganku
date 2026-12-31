@@ -9,7 +9,7 @@ import { shownPhotos, validPlan } from '../src/photobox-susunan.js';
 import { contoh as contohAcara } from '../src/satu-kain-contoh.js';
 import { availableTemplates, DEFAULT_TEMPLATE_ID, findTemplate, getTemplate } from '../src/templates.js';
 
-export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true };
+export const sectionsDefault = { quote: true, couplePhoto: true, countdown: true, calendar: true, map: true, story: true, gallery: true, music: true, rsvp: true, wishes: true, gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true, xi: true };
 const FIGURES = [...VILLAGERS, ...COURTIERS];
 export class AppError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const text = (value, max = 2000) => String(value ?? '').trim().slice(0, max);
