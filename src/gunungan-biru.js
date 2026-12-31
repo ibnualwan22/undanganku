@@ -12,7 +12,7 @@ import { escapeHTML as esc } from './utils.js';
 const FOLDER = '/assets/gunungan-biru/', { k, hias } = alatDari(FOLDER, ATLAS), tinggi = (name, w) => w * ATLAS[name][1] / ATLAS[name][0];
 const lambang = (name, w = 15) => k(`lambang-${name}`, { w, cls: 'gb-lambang', lama: 1700 });
 // Everything with a map in angin/ grows from its root and then stands in the wind; the rest rises quietly.
-const BERANGIN = new Set(['rumpun', 'sabit', 'sabit-kecil', 'pita', 'rangkaian', 'pembatas', 'garis', 'cerita-pucuk', 'cerita-dahan', 'cerita-ruas', 'merak-kiri', 'merak-kanan']), KUAT = { pita: .8, 'merak-kiri': .7, 'merak-kanan': .7, 'cerita-pucuk': .7, 'cerita-dahan': .7, 'cerita-ruas': .7 };
+const BERANGIN = new Set(['rumpun', 'sabit', 'sabit-kecil', 'pita', 'rangkaian', 'pembatas', 'garis', 'cerita-pucuk', 'cerita-dahan', 'cerita-ruas', 'merak-kiri', 'merak-kanan']), KUAT = { garis: .25, pembatas: .6, sabit: .9, pita: .8, 'merak-kiri': .7, 'merak-kanan': .7, 'cerita-pucuk': .7, 'cerita-dahan': .7, 'cerita-ruas': .7 };
 let tenang = () => false;
 async function gambar(holder, image, lama = 2300) {
   const name = image.getAttribute('src').slice(FOLDER.length, -5), rises = name.startsWith('merak');

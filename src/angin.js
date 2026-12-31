@@ -1,7 +1,7 @@
 // One breeze for a whole page of plants. Every picture has a small map that says how far each spot is from its root, walking
 // along the stem: red is when that spot has grown, green how far the wind can carry it. So a root stands still, a stem bends,
 // and the flowers at its end nod last. One hidden WebGL canvas draws every plant; what comes out is copied to where it stands.
-const PAD = .07, GUST = 6.8; // room around a picture for what bends out of it; seconds from one gust to the next
+const PAD = .13, GUST = 6.2; // room around a picture for what bends out of it; seconds from one gust to the next
 let gl = null, gone = false, at = {}, sheet, folder = ''; const plants = new Map();
 
 const VERTEX = `#version 300 es
@@ -9,10 +9,10 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 const FRAGMENT = `#version 300 es
 precision highp float;uniform sampler2D uArt,uMap;uniform vec2 uSize;uniform float uBase,uTime,uGrow,uForce,uSide,uRatio;out vec4 o;
 float gust(float t){float p=mod(t,${GUST.toFixed(1)});return smoothstep(0.,1.1,p)*(1.-smoothstep(1.4,3.9,p));}
-float breeze(float t){return .34*sin(t*.93)+.2*sin(t*1.71+1.3)+gust(t)*(1.05+.3*sin(t*3.7));}
+float breeze(float t){return .34*sin(t*.93)+.2*sin(t*1.71+1.3)+gust(t)*(1.45+.38*sin(t*3.7));}
 void main(){
   vec2 uv=vec2(gl_FragCoord.x,uSize.y-gl_FragCoord.y+uBase)/uSize*${(1 + 2 * PAD).toFixed(2)}-${PAD};vec2 far=texture(uMap,clamp(uv,.004,.996)).rg;
-  float w=far.g,t=uTime-w*.55,b=breeze(t)*w*(.35+.65*w)*.05*uForce*uSide,f=w*.0021*uForce*(.6+gust(t));
+  float w=far.g,t=uTime-w*.55,b=breeze(t)*w*(.35+.65*w)*.056*uForce*uSide,f=w*.0025*uForce*(.6+1.5*gust(t));
   vec2 d=vec2(b,abs(b)*.42*w*uRatio)+f*vec2(sin(uTime*2.9+uv.x*17.+uv.y*9.),uRatio*cos(uTime*2.5+uv.x*11.-uv.y*15.));
   vec2 p=uv-d;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.){o=vec4(0.);return;}
   o=texture(uArt,p)*smoothstep(0.,.05,uGrow*1.055-texture(uMap,p).r-.001);
