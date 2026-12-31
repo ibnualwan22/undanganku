@@ -263,6 +263,7 @@ node tests/peta-browser.mjs istana
 node tests/photobox-browser.mjs
 node tests/gulir-browser.mjs       # desain adat; bisa dipisah: tambahkan tamu atau admin, dan truntum, priangan, suntiang, palang-pintu, walasuji, rwa-bhineda, ragi-hotang, atau lamiang
 node tests/satu-kain-browser.mjs   # undangan acara Satu Kain; bisa dipisah: tambahkan tamu atau admin
+node tests/gunungan-biru-browser.mjs # Gunungan Biru: film pembuka, angin, foto sampul; bisa dipisah: tambahkan tamu atau admin
 node tests/immersive-browser.mjs   # desain 3D, Taman Melati, dan Hanami; bisa diuji satu: tambahkan karpet-sadu
 ```
 
