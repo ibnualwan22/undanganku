@@ -1,3 +1,5 @@
+import { judulHelat } from './helat.js';
+
 export const DEFAULT_TEMPLATE_ID = 'floral-reverie';
 /** An invitation made to order. It is sold and listed like a design, but has none until somebody has made it. */
 export const CUSTOM = { id: 'custom', name: 'Custom', category: 'Dibuat khusus', letters: 'DM Sans', short: 'Kami rancang dari tema, warna, dan cerita kalian sendiri.', preview: '' };
@@ -186,6 +188,12 @@ export const templates = [
     palette: ['#6c253b', '#df876e', '#f7ebdb'],
   },
   {
+    id: 'satu-kain', name: 'Satu Kain', layout: 'acara', status: 'khusus', category: 'Acara',
+    description: 'Dibuat untuk Muwadda’ah Anfa’. Satu kain batik yang selesai dalam satu malam: bunga angkatan dilukis, pohon mekar, kain digelar menuju bintang, lalu kembang api dari motif yang sama.',
+    palette: ['#041659', '#f0f1f3', '#ebae07'], decoration: '', poster: '/assets/katalog/satu-kain.webp',
+    preview: '/demo/satu-kain',
+  },
+  {
     id: 'lilac-romance', name: 'Lilac Romance', status: 'planned',
     description: 'Ungu, mauve, dan pink dengan rangkaian bunga bertingkat. Romantis dan lembut.',
     palette: ['#695179', '#bc92b4', '#f6e7ee'],
@@ -193,9 +201,12 @@ export const templates = [
 ];
 
 export const availableTemplates = templates.filter(template => template.status === 'ready');
+/** Designs made for one client. They work like any other, but only the office can choose them and no list offers them. */
+export const exclusiveTemplates = templates.filter(template => template.status === 'khusus');
+const usable = [...availableTemplates, ...exclusiveTemplates];
 /** What something sold is called: a design, or an invitation made to order. */
 export const findOffer = id => id === CUSTOM.id ? CUSTOM : findTemplate(id);
-export function findTemplate(id) { return availableTemplates.find(template => template.id === id); }
+export function findTemplate(id) { return usable.find(template => template.id === id); }
 export function getTemplate(id) { return findTemplate(id) || findTemplate(DEFAULT_TEMPLATE_ID); }
 
 export function decorationForTemplate(currentDecoration, nextTemplateId) {
@@ -203,3 +214,5 @@ export function decorationForTemplate(currentDecoration, nextTemplateId) {
   return currentDecoration == null || availableTemplates.some(template => template.decoration && template.decoration === currentDecoration)
     ? getTemplate(nextTemplateId).decoration : currentDecoration;
 }
+/** What an invitation is called in lists: the couple, or the name of the event. */
+export const sebutan = draft => getTemplate(draft.templateId).layout === 'acara' ? judulHelat(draft.helat) : draft.couple.map(person => person.name).join(' & ');

@@ -6,6 +6,7 @@ const LAYOUT = {
   immersive: { gallery: '3:4', portrait: '3:4' },
   peta: { gallery: '5:6', portrait: '4:5' },
   gulir: { gallery: '2:3', couplePhoto: '2:3', portrait: '2:3', story: '4:3' },
+  acara: { gallery: '7:5' },
 };
 const DESIGN = {
   'monochrome-vows': { portrait: '2:3' }, 'karpet-sadu': { portrait: '2:3' }, 'tirai-maroon': { portrait: '2:3', gallery: '2:3' }, hanami: { portrait: '1:1' }, 'sungai-nil': { portrait: '2:3' },
@@ -13,7 +14,7 @@ const DESIGN = {
   'palang-pintu': { couplePhoto: '3:4' }, 'ragi-hotang': { couplePhoto: '3:4' },
 };
 // Sharp on a phone with a dense screen, and still far below what any phone camera delivers.
-const SIZE = { '1:1': [1000, 1000], '2:3': [800, 1200], '3:4': [900, 1200], '4:5': [960, 1200], '5:6': [1000, 1200], '3:2': [1200, 800], '4:3': [1200, 900], '16:9': [1600, 900], '9:16': [1080, 1920] };
+const SIZE = { '1:1': [1000, 1000], '2:3': [800, 1200], '3:4': [900, 1200], '4:5': [960, 1200], '5:6': [1000, 1200], '3:2': [1200, 800], '7:5': [1260, 900], '4:3': [1200, 900], '16:9': [1600, 900], '9:16': [1080, 1920] };
 
 /** The ratio for a field ('gallery', 'couplePhoto', 'coverPhoto', 'portrait' or 'story') of a design; '' when the design does not show it. */
 export const ratioFor = ({ id, layout = 'classic' }, field) => DESIGN[id]?.[field] ?? LAYOUT[layout]?.[field] ?? '';

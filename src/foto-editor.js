@@ -101,7 +101,7 @@ export function createPhotoEditor({ root, icon, notify, draft, recordId, changed
     try {
       for (const [n, file] of files.entries()) {
         const which = files.length > 1 ? `foto ${n + 1} dari ${files.length}` : 'foto', { url } = await send(file, 'image', percent => report(percent === 100 ? 'Menyimpan foto…' : `Mengunggah ${which}, ${percent}%`)); local.set(url, copies[n]);
-        if (many) { draft().gallery.push({ src: url, alt: 'Foto pasangan', caption: '' }); adding.shift(); } else { write(draft(), path, url); if (place) forget(place); else { const photo = draft().gallery[path.split('.')[1]]; for (const key of ['x', 'y', 'zoom']) delete photo[key]; } waiting.delete(path); } changed();
+        if (many) { draft().gallery.push({ src: url, alt: template().layout === 'acara' ? 'Foto kami' : 'Foto pasangan', caption: '' }); adding.shift(); } else { write(draft(), path, url); if (place) forget(place); else { const photo = draft().gallery[path.split('.')[1]]; for (const key of ['x', 'y', 'zoom']) delete photo[key]; } waiting.delete(path); } changed();
       }
       // Whoever adds a photo wants it seen.
       const section = many || sheet ? 'gallery' : place.section, back = section && !draft().sections[section]; if (back) draft().sections[section] = true;

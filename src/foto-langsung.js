@@ -35,6 +35,8 @@ export function siapkan(data) {
 
 export async function mulai({ data, walk, buka, peta }) {
   const { layout = 'classic' } = getTemplate(data.templateId), places = new Map(tempatFoto(data).map(place => [place.id, { ...place, kosong: isEmpty(fotoDi(data, place)), at: posisiDi(data, place) }]));
+  // One frame that shows the photos in turn, with small ones below to choose from.
+  const korsel = layout === 'gulir' || layout === 'acara';
   let now = null, engine = null, parts = null, opened = false, drag = null, playing = false; const fingers = new Map();
   const marked = id => [...document.querySelectorAll(`[data-tempat="${id}"]`)], seen = img => { const box = img.parentElement.getBoundingClientRect(); return box.width > 4 && box.height > 4 && (!img.checkVisibility || img.parentElement.checkVisibility({ checkVisibilityCSS: true })); };
   // The same photo can hang in several places; the largest one on the screen is the one being arranged.
@@ -71,7 +73,7 @@ export async function mulai({ data, walk, buka, peta }) {
       if (made !== true) { engine = made; if (engine.world.foto) parts ||= { ...await import('./scene-parts.js'), T: (await import('./scene-engine.js')).T }; } await frames(3); if (made === true || kind === 'galeri' && i >= WALL) center(id);
     } else {
       const top = kind === 'cover' || layout === 'portrait' && kind === 'potret'; if (top && layout === 'gulir') return false;
-      if (top) scrollTo({ top: 0, behavior: 'instant' }); else { if (!opened) { opened = true; buka('#invitation-content'); await wait(60); } if (layout === 'gulir' && kind === 'galeri') turn(i); await frames(2); center(id); await frames(2); center(id); }
+      if (top) scrollTo({ top: 0, behavior: 'instant' }); else { if (!opened) { opened = true; buka('#invitation-content'); await wait(60); } if (korsel && kind === 'galeri') turn(i); await frames(2); center(id); await frames(2); center(id); }
     }
     pick(id); return true;
   }
@@ -98,7 +100,7 @@ export async function mulai({ data, walk, buka, peta }) {
   async function measure() { const { id } = now; for (let n = 0; n < 40 && now?.id === id; n++) { const natural = size(), at = rect(); if (natural?.[0] && at) { studio()?.ukuran(id, natural, now.img && getComputedStyle(now.img).width === `${at.width * 2}px` ? [at.width * 2, at.height] : [at.width, at.height]); return; } await wait(100); } }
   /** New words under a photo. False when the design has no line for them yet, so the page has to be drawn again. */
   function keterangan(id, text) {
-    const img = marked(id)[0], line = img?.closest('[data-gallery]')?.querySelector('.gallery-caption') || (layout === 'gulir' ? document.querySelector('.gl-keterangan') : layout === 'immersive' ? (img?.closest('.im-slide') || document.querySelector(`[data-stop="${id}"]`))?.querySelector('.im-caption') : null);
+    const img = marked(id)[0], line = img?.closest('[data-gallery]')?.querySelector('.gallery-caption') || (layout === 'gulir' ? document.querySelector('.gl-keterangan') : layout === 'acara' ? document.querySelector('.sk-keterangan') : layout === 'immersive' ? (img?.closest('.im-slide') || document.querySelector(`[data-stop="${id}"]`))?.querySelector('.im-caption') : null);
     if (line) line.textContent = text; return Boolean(line);
   }
 
@@ -125,7 +127,7 @@ export async function mulai({ data, walk, buka, peta }) {
   listen('dragstart', stop); listen('submit', stop);
   listen('click', event => {
     if (!event.isTrusted) return; stop(event); if (playing) { playing = false; return; } const hit = under(event.clientX, event.clientY); if (!hit) return;
-    if (hit.id !== now?.id) { if (layout === 'gulir' && hit.id.startsWith('galeri')) { turn(Number(hit.id.split('-')[1])); hit.img = null; } pick(hit.id, hit.img); studio()?.pilih(hit.id); } if (places.get(hit.id).kosong) studio()?.minta(hit.id);
+    if (hit.id !== now?.id) { if (korsel && hit.id.startsWith('galeri')) { turn(Number(hit.id.split('-')[1])); hit.img = null; } pick(hit.id, hit.img); studio()?.pilih(hit.id); } if (places.get(hit.id).kosong) studio()?.minta(hit.id);
   });
 
   window.fotoLangsung = { ke, ganti, atur, kabar: say, keterangan, get kini() { return now?.id; } };

@@ -120,6 +120,7 @@ Klik **Buat undangan → Pilih desain → Gunakan desain**. Tombol **Preview** m
 - **Rwa Bhineda:** pernikahan adat Bali sebagai lukisan di atas kain. Tengah malam, leak dan barong mengintip dari balik candi bentar; saat dibuka, kedua belahannya bergeser dan pagi di kaki Gunung Agung terlihat. Atap meru turun satu per satu, rahang barong mengatup setiap detik, penari legong melirik, dan kulkul dipukul untuk tamu yang hadir. Nama lengkap mempelai juga ditulis dalam aksara Bali. Leak bisa dimatikan dari admin.
 - **Ragi Hotang:** pernikahan adat Batak Toba sebagai buku pop-up dari kertas di tepi Danau Toba. Ulos yang menutup layar terangkat, lalu bukit, pohon, dan rumah bolon berdiri satu per satu. Solu berlayar dari babak ke babak dengan muatan yang bertambah, satu gendang taganing dipukul setiap detik, dan beras ditaburkan untuk tamu yang hadir. Nama lengkap mempelai juga ditulis dalam aksara Batak.
 - **Lamiang:** pernikahan adat Dayak Ngaju yang seluruhnya dirangkai dari manik. Tiga benang di gapura putus, lalu setiap gambar terisi butir demi butir. Dua untaian dari foto mempelai bertemu di satu lamiang merah, menyusuri sungai di bagian cerita, dan menjadi kalung di penutup. Tamu yang hadir menambahkan satu manik di tali keluarga. Urutan upacara adatnya bisa diubah atau disembunyikan di admin.
+- **Satu Kain** (khusus klien, tidak ada di katalog): undangan acara, bukan pernikahan, dibuat untuk muwadda'ah Anfa'. Bunga dicanting di sampul, pewarna biru naik menjadi malam, kain bermotif tergelar sampai ke bintang, lalu kainnya penuh dan kembang api mekar. Hanya admin yang bisa memakainya, di **Pilih desain → Khusus klien**.
 - **Garden Celebration** dan **Lilac Romance:** tercatat sebagai **Dalam rencana**, belum dapat dipilih.
 
 Preview Sunset Bloom tersedia di `/demo/sunset-bloom`; Champagne Vows di `/demo/champagne-vows`; Karpet Sadu di `/demo/karpet-sadu`; Tirai Maroon di `/demo/tirai-maroon`; Taman Melati di `/demo/taman-melati`; Hanami di `/demo/hanami`; Sungai Nil di `/demo/sungai-nil`; Kelir di `/demo/kelir`; Kampung Hajatan di `/demo/kampung`; Pesta Istana di `/demo/istana`; Photobox di `/demo/photobox`; Truntum di `/demo/truntum`; Priangan di `/demo/priangan`; Suntiang di `/demo/suntiang`; Palang Pintu di `/demo/palang-pintu`; Walasuji di `/demo/walasuji`; Rwa Bhineda di `/demo/rwa-bhineda`; Ragi Hotang di `/demo/ragi-hotang`; Lamiang di `/demo/lamiang`. Cara mengisi nama Arab dan cara kerja kedua desain 3D ada di `docs/immersive-design.md`; Taman Melati di `docs/taman-design.md`; Hanami di `docs/hanami-design.md`; Sungai Nil di `docs/nil-design.md`; Kelir di `docs/kelir-design.md`; Kampung Hajatan di `docs/kampung-design.md`; Pesta Istana di `docs/istana-design.md`; Photobox di `docs/photobox-design.md`; Truntum, dan cara menambah adat lain, di `docs/truntum-design.md`. Semua template menggunakan struktur isi yang sama, termasuk opsi komponen, foto, musik, peta, rekening, dan tautan tamu. Pada editor admin **Pasangan & teks → Desain undangan**, desain bisa diganti tanpa mengisi ulang konten. Dekorasi bawaan mengikuti template; dekorasi unggahan sendiri atau dekorasi yang sengaja dikosongkan dipertahankan. **Simpan draft** memperbarui preview, lalu **Perbarui terbitan** untuk menerapkan desain bagi tamu.
@@ -261,6 +262,7 @@ node tests/peta-browser.mjs kampung
 node tests/peta-browser.mjs istana
 node tests/photobox-browser.mjs
 node tests/gulir-browser.mjs       # desain adat; bisa dipisah: tambahkan tamu atau admin, dan truntum, priangan, suntiang, palang-pintu, walasuji, rwa-bhineda, ragi-hotang, atau lamiang
+node tests/satu-kain-browser.mjs   # undangan acara Satu Kain; bisa dipisah: tambahkan tamu atau admin
 node tests/immersive-browser.mjs   # desain 3D, Taman Melati, dan Hanami; bisa diuji satu: tambahkan karpet-sadu
 ```
 
@@ -301,6 +303,8 @@ src/walasuji*.js, src/walasuji.css      Walasuji (adat Bugis-Makassar): susunan,
 src/rwa-bhineda*.js, src/rwa-bhineda.css  Rwa Bhineda (adat Bali): susunan, kata, warna, dan contoh
 src/ragi-hotang*.js, src/ragi-hotang.css  Ragi Hotang (adat Batak Toba): susunan, kata, umpasa, warna, dan contoh
 src/lamiang*.js, src/lamiang.css          Lamiang (adat Dayak Ngaju): susunan, kata, urutan adat, warna, dan contoh
+src/satu-kain*.js, src/satu-kain.css      Satu Kain (undangan acara): susunan, gerak, warna, dan contoh
+src/helat.js                              Kata-kata undangan acara, dan penulisan malam hari berikutnya
 src/manik.js                              Gerak manik Lamiang: komponen yang diuntai, benang gapura, dan untaian sepanjang halaman
 src/naik.js                             Gerak muncul Walasuji dan Rwa Bhineda: komponen naik lembut ke tempatnya
 src/sutra.js, src/lontara.js            Tirai dan bendera yang tertiup angin, dan alih aksara Lontara
@@ -348,6 +352,7 @@ docs/walasuji-design.md                 Keputusan desain Walasuji
 docs/rwa-bhineda-design.md              Keputusan desain Rwa Bhineda, termasuk pilihan leak
 docs/ragi-hotang-design.md              Keputusan desain Ragi Hotang, dan umpasa yang perlu diperiksa
 docs/lamiang-design.md                  Keputusan desain Lamiang, dan hal yang perlu diperiksa orang Dayak Ngaju
+docs/satu-kain-design.md                Keputusan desain Satu Kain, dan hal yang perlu dipastikan dengan klien
 tools/scene/                            Alat pengembang adegan 3D
 tools/taman/                            Alat pemotong gambar Taman Melati
 tools/hanami/, tools/cutout.py          Alat pemotong gambar Hanami dan bagian bersama
@@ -362,6 +367,7 @@ tools/walasuji/                         Alat pemotong gambar Walasuji
 tools/rwa-bhineda/                      Alat pemotong gambar Rwa Bhineda
 tools/ragi-hotang/                      Alat pemotong gambar Ragi Hotang
 tools/lamiang/                          Alat pemotong gambar Lamiang
+tools/satu-kain/                        Alat pemotong gambar Satu Kain
 docs/assets.md                          Sumber aset dan prompt ilustrasi
 ```
 

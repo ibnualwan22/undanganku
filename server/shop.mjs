@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { AppError } from './schema.mjs';
 import { angka, denganKode, hariIni, potongan, rupiah, setelanAwal, SISA, tanggal } from '../src/harga.js';
-import { availableTemplates, CUSTOM, findOffer } from '../src/templates.js';
+import { availableTemplates, CUSTOM, exclusiveTemplates, findOffer } from '../src/templates.js';
 
 export const text = (value, max) => String(value ?? '').trim().slice(0, max);
 export const day = value => { const result = text(value, 10); if (result && (!/^\d{4}-\d{2}-\d{2}$/.test(result) || !Number.isFinite(Date.parse(result)))) throw new AppError('Tanggal tidak valid.'); return result; };
@@ -57,8 +57,8 @@ export function saveFeatured(state, input) {
   if (input?.on === true && !items.length) throw new AppError('Pilih minimal satu desain untuk disorot.');
   state.settings.featured = { on: input?.on === true, title: text(input?.title, 60), intro: text(input?.intro, 160), until: day(input?.until), items };
 }
-/** Designs that are not in the catalogue are for the admin alone, such as one that was made for a single couple. */
-export const hiddenDesigns = state => Object.entries(state?.settings.shop.designs || {}).filter(([, item]) => item.hidden).map(([id]) => id);
+/** Designs that are not in the catalogue are for the admin alone, and so are those that were made for a single client. */
+export const hiddenDesigns = state => [...Object.entries(state?.settings.shop.designs || {}).filter(([, item]) => item.hidden).map(([id]) => id), ...exclusiveTemplates.map(({ id }) => id)];
 /** Something a visitor may order right now, or nothing. */
 export const onSale = ({ shop }, id) => id === CUSTOM.id ? shop.custom.on ? CUSTOM : null : shop.designs[id] && !shop.designs[id].hidden ? findOffer(id) : null;
 

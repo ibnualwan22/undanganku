@@ -38,11 +38,12 @@ function tick(now) {
 export async function batik(holder, image, duration = 2300) {
   let parts; const done = () => holder.classList.add('jadi');
   try { [parts] = await Promise.all([prepare(image.currentSrc || image.src), image.complete && image.naturalWidth ? null : image.decode()]); } catch { done(); return; }
-  const box = { w: holder.offsetWidth, h: holder.offsetHeight }, scale = Math.min(2, window.devicePixelRatio || 1, 1100 / Math.max(box.w, 1));
+  // A very large piece may be drawn a little coarser (`--tajam`): the picture that takes over afterwards is always sharp.
+  const look = getComputedStyle(holder), box = { w: holder.offsetWidth, h: holder.offsetHeight }, scale = Math.min(Number(look.getPropertyValue('--tajam')) || 2, window.devicePixelRatio || 1, 1100 / Math.max(box.w, 1));
   if (!box.w || !box.h) { done(); return; }
   const stage = sheet(box.w * scale, box.h * scale), show = stage.getContext('2d'), layer = sheet(stage.width, stage.height), work = layer.getContext('2d');
   const line = sheet(Math.min(stage.width, parts.outline.width), Math.min(stage.height, parts.outline.height)), tint = line.getContext('2d');
-  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; const look = getComputedStyle(holder), soft = Number(look.getPropertyValue('--serap')) || .13; tint.fillStyle = look.getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
+  tint.drawImage(parts.outline, 0, 0, line.width, line.height); tint.globalCompositeOperation = 'source-in'; const soft = Number(look.getPropertyValue('--serap')) || .13; tint.fillStyle = look.getPropertyValue('--tinta').trim() || '#5c341c'; tint.fillRect(0, 0, line.width, line.height);
   const mask = sheet(parts.width, parts.height), masker = mask.getContext('2d'), grain = masker.createImageData(parts.width, parts.height);
   const pass = (source, when, progress, soft) => {
     const front = progress * (1 + soft) * 255, slope = 1 / soft; for (let i = 0, j = 3; i < when.length; i++, j += 4) grain.data[j] = (front - when[i]) * slope;

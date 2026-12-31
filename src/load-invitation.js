@@ -2,6 +2,7 @@ import { normalizePortrait, portraitDemoAssets } from './portraits.js';
 import { invitation } from './invitation.js';
 import { escapeHTML } from './utils.js';
 import { findTemplate, getTemplate } from './templates.js';
+import { HELAT } from './helat.js';
 export const route=location.pathname.match(/^\/(u|preview)\/([a-zA-Z0-9-]+)$/);
 export const isLive=route?.[1]==='u';
 export const isPreview=route?.[1]==='preview';
@@ -42,6 +43,7 @@ export async function loadInvitation(){
       const {contoh,potretContoh}=await import(`./${template.id}-contoh.js`);
       Object.assign(data,contoh);data.couple.forEach((person,index)=>{person.portrait=potretContoh[index];});
     }
+    if(template.layout==='acara')Object.assign(data,(await import(`./${template.id}-contoh.js`)).contoh);
     if(template.layout==='portrait'){
       data.couple[0].name='Alya';data.couple[0].fullName='Alya Putri';data.couple[1].name='Raka';data.couple[1].fullName='Raka Pratama';
       data.couple[0].portrait={src:portraitDemoAssets[0],x:8,y:42,zoom:1.05};
@@ -61,6 +63,8 @@ export async function loadInvitation(){
   data.couplePhoto??=data.gallery?.[0]?.src||'';
   data.coverPhoto??='';data.decoration??=getTemplate(data.templateId).decoration;data.accounts??=[];
   data.music??={src:'',volume:0.4,name:''};
+  // Words of an event stay with a draft when its design changes, but only an event design shows them.
+  if(getTemplate(data.templateId).layout==='acara')data.helat={...HELAT,...data.helat};else delete data.helat;
   if(studio)(await import('./foto-langsung.js')).siapkan(data);
   return data;
 }

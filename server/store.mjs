@@ -1,7 +1,7 @@
 import { readFile, mkdir, writeFile, rename, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { newInvitation, AppError } from './schema.mjs';
+import { newInvitation, AppError, isEvent } from './schema.mjs';
 import { withDefaults } from './members.mjs';
 import { CUSTOM, findTemplate } from '../src/templates.js';
 
@@ -15,7 +15,7 @@ export function blankRecord(templateId, ownerId = null, customerId = null, brief
   const made = templateId === CUSTOM.id, id = randomUUID(), now = new Date().toISOString(), draft = newInvitation(id, made ? undefined : templateId);
   draft.couple = [{name:'Mempelai Wanita',fullName:'Nama lengkap mempelai wanita',family:''},{name:'Mempelai Pria',fullName:'Nama lengkap mempelai pria',family:''}];
   Object.assign(draft, { gallery:[], couplePhoto:'', story:[] });
-  draft.sections.story = false; draft.sections.gallery = Boolean(findTemplate(draft.templateId)?.sheets);
+  draft.sections.story = false; draft.sections.gallery = Boolean(findTemplate(draft.templateId)?.sheets) || isEvent(draft);
   return { id, slug:`undangan-${id.slice(0,8)}`, revision:1, createdAt:now, updatedAt:now, publishedAt:null, draft, published:null, responses:[], ...(ownerId ? {ownerId} : {}), ...(customerId ? {customerId} : {}), ...(made ? {custom:{brief, eta:'', note:'', price:null}} : {}) };
 }
 export const isEmptyState = state => !state.admin && !state.assets.length && !state.invitations.length;
