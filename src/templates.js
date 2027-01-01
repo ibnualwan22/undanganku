@@ -183,6 +183,13 @@ export const templates = [
     preview: '/demo/lentera-ramadhan',
   },
   {
+    id: 'kaligrafi-arab', name: 'Kaligrafi Arab', layout: 'gulir', status: 'ready', category: 'Arab', arabic: true,
+    group: 'arab', letters: 'Aref Ruqaa', short: 'Tinta merembes, bunga emas tergambar, dan kaligrafi Arab.',
+    description: 'Undangan bernuansa Arab penuh (RTL) di atas marmer hitam berurat emas dan kubah kertas mutiara. Sampul monogram kaligrafi terbuka lewat rembesan tinta basah, bunga magnolia garis emas tergambar ujung demi ujung, dilengkapi kartu peta berkompas dengan QR otomatis, dan setiap doa memekarkan bunga emas serta dicap segel lilin emas.',
+    palette: ['#101010', '#eceae4', '#d4b475'], decoration: '', poster: '/assets/kaligrafi-arab/sampul.webp',
+    preview: '/demo/kaligrafi-arab',
+  },
+  {
     id: 'gunungan-biru', name: 'Gunungan Biru', layout: 'gulir', status: 'ready', category: 'Floral',
     group: 'bunga', letters: 'IM Fell', short: 'Foto kalian masuk ke gunungan, lalu pintunya terbuka.',
     description: 'Lukisan porselen biru dan emas. Foto kalian masuk ke dalam gunungan, sepasang merak menutup pintunya, pohon emas dan anggrek tumbuh, lalu pintunya terbuka ke air terjun yang mengalir. Halaman sesudahnya tenang, dengan anggrek yang bergoyang kena angin.',
