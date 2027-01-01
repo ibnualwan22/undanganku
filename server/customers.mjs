@@ -3,7 +3,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hashPassword, verifyPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
-import { phoneNumber, usernameTaken } from './members.mjs';
+import { makeBuyerUsername, phoneNumber, usernameTaken } from './members.mjs';
 
 const DAY = 86400_000, MAX = 5000;
 const text = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -66,7 +66,7 @@ function reachable(state, record, memberId) {
 }
 export async function resetCustomer(state, record, memberId = null) {
   const customer = reachable(state, record, memberId), password = randomBytes(9).toString('base64url');
-  if (!customer.username) do customer.username = 'aksara-' + randomBytes(4).toString('hex'); while (state.customers.some(item => item !== customer && item.username === customer.username));
+  if (!customer.username) customer.username = makeBuyerUsername(state, customer.name);
   Object.assign(customer, { password: await hashPassword(password, 8), enabled: true }); customer.version++;
   return { username: customer.username, password };
 }

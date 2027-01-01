@@ -28,3 +28,51 @@ export function coupleArabic(couple) {
   return names.length === 2 && names.every(isArabic) ? [names[0], withWaw(names[1])] : null;
 }
 
+const EASTERN_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+/** Converts ASCII digits 0-9 into Eastern Arabic numerals ٠-٩. */
+export const toEasternArabic = value => String(value ?? '').replace(/\d/g, d => EASTERN_DIGITS[d]);
+
+function firstArabicLetter(raw) {
+  const text = String(raw || '').trim();
+  if (!isArabic(text)) return '';
+  const letters = [...text].filter(ch => LETTER.test(ch));
+  if (!letters.length) return '';
+  // Skip the Arabic definite article "ال" when another letter follows (e.g. "الحسن" -> "ح").
+  if (letters.length > 2 && ALEF.test(letters[0]) && letters[1] === 'ل') return letters[2];
+  return letters[0];
+}
+
+/** Derives a 2-letter monogram from the couple's Arabic names (or Latin initials as fallback). */
+export function arabicMonogram(couple = []) {
+  const ar = [0, 1].map(i => firstArabicLetter(couple[i]?.nameArabic));
+  if (ar[0] && ar[1]) return { letters: ar, arabic: true };
+  return {
+    letters: [0, 1].map(i => (String(couple[i]?.name || '').trim()[0] || 'A').toUpperCase()),
+    arabic: false,
+  };
+}
+
+/** Formats an ISO date into an Arabic Gregorian date with Eastern Arabic numerals. */
+export function formatDateArabic(value, timeZone = 'Asia/Jakarta') {
+  try {
+    const out = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone,
+    }).format(new Date(value));
+    return toEasternArabic(out);
+  } catch {
+    return toEasternArabic(value);
+  }
+}
+
+/** Formats an ISO timestamp into 24-hour Arabic time (e.g. ٠٨:٠٠). */
+export function formatTimeArabic(value, timeZone = 'Asia/Jakarta') {
+  try {
+    const out = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-arab', {
+      hour: '2-digit', minute: '2-digit', hour12: false, timeZone,
+    }).format(new Date(value));
+    return toEasternArabic(out);
+  } catch {
+    return toEasternArabic(value);
+  }
+}
+

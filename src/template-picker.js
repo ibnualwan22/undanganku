@@ -3,14 +3,14 @@ import { CUSTOM, exclusiveTemplates } from './templates.js';
 import { escapeHTML as e } from './utils.js';
 
 const KHUSUS = 'khusus';
-export const cover = id => `/assets/katalog/${id}.webp`;
+export const cover = (id, settings) => settings?.templates?.[id]?.cover || `/assets/katalog/${id}.webp`;
 
 /** Choosing a design for a new invitation: the same covers and categories as the public catalogue. */
 export function templatePicker(settings, member, own) {
   const { shop } = settings, price = id => { const at = hargaKini(settings, id, member); return at ? rupiah(at.now) : 'Belum ada harga'; };
   const shelves = etalase(shop).map(shelf => ({ ...shelf, items: shelf.items.filter(({ id }) => !own || !shop.designs[id].hidden) })).filter(shelf => shelf.items.length);
   const card = (id, name, note, group, action, preview = '') => `<article class="template-option" data-template-card="${id}" data-group="${e(group)}">
-      ${preview ? `<a href="${preview}" target="_blank" rel="noopener" aria-label="Coba ${e(name)} (tab baru)">` : '<span class="gambar">'}<img src="${cover(id)}" width="600" height="800" alt="" loading="lazy"/>${preview ? '</a>' : '</span>'}
+      ${preview ? `<a href="${preview}" target="_blank" rel="noopener" aria-label="Coba ${e(name)} (tab baru)">` : '<span class="gambar">'}<img src="${e(cover(id, settings))}" width="600" height="800" alt="" loading="lazy"/>${preview ? '</a>' : '</span>'}
       <h2>${e(name)}</h2><p>${note}</p>
       <div><button class="studio-button primary" data-action="choose-template" data-template="${id}">${action}</button></div>
     </article>`;

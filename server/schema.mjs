@@ -51,14 +51,15 @@ export function mapEmbedURL(value) {
 const crop = photo => Object.fromEntries([['x', 0, 100], ['y', 0, 100], ['zoom', 1, 3]].filter(([key]) => typeof photo?.[key] === 'number' && Number.isFinite(photo[key])).map(([key, min, max]) => [key, Math.min(max, Math.max(min, photo[key]))]));
 const placed = (input, key) => { const at = crop(input[key]); return Object.keys(at).length ? { [key]: at } : {}; };
 
-export function validateInvitation(input, id, assets = []) {
+export function validateInvitation(input, id, assets = [], extraStock = []) {
   if (!input || typeof input !== 'object') throw new AppError('Isi undangan tidak valid.');
   const template = validateTemplate(input.templateId);
   const media = (value, kind = 'image') => {
     const url = text(value, 2000);
     if (!url) return '';
-    const stock = kind === 'image' && [...availableTemplates.map(template => template.decoration),...portraitDemoAssets,'/assets/wedding-garden.jpg','/assets/wedding-moment.jpg','/assets/wedding-details.jpg'].includes(url);
-    if (!stock && !assets.some(asset => asset.url === url && asset.kind === kind)) throw new AppError('Media harus diunggah melalui halaman admin terlebih dahulu.');
+    const stock = kind === 'image' && [...availableTemplates.map(template => template.decoration),...portraitDemoAssets,'/assets/wedding-garden.jpg','/assets/wedding-moment.jpg','/assets/wedding-details.jpg',...extraStock].includes(url);
+    const extraAudio = kind === 'audio' && extraStock.includes(url);
+    if (!stock && !extraAudio && !assets.some(asset => asset.url === url && asset.kind === kind)) throw new AppError('Media harus diunggah melalui halaman admin terlebih dahulu.');
     return url;
   };
   const date = (value, label) => {
@@ -82,6 +83,12 @@ export function validateInvitation(input, id, assets = []) {
   if (accounts.some(account => !/^\d{5,30}$/.test(account.number))) throw new AppError('Nomor rekening harus berupa 5–30 digit.');
   const volume = Number(input.music?.volume ?? 0.4);
   return { id, demo: false, templateId: template.id, couple, ...(event || input.helat ? { helat: eventWords(input.helat || contohAcara.helat) } : {}), brideFigure: input.brideFigure === 'hair' ? 'hair' : 'hijab', date: event ? events[0].start : date(input.date, 'Tanggal pernikahan'), timeZone, timeZoneLabel: {'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[timeZone], location: text(input.location,200), defaultGuest: text(input.defaultGuest,100) || 'Tamu Undangan', quote: text(input.quote,1500), introduction: text(input.introduction,2500), closingText: text(input.closingText,2500), giftIntro: text(input.giftIntro,1500), rites: text(input.rites ?? ADAT,1500), sections, coverPhoto: media(input.coverPhoto), couplePhoto: media(input.couplePhoto), ...placed(input, 'coverCrop'), ...placed(input, 'coupleCrop'), decoration: media(input.decoration), music: { src: media(input.music?.src,'audio'), name: text(input.music?.name,200), volume: Number.isFinite(volume) ? Math.min(1,Math.max(0,volume)) : 0.4 }, events, story: array(input.story,12).map(item => ({ year: text(item?.year,40), title: required(item?.title,'Judul cerita',150), text: text(item?.text,2500), ...(item?.photo ? { photo: media(item.photo), ...crop(item) } : {}) })), gallery: array(input.gallery,30).map(photo => ({ src: media(photo?.src), alt: text(photo?.alt,200), caption: text(photo?.caption,250), ...crop(photo) })).filter(photo => photo.src), ...(validPlan(input.galleryPlan) ? { galleryPlan: input.galleryPlan } : {}), accounts };
+}
+
+export function validateSampleWishes(list) {
+  return array(list, 20)
+    .map(item => ({ name: text(item?.name, 80), message: text(item?.message, 500) }))
+    .filter(item => item.name && item.message);
 }
 
 export function publicInvitation(input) {

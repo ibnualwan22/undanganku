@@ -124,22 +124,24 @@ test('admin integration: authenticated editing, uploads, publication, persistenc
       assert.equal((await request(`/api/invitations/${record.slug}`,{auth:false})).data.couple[0].name,published.couple[0].name);
       const renamed={...record,slug:'tautan-lain'};assert.equal((await request(`/api/admin/invitations/${record.id}`,{method:'PUT',body:renamed})).status,400);
     });
-    await t.test('RSVP stored once, wishes require moderation, attendance remains private',async()=>{
+    await t.test('RSVP stored once, wishes publish automatically until switched off, attendance remains private',async()=>{
       const body={submissionId:randomUUID(),name:'Tamu Pengujian',attendance:'yes',guests:2,message:'Selamat!',website:''};
       const path=`/api/invitations/${record.slug}`;
       assert.equal((await request(path+'/rsvp',{method:'POST',body,auth:false})).status,201);
       assert.equal((await request(path+'/rsvp',{method:'POST',body,auth:false})).status,201);
-      assert.equal((await request(path+'/wishes',{auth:false})).data.wishes.length,0);
-      const responses=(await request(`/api/admin/invitations/${record.id}/responses`)).data.responses;assert.equal(responses.length,1);assert.equal(responses[0].guests,2);
-      assert.equal((await request(`/api/admin/invitations/${record.id}/responses`,{method:'PATCH',body:{id:body.submissionId,visible:true}})).status,200);
       assert.deepEqual((await request(path+'/wishes',{auth:false})).data.wishes,[{name:'Tamu Pengujian',message:'Selamat!'}]);
+      const responses=(await request(`/api/admin/invitations/${record.id}/responses`)).data.responses;assert.equal(responses.length,1);assert.equal(responses[0].guests,2);
       assert.deepEqual((await request(path+'/guests',{auth:false})).data,{total:0,guests:[]});
       const guest={...body,submissionId:randomUUID(),name:'Tamu Peta',guests:3,figure:{kind:'sanggul',color:2}};
       assert.equal((await request(path+'/rsvp',{method:'POST',body:{...guest,figure:{kind:'naga',color:0}},auth:false})).status,400);
       assert.equal((await request(path+'/rsvp',{method:'POST',body:guest,auth:false})).status,201);
-      assert.equal((await request(path+'/guests',{auth:false})).data.guests.length,0);
-      assert.equal((await request(`/api/admin/invitations/${record.id}/responses`,{method:'PATCH',body:{id:guest.submissionId,visible:true}})).status,200);
+      assert.equal((await request(path+'/guests',{auth:false})).data.guests.length,1);
       assert.deepEqual((await request(path+'/guests',{auth:false})).data,{total:3,guests:[{name:'Tamu Peta',message:'Selamat!',guests:3,figure:{kind:'sanggul',color:2}}]});
+      assert.equal((await request(`/api/admin/invitations/${record.id}/responses`,{method:'PATCH',body:{autoResponses:false}})).status,200);
+      const held={...body,submissionId:randomUUID(),name:'Tamu Menunggu',message:'Tahan dulu'};
+      assert.equal((await request(path+'/rsvp',{method:'POST',body:held,auth:false})).status,201);
+      assert.equal((await request(path+'/wishes',{auth:false})).data.wishes.some(wish=>wish.name==='Tamu Menunggu'),false);
+      assert.equal((await request(`/api/admin/invitations/${record.id}/responses`)).data.autoResponses,false);
       assert.equal((await request(`/api/admin/invitations/${record.id}/unpublish`,{method:'POST',body:{revision:record.revision}})).status,200);
       assert.equal((await request(path,{auth:false})).status,404);
     });

@@ -1,6 +1,6 @@
 // Orders paid on the site, how that payment is set up, and the money that still has to move between the admin and
 // the members. Two entries for the office: `pesanan` and `setoran`.
-import { rupiah, tanggal } from './harga.js';
+import { angka, rupiah, tanggal } from './harga.js';
 import { CUSTOM, findOffer } from './templates.js';
 import { cover } from './template-picker.js';
 import { escapeHTML as e } from './utils.js';
@@ -82,30 +82,72 @@ export function createOrderPages({ root, icon, api, notify, state, repaint, load
   };
 
   // ---- who still has to send money to whom
+  const digits = value => value == null ? '' : new Intl.NumberFormat('id-ID').format(value);
   const design = fee => e(findOffer(fee.templateId)?.name || ''), by = list => { const groups = new Map(); for (const fee of list) groups.set(fee.memberId, [...(groups.get(fee.memberId) || []), fee]); return [...groups]; };
   const called = fee => /^Mempelai Wanita & Mempelai Pria$/.test(fee.names) ? fee.buyer ? `Pesanan ${fee.buyer}` : 'Belum diberi nama' : fee.names;
-  const line = (fee, amount, badge, action = '') => `<li><div><strong>${e(called(fee))}</strong><small>${design(fee)} · ${e(tanggal(fee.at.slice(0, 10)))}${fee.price == null ? '' : ` · dari ${rupiah(fee.price)}, potongan ${fee.percent}%`}</small></div><b>${amount == null ? '' : rupiah(amount)}</b>${action || badge}</li>`;
+  const memberLine = (fee, amount, badge) => {
+    const keep = fee.memberKeep ?? (fee.payout ? fee.payout.amount : fee.price == null || fee.amount == null ? null : Math.max(0, fee.price - fee.amount));
+    const detail = fee.price == null ? '' : fee.customAmount ? ` · dari ${rupiah(fee.price)}, disesuaikan pengelola · perolehanmu ${rupiah(keep ?? 0)}` : ` · dari ${rupiah(fee.price)}, potongan ${fee.percent}%${!fee.payout && keep != null ? ` · perolehanmu ${rupiah(keep)}` : ''}`;
+    return `<li><div><strong>${e(called(fee))}</strong><small>${design(fee)} · ${e(tanggal(fee.at.slice(0, 10)))}${detail}</small></div><b>${amount == null ? '' : rupiah(amount)}</b>${badge}</li>`;
+  };
+  const adminLine = (fee, kind, actionHtml) => {
+    const isPayout = kind === 'payout';
+    const currentAmount = isPayout ? fee.payout.amount : fee.amount;
+    const memberShare = isPayout ? fee.payout.amount : fee.price == null || fee.amount == null ? null : Math.max(0, fee.price - fee.amount);
+    const adminShare = isPayout ? fee.amount : fee.amount;
+    const editable = isPayout || fee.price != null;
+    const subtitle = fee.price == null
+      ? `${design(fee)} · ${e(tanggal(fee.at.slice(0, 10)))}`
+      : `${design(fee)} · ${e(tanggal(fee.at.slice(0, 10)))} · Harga ${rupiah(fee.price)} · Perolehan anggota <b data-perolehan="${fee.id}">${rupiah(memberShare ?? 0)}</b> · Bagianmu <b data-bagian-admin="${fee.id}">${rupiah(adminShare ?? 0)}</b>${fee.customAmount ? ' (disesuaikan)' : ''}`;
+    const editor = editable
+      ? `<div class="setoran-nominal"><label class="sr-only" for="nom-${fee.id}">${isPayout ? 'Nominal ditransfer ke anggota' : 'Nominal setoran ke pengelola'}</label><div class="uang uang-kecil"><span aria-hidden="true">Rp</span><input id="nom-${fee.id}" data-nominal-id="${fee.id}" data-nominal-arah="${kind}" data-nominal-harga="${fee.price || 0}" data-nominal-awal="${currentAmount ?? 0}" inputmode="numeric" autocomplete="off" value="${digits(currentAmount)}"/></div><button type="button" class="studio-button secondary simpan-nominal" data-simpan-nominal="${fee.id}" hidden>Simpan</button></div>`
+      : `<b></b>`;
+    return `<li class="setoran-item-admin"><div><strong>${e(called(fee))}</strong><small>${subtitle}</small></div>${editor}<div class="setoran-item-aksi">${actionHtml}</div></li>`;
+  };
   const mark = (good, text) => `<span class="badge ${good ? 'published' : 'due'}">${text}</span>`, unknown = '<span class="badge">Harga belum diatur</span>';
   const account = bank => bank ? `<p class="rekening"><span>${e(bank.bank)} <b>${e(bank.number)}</b><br/>${e(bank.holder)}</span><button type="button" class="text-button" data-salin-teks="${e(bank.number)}">${icon('copy')}Salin nomor</button></p>` : '';
   const numbers = list => `<div class="baris-angka">${list.map(([amount, text]) => `<div class="panel"><b class="angka-besar">${rupiah(amount)}</b><p>${text}</p></div>`).join('')}</div>`;
   const setoran = {
     async load() { state.fees = await api('/api/admin/fees'); if (own()) await loadMe(); else ({ members: state.members } = await api('/api/admin/members')); },
     html() {
-      const { fees, totals } = state.fees, web = fees.filter(fee => fee.payout), direct = fees.filter(fee => !fee.payout);
+      const { fees, totals, earned } = state.fees, web = fees.filter(fee => fee.payout), direct = fees.filter(fee => !fee.payout);
       if (own()) {
         const { bank, name } = state.me.member, percent = state.me.settings.percent;
         return `${heading('Bagi hasil', `Potongan Aksara ${percent}% dari harga jualmu, dicatat sendiri untuk setiap penjualan.`)}${numbers([[totals.owed, 'akan ditransfer ke kamu'], [totals.sent, 'sudah ditransfer ke kamu'], [totals.due, 'perlu kamu setor']])}
           <div class="kolom"><section class="panel"><h2>Ke mana uangnya pergi</h2><p><b>Dibayar di web:</b> uangnya masuk ke pengelola, lalu bagianmu ditransfer ke rekeningmu.</p><br/><p class="muted"><b>Dibayar langsung ke kamu:</b> kamu menyetor potongannya setelah undangannya terbit.</p></section><form class="panel" id="rekening-form"><h2>Rekening untuk transfer</h2><p>${bank ? 'Hanya terlihat oleh kamu dan pengelola.' : 'Isi supaya bagianmu bisa ditransfer. Hanya terlihat oleh kamu dan pengelola.'}</p><br/><div class="studio-field"><label for="r-bank">Bank atau dompet digital</label><input id="r-bank" maxlength="40" value="${e(bank?.bank || '')}" placeholder="Contoh: BCA atau DANA"/></div><div class="studio-field"><label for="r-nomor">Nomor rekening</label><input id="r-nomor" inputmode="numeric" maxlength="40" autocomplete="off" value="${e(bank?.number || '')}"/></div><div class="studio-field"><label for="r-nama">Atas nama</label><input id="r-nama" maxlength="60" value="${e(bank?.holder || '')}"/></div><button class="studio-button primary" type="submit">Simpan rekening</button></form></div>
-          ${web.length ? `<div class="subsection-heading"><h3>Bagianmu dari penjualan di web</h3></div><section class="setoran-grup"><ul>${web.map(fee => line(fee, fee.payout.amount, mark(fee.payout.paidAt, fee.payout.paidAt ? `Ditransfer ${e(tanggal(fee.payout.paidAt.slice(0, 10)))}` : 'Belum ditransfer'))).join('')}</ul></section>` : ''}
-          ${direct.length ? `<div class="subsection-heading"><h3>Dibayar langsung ke kamu</h3><span>potongannya kamu setor</span></div><section class="setoran-grup"><ul>${direct.map(fee => line(fee, fee.amount, fee.amount == null ? unknown : mark(fee.paidAt, fee.paidAt ? 'Sudah disetor' : 'Belum disetor'))).join('')}</ul></section>${totals.due ? `<a class="studio-button primary" target="_blank" rel="noopener" href="${e(chat(OWNER, `Halo, saya ${name}. Saya mau setor ${rupiah(totals.due)} untuk undangan yang sudah terbit.`))}">Kabari pengelola lewat WhatsApp</a>` : ''}` : ''}${fees.length ? '' : '<div class="studio-empty">Belum ada penjualan.</div>'}`;
+          ${web.length ? `<div class="subsection-heading"><h3>Bagianmu dari penjualan di web</h3></div><section class="setoran-grup"><ul>${web.map(fee => memberLine(fee, fee.payout.amount, mark(fee.payout.paidAt, fee.payout.paidAt ? `Ditransfer ${e(tanggal(fee.payout.paidAt.slice(0, 10)))}` : 'Belum ditransfer'))).join('')}</ul></section>` : ''}
+          ${direct.length ? `<div class="subsection-heading"><h3>Dibayar langsung ke kamu</h3><span>potongannya kamu setor</span></div><section class="setoran-grup"><ul>${direct.map(fee => memberLine(fee, fee.amount, fee.amount == null ? unknown : mark(fee.paidAt, fee.paidAt ? 'Sudah disetor' : 'Belum disetor'))).join('')}</ul></section>${totals.due ? `<a class="studio-button primary" target="_blank" rel="noopener" href="${e(chat(OWNER, `Halo, saya ${name}. Saya mau setor ${rupiah(totals.due)} untuk undangan yang sudah terbit.`))}">Kabari pengelola lewat WhatsApp</a>` : ''}` : ''}${fees.length ? '' : '<div class="studio-empty">Belum ada penjualan.</div>'}`;
       }
       const person = id => state.members.find(item => item.id === id);
-      return `${heading('Bagi hasil', 'Uang yang masih harus berpindah antara kamu dan anggota.')}${numbers([[totals.owed, 'harus kamu transfer ke anggota'], [totals.due, 'belum disetor anggota'], [totals.paid, 'potongan yang sudah kamu terima']])}
-        <div class="subsection-heading"><h3>Transfer ke anggota</h3><span>dari pembayaran di web</span></div>${by(web).map(([id, list]) => { const waiting = list.filter(fee => !fee.payout.paidAt), sum = waiting.reduce((total, fee) => total + fee.payout.amount, 0), m = person(id); return `<section class="setoran-grup"><header><div><h2>${e(list[0].member)}</h2><p>${sum ? `${waiting.length} penjualan, transfer <b>${rupiah(sum)}</b>` : 'Semua sudah ditransfer'}</p></div>${sum ? account(m?.bank) || (m ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(m.phone, `Halo ${m.name}, bagianmu ${rupiah(sum)} siap ditransfer. Tolong isi rekeningmu di menu Bagi hasil ya.`))}">Minta rekeningnya</a>` : '') : ''}${sum ? `<button class="studio-button primary" data-transfer="${waiting.map(fee => fee.id).join(',')}" data-jumlah="${sum}" data-siapa="${e(list[0].member)}">Tandai sudah ditransfer</button>` : ''}</header><ul>${list.map(fee => line(fee, fee.payout.amount, '', fee.payout.paidAt ? `<button class="studio-button secondary" data-transfer-batal="${fee.id}">Batalkan tanda</button>` : mark(false, 'Belum ditransfer'))).join('')}</ul></section>`; }).join('') || '<div class="studio-empty">Belum ada penjualan anggota yang dibayar di web.</div>'}
-        <div class="subsection-heading"><h3>Setoran dari anggota</h3><span>dari penjualan lewat WhatsApp mereka</span></div>${by(direct).map(([id, list]) => { const waiting = list.filter(fee => !fee.paidAt && fee.amount != null), due = waiting.reduce((sum, fee) => sum + fee.amount, 0), m = person(id); return `<section class="setoran-grup"><header><div><h2>${e(list[0].member)}</h2><p>${due ? `${waiting.length} undangan, ${rupiah(due)} belum disetor` : 'Tidak ada yang perlu disetor'}</p></div>${due && m ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(m.phone, `Halo ${m.name}, setoran Aksara Invitation yang belum masuk: ${rupiah(due)} untuk ${waiting.length} undangan (${waiting.map(called).join(', ')}). Terima kasih.`))}">Ingatkan</a>` : ''}${waiting.length > 1 ? `<button class="studio-button primary" data-setor="${waiting.map(fee => fee.id).join(',')}" data-lunas="true">Tandai semua disetor</button>` : ''}</header><ul>${list.map(fee => line(fee, fee.amount, unknown, fee.amount == null ? '' : `<button class="studio-button secondary" data-setor="${fee.id}" data-lunas="${!fee.paidAt}">${fee.paidAt ? 'Batalkan' : 'Tandai disetor'}</button>`)).join('')}</ul></section>`; }).join('') || '<div class="studio-empty">Belum ada undangan anggota yang terbit.</div>'}`;
+      return `${heading('Bagi hasil', 'Uang yang masih harus berpindah antara kamu dan anggota. Nominal yang ditransfer bisa kamu edit dan otomatis menyesuaikan perolehan anggota.')}${numbers([[totals.owed, 'harus kamu transfer ke anggota'], [totals.due, 'belum disetor anggota'], [earned ?? totals.paid, 'uang yang sudah kamu dapat']])}
+        <div class="subsection-heading"><h3>Transfer ke anggota</h3><span>dari pembayaran di web · ubah nominal bila dilebihkan</span></div>${by(web).map(([id, list]) => { const waiting = list.filter(fee => !fee.payout.paidAt), sum = waiting.reduce((total, fee) => total + fee.payout.amount, 0), m = person(id); return `<section class="setoran-grup"><header><div><h2>${e(list[0].member)}</h2><p>${sum ? `${waiting.length} penjualan, transfer <b>${rupiah(sum)}</b>` : 'Semua sudah ditransfer'}</p></div>${sum ? account(m?.bank) || (m ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(m.phone, `Halo ${m.name}, bagianmu ${rupiah(sum)} siap ditransfer. Tolong isi rekeningmu di menu Bagi hasil ya.`))}">Minta rekeningnya</a>` : '') : ''}${sum ? `<button class="studio-button primary" data-transfer="${waiting.map(fee => fee.id).join(',')}" data-jumlah="${sum}" data-siapa="${e(list[0].member)}">Tandai semua ditransfer</button>` : ''}</header><ul>${list.map(fee => adminLine(fee, 'payout', fee.payout.paidAt ? `<button type="button" class="studio-button secondary" data-transfer-batal="${fee.id}">Batalkan tanda</button>` : `<button type="button" class="studio-button secondary" data-transfer="${fee.id}" data-jumlah="${fee.payout.amount}" data-siapa="${e(list[0].member)}">Tandai ditransfer</button>`)).join('')}</ul></section>`; }).join('') || '<div class="studio-empty">Belum ada penjualan anggota yang dibayar di web.</div>'}
+        <div class="subsection-heading"><h3>Setoran dari anggota</h3><span>dari penjualan lewat WhatsApp mereka · ubah nominal bila disesuaikan</span></div>${by(direct).map(([id, list]) => { const waiting = list.filter(fee => !fee.paidAt && fee.amount != null), due = waiting.reduce((sum, fee) => sum + fee.amount, 0), m = person(id); return `<section class="setoran-grup"><header><div><h2>${e(list[0].member)}</h2><p>${due ? `${waiting.length} undangan, ${rupiah(due)} belum disetor` : 'Tidak ada yang perlu disetor'}</p></div>${due && m ? `<a class="studio-button secondary" target="_blank" rel="noopener" href="${e(chat(m.phone, `Halo ${m.name}, setoran Aksara Invitation yang belum masuk: ${rupiah(due)} untuk ${waiting.length} undangan (${waiting.map(called).join(', ')}). Terima kasih.`))}">Ingatkan</a>` : ''}${waiting.length > 1 ? `<button class="studio-button primary" data-setor="${waiting.map(fee => fee.id).join(',')}" data-lunas="true">Tandai semua disetor</button>` : ''}</header><ul>${list.map(fee => adminLine(fee, 'fee', fee.amount == null ? unknown : `<button type="button" class="studio-button secondary" data-setor="${fee.id}" data-lunas="${!fee.paidAt}">${fee.paidAt ? 'Batalkan' : 'Tandai disetor'}</button>`)).join('')}</ul></section>`; }).join('') || '<div class="studio-empty">Belum ada undangan anggota yang terbit.</div>'}`;
+    },
+    input(input) {
+      const id = input.dataset.nominalId;
+      if (!id) return;
+      const typed = angka(input.value) ?? 0;
+      const price = Number(input.dataset.nominalHarga || 0);
+      const awal = Number(input.dataset.nominalAwal || 0);
+      const isPayout = input.dataset.nominalArah === 'payout';
+      const memberShare = isPayout ? typed : Math.max(0, price - typed);
+      const adminShare = isPayout ? Math.max(0, price - typed) : typed;
+      const elMember = $(`[data-perolehan="${id}"]`), elAdmin = $(`[data-bagian-admin="${id}"]`), saveBtn = $(`[data-simpan-nominal="${id}"]`);
+      if (elMember) elMember.textContent = rupiah(memberShare);
+      if (elAdmin) elAdmin.textContent = rupiah(adminShare);
+      if (saveBtn) saveBtn.hidden = typed === awal;
     },
     async click(button) {
-      const { setor, lunas, transfer, jumlah, siapa, transferBatal } = button.dataset;
+      const { setor, lunas, transfer, jumlah, siapa, transferBatal, simpanNominal } = button.dataset;
+      if (simpanNominal) {
+        const input = $(`[data-nominal-id="${simpanNominal}"]`);
+        const wanted = angka(input?.value) ?? 0;
+        state.fees = await api('/api/admin/fees/amount', 'PATCH', { id: simpanNominal, amount: wanted });
+        ({ members: state.members } = await api('/api/admin/members'));
+        repaint();
+        notify('Nominal disimpan. Perolehan anggota ikut menyesuaikan.');
+        return true;
+      }
       if (setor) { state.fees = await api('/api/admin/fees', 'PATCH', { ids: setor.split(','), paid: lunas === 'true' }); repaint(); notify(lunas === 'true' ? 'Ditandai sudah disetor.' : 'Tandanya dibatalkan.'); return true; }
       if (!transfer && !transferBatal) return false;
       if (transfer && !confirm(`Sudah transfer ${rupiah(Number(jumlah))} ke ${siapa}?`)) return true;
