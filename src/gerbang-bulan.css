@@ -1,0 +1,185 @@
+/* Gerbang Bulan: a Chinese classical Gongbi garden, ivory silk with imperial crimson and gold. Structure lives in gulir.css. */
+@font-face{font-family:Shippori;src:url('/assets/fonts/shippori-mincho-b1.woff2') format('woff2');font-weight:600;font-display:block}
+@font-face{font-family:Rosario;src:url('/assets/fonts/rosario-regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Rosario;src:url('/assets/fonts/rosario-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+body[data-template=gerbang-bulan]{
+  --judul:Shippori,'Songti SC',Georgia,serif;--isi:Rosario,'Gill Sans',Candara,sans-serif;--luar:#eadfcd;--kain-luar:none;
+  --dasar:#f7f1e6;--teks:#2b1a18;--kepala:#6e1420;--aksen:#b8893f;--gelap:#6e1420;--kertas:#fdf9f1;--teks-kertas:#2b1a18;--kepala-kertas:#6e1420;--aksen-kertas:#8d6424;
+  --kuat:#6e1420;--di-kuat:#fbf3e4;--garis:#c89b4b;--cecek:#c89b4b;--sorot:#c89b4b;--bunga-kain:url('/assets/gerbang-bulan/teratai-depan.webp');
+}
+html:has(body[data-template=gerbang-bulan]){background:#eadfcd}
+body[data-template=gerbang-bulan]::before{background:linear-gradient(#f1e7d6,#e2d3bb)}
+.gl{box-shadow:0 0 70px #4a0e1633}
+.gl h1,.gl h2,.gl h3{font-weight:600}
+.gl h2{font-size:calc(clamp(34px,10.6vw,52px)*var(--muat,1));line-height:1.16}
+.gl h3{font-size:27px}
+.gl-tombol{box-shadow:inset 0 0 0 1.5px #d8b270,inset 0 0 0 4px var(--kuat),inset 0 0 0 5px #d8b27099;font-size:17px;min-height:50px;padding:10px 26px}
+.k-alir{position:relative;left:auto;bottom:auto;margin-inline:auto;transform:none!important}
+.berangin>img{opacity:0!important}
+[data-masuk=batik] .k-isi>.angin{pointer-events:none}
+/* The magpies face forward while they fly in from the side. */
+.k-burung[data-ada] .burung-naik{scale:1 1}
+
+/* ---- cover: the photo itself, with the names above the two of them */
+.gl .gl-sampul{--s:min(var(--u),.5svh);background:#f4eedc}
+.gl .gl-sampul:has(.gb-foto){--kepala:#fff;--dasar:#1f3b36;color:#fff;background:#24433d}
+.gb-sampul,.gb-foto,.gb-film,.gb-teduh{position:absolute;inset:0;width:100%;height:100%}
+.gb-foto{object-fit:cover;object-position:50% 50%}
+.gb-film{opacity:0}.gb-film.gb-ada{opacity:1}
+.gb-sampul:has(.gb-foto) .gb-teduh{background:linear-gradient(#10201d99,#10201d3d 26%,#10201d00 44%,#10201d00 58%,#3a0b1280 80%,#2a0810d9);transition:opacity .6s}
+.gl-sampul[data-buka] .gb-teduh{opacity:0}
+.gl .cover-content{left:0;width:100%;margin:0;top:0;height:100svh;padding:calc(15*var(--s)) 28px max(calc(9*var(--s)),calc(env(safe-area-inset-bottom) + 22px))}
+.gl .gl-sampul h1{margin:calc(1.5*var(--s)) 0 0;font-size:calc(17.5*var(--s));line-height:1.02}
+.gl .gl-sampul h1>span{display:inline-block;padding:.08em .06em .12em}
+.gl .gl-sampul h1>.gl-nama-baris:first-child{display:block}
+.gl .gl-sampul h1>.gl-nama-baris{font-size:min(1em,calc(124*var(--s)/var(--huruf,5)))}
+.gl .gl-sampul .gl-nama-dan{font-size:.8em;line-height:1;margin:0 .14em 0 0;color:var(--aksen)}
+.gl .gl-sampul:has(.gb-foto) .gl-nama-dan{color:#ecd09a}
+.gl .gl-sampul h1:has([data-dua]){margin-top:calc(1*var(--s))}
+.gl .gl-sampul h1:has([data-dua])>span{display:block;padding-block:0}
+.gl .gl-sampul h1:has([data-dua])>.gl-nama-dan{font-size:calc(7*var(--s));line-height:.95;margin:0}
+.gl .gl-sampul .gl-tamu{margin-top:auto!important}
+.gl-kecil-atas{font-weight:400;letter-spacing:.08em}
+.gl-kecil-atas,.gl-tamu{text-shadow:none}
+.gl .cover-content>.gl-tombol{margin-top:calc(4*var(--s))}
+.gl .gl-sampul:has(.gb-foto) .gl-tombol{--kuat:#fbf3e4;--di-kuat:#6e1420;box-shadow:inset 0 0 0 1.5px #d8b270}
+/* Without a photo the closed Moon Gate is the cover: the names sit in the ivory sky above its roof, the guest on the courtyard stones. */
+.gl .gl-sampul:not(:has(.gb-foto)) h1{font-size:calc(13.5*var(--s))}
+.gl .gl-sampul:not(:has(.gb-foto)) .gl-kecil-atas{color:#8d6424}
+.gl .gl-sampul:not(:has(.gb-foto)) .cover-content{padding-top:calc(9*var(--s));padding-bottom:max(2.4svh,calc(env(safe-area-inset-bottom) + 10px))}
+.gl .gl-sampul:not(:has(.gb-foto)) .gl-tamu{padding:4px 14px;border-radius:99px;background:#f7efe0d9;color:#2b1a18}
+.gl .gl-sampul:not(:has(.gb-foto)) .gl-tamu strong{display:inline;font-size:1em;margin-left:.35em}
+.gl .gl-sampul:not(:has(.gb-foto)) .cover-content>.gl-tombol{margin-top:1.1svh;min-height:min(50px,6.6svh);padding-block:6px}
+.gl .gl-sampul[data-buka] .gb-sampul{transition:none}
+.gb-lewati{position:fixed;z-index:33;right:max(16px,calc(50vw - 224px));bottom:calc(18px + env(safe-area-inset-bottom));min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#fdf9f1e6;color:#6e1420;font:700 16px/1 var(--isi);cursor:pointer;box-shadow:0 3px 14px #4a0e1633}
+.gb-lewati[hidden]{display:none}
+html.gb-main{overflow:hidden}
+@media(max-width:520px){body[data-template=gerbang-bulan]:has(.gb-foto) .preview-banner{color:#ffffffc7}}
+body[data-template=gerbang-bulan]:has(.gl-sampul:not([data-tutup])) .mobile-nav{opacity:0;translate:-50% 90px;pointer-events:none}
+
+/* ---- the lake, then the verse on ivory silk: the page simply scrolls on */
+.gl-pembuka,.gl-pembuka.gl-tanpa-ayat{height:auto;overflow:clip}
+.gl-panggung{position:relative;height:auto;overflow:visible}
+.gb-alam{position:relative;height:100vh;height:100lvh;overflow:hidden;background:#f4e7d2}
+.gb-alam>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.gb-alam::after{content:'';position:absolute;z-index:2;left:0;right:0;bottom:-1px;height:calc(18*var(--u));background:linear-gradient(#f7f1e600,#f7f1e6b3 55%,var(--dasar))}
+.gl-sambut{height:auto;padding:calc(max(12svh - 34px,30px) + env(safe-area-inset-top)) 24px 0;opacity:1;translate:none}
+.gl-sambut h2{font-size:calc(min(13.4vw,64px,7.6svh)*var(--muat,1));line-height:1.1;padding:.02em .1em .1em}
+.gb-salam{font-size:17px;letter-spacing:.08em}
+.gl-sambut .gl-tanggal{font-size:18px}
+.gl-ayat{position:relative;inset:auto;height:auto;display:block;opacity:1;padding:34px 34px 60px;background:linear-gradient(#f7f1e600 calc(100% - 70px),#f7f1e6),url('/assets/gerbang-bulan/kertas.webp') 50% 100%/100% auto no-repeat}
+.gl-ayat>div{translate:none;display:flex;flex-direction:column;align-items:center}
+.gl-ayat blockquote{order:1;margin-top:18px;font:600 23px/1.5 var(--judul)}
+.gl-ayat cite{order:2;color:var(--aksen-kertas);font-size:17px;font-style:normal}
+.gl-ayat .gb-bawah{order:3;margin-top:34px}
+.gl .gl-petunjuk{top:calc(100svh - 74px)}
+
+/* ---- the couple: a silk card on the landscape, lanterns over it and two magpies on its rim */
+.gl-mempelai{padding-bottom:calc(35*var(--u))}
+.gl-mempelai::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:90px;background:linear-gradient(#f7f1e6,#f7f1e600)}
+.gl-langit-latar img{object-position:50% 40%}
+.gb-atap{--tinggi:30;z-index:4;margin-top:18px}
+.gb-atap .k-burung{z-index:2}
+.gl-mempelai .gl-isi,.gl-satu-acara{margin:0 22px;border-radius:30px;background:linear-gradient(#fdf9f1,#f6eedf);box-shadow:0 0 0 1.5px var(--garis),inset 0 0 0 5px #fdf9f1,inset 0 0 0 6px #6e142066,0 18px 40px #3a0b1233}
+.gl-mempelai .gl-isi{padding:calc(14*var(--u)) 20px 46px}
+.gl-pengantar{font-size:19px;padding:0 10px}
+.gb-potret{--tinggi:78;margin:30px -20px 0!important}
+.gb-kapsul{position:absolute;left:50%;bottom:calc(2*var(--s));width:calc(51*var(--s));height:calc(75*var(--s));margin-left:calc(-25.5*var(--s));border-radius:999px;background:#d9e2d9;box-shadow:0 0 0 5px #fff,0 0 0 6.5px var(--garis),0 0 0 11px #f3e4dd,0 0 0 12px #6e1420aa}
+.gb-kapsul .gl-foto{inset:0;border-radius:999px}
+.gb-kapsul[data-ada] .gl-foto{opacity:1;scale:1}
+.gl-orang{margin-top:38px!important}
+.gl-orang h2{margin-top:calc(11*var(--u));font-size:calc(clamp(32px,9.6vw,44px)*var(--muat,1))}
+.gl .gl-dan{font-size:58px;line-height:1;margin:10px 0 0!important;color:var(--aksen)}
+.gb-garis{margin-top:34px!important}
+.gb-pita{--tinggi:21;margin-top:0;z-index:3;overflow:visible}
+.gl-mempelai>.gb-pita{position:absolute;left:0;right:0;bottom:calc(6*var(--u));height:0}
+.gb-pita .k{bottom:calc(var(--b)*var(--s))}
+
+/* ---- the story along one plum-blossom tree */
+.gl-cerita{padding:66px 0 30px;background:var(--dasar) url('/assets/gerbang-bulan/kertas.webp') 50% 100%/100% auto no-repeat}
+.gl-babak{margin-top:20px}
+.gl-babak li{padding-bottom:26px}
+.gl-babak li:last-child{padding-bottom:0}
+.gb-ruang{display:block;width:0;float:right;height:calc(var(--ruang)*var(--u))}
+.gl-babak li::after{content:'';display:block;clear:both}
+.gl-ranting .k{transform-origin:20% 100%}
+.gl-ranting .k-rumpun{-webkit-mask-image:linear-gradient(#000 84%,#0000 98%);mask-image:linear-gradient(#000 84%,#0000 98%)}
+.gb-batang{position:absolute;left:calc(50% - 49.2*var(--s));width:calc(54*var(--s));top:calc(var(--atas)*var(--s));bottom:calc(var(--bawah)*var(--s))}
+.gb-batang i{position:absolute;inset:0;background:url('/assets/gerbang-bulan/cerita-batang.webp') 0 0/100% auto repeat-y;clip-path:inset(0 0 100% 0)}
+.gb-batang[data-ada] i{clip-path:inset(0);transition:clip-path 1.6s cubic-bezier(.4,.1,.4,1)}
+.gl-babak li:nth-child(n) .gl-kartu{width:auto;margin-left:calc(30*var(--u));padding:calc(5*var(--u)) 0 0;background:none;box-shadow:none;outline:0}
+.gl-babak li:first-child .gl-kartu{padding-top:calc(18*var(--u))}
+.gl-tahun{font:600 22px/1.1 var(--judul);color:var(--aksen-kertas)}
+.gl .gl-kartu h3{font-size:31px;line-height:1.15;margin:0 0 4px}
+.gl-foto-babak{margin:0 0 14px;border-radius:20px;box-shadow:0 0 0 4px #fff,0 0 0 5.3px var(--garis)}
+
+/* ---- gallery: one large photo held by peonies */
+.gl-galeri{padding:56px 0 0;background:linear-gradient(var(--dasar),#efe3cf)}
+.gl-layar{margin:36px calc(11*var(--u)) 0;background:none}
+.gl-slide-wadah{border-radius:28px;box-shadow:0 0 0 5px #fff,0 0 0 6.5px var(--garis),0 0 0 10px #6e1420;background:#d9e2d9}
+.gb-bunga-layar{position:absolute;inset:0 calc(-11*var(--u));height:auto;z-index:3}
+.gb-bunga-layar .k-sabit-kecil{rotate:-46deg}
+.gl-jeda{bottom:14px;background:#6e1420b3}
+.gl-galeri .gl-layar+.gl-isi{margin-top:calc(16*var(--u))}
+.gl-kecil{gap:14px;padding-block:8px}
+.gl-kecil button{width:56px;height:84px;border-radius:99px;opacity:.75;box-shadow:0 0 0 3px #fff,0 0 0 4px #c89b4b80}
+.gl-kecil button[aria-current]{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--garis)}
+.gl-kecil i{height:5px}
+.gl-galeri .gb-pita{margin-top:40px}
+
+/* ---- imperial crimson silk: the days that are left, and the events on ivory cards */
+.gl-hitung,.gl-acara,.gl-ucapan{--dasar:#5e131d;--teks:#f6ead6;--kepala:#fbf3e4;background:#5e131d url('/assets/gerbang-bulan/kain.webp') 50% 0/calc(74*var(--u))}
+.gl-hitung{padding-bottom:26px}
+.gb-foto-hitung{position:relative;aspect-ratio:1;margin-bottom:calc(-20*var(--u));overflow:hidden}
+.gb-foto-hitung>span{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 44%,#0009 62%,#0002 76%,#0000 94%);mask-image:linear-gradient(#000 44%,#0009 62%,#0002 76%,#0000 94%)}
+.gb-foto-hitung img{width:100%;height:100%;object-fit:cover;display:block}
+.gb-lentera{position:absolute;z-index:2;left:0;right:0;top:0;--tinggi:30}
+.gb-tanpa-foto{position:relative;height:calc(30*var(--u))}
+.gl .gl-angka{gap:9px;margin-top:18px}
+.gl .gl-angka>div{padding:10px 0 9px;border-radius:18px;background:#fdf9f1f5;color:#6e1420;box-shadow:0 0 0 1.2px #d8b270,inset 0 0 0 3px #fdf9f1,inset 0 0 0 4px #c89b4b88}
+.gl .gl-angka [data-count]{font:600 clamp(32px,9.4vw,44px)/1.1 var(--judul);color:#6e1420}
+.gl .gl-angka small{font-size:15px;color:#2b1a18}
+.gl-hitung .gl-tombol{--kuat:#fbf3e4;--di-kuat:#6e1420}
+.gl-acara{padding:22px 0 calc(9*var(--u))}
+.gl-satu-acara{--teks:#2b1a18;--kepala:#6e1420;position:relative;color:#2b1a18;overflow:hidden;padding:36px 0 0;margin-bottom:26px}
+.gl-satu-acara .gl-isi{padding:10px 22px 0}
+.gl-satu-acara .gl-catatan{margin:18px auto 30px;max-width:180px}
+.gb-emas{position:absolute;left:0;right:0;top:12px;--tinggi:0;z-index:1}
+.gb-emas .k{opacity:.9}
+.gl-satu-acara .gb-lambang{margin-top:8px}
+.gl-fakta{gap:10px;font-size:18.5px}
+.gl-fakta dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gb-sudut{--tinggi:36;margin-top:-6px;overflow:visible}
+.gb-sudut .k{transform-origin:50% 100%}
+
+/* ---- answering, gifts, wishes */
+.gl-hadir{padding:62px 0 46px;background:linear-gradient(#f7f1e6,#efe4d2)}
+.gl-kertas{border-radius:26px;outline:0;box-shadow:0 0 0 1.5px var(--garis),inset 0 0 0 5px #fdf9f1,inset 0 0 0 6px #6e142055,0 12px 30px #3a0b121f;padding:30px 24px}
+.gl .field :is(input,select,textarea){border:1.5px solid #cfb58a;border-radius:14px;background-color:#fff}
+.gb-antara{margin-top:44px}
+.gl-hadiah{padding:8px 0 0;background:linear-gradient(#efe4d2,#e7d8c0)}
+.gl-hadiah .gb-pita{margin-top:42px}
+.gl-ucapan{padding:58px 0 56px}
+.gl-kain{gap:8px 4px;margin-top:22px!important}
+.gl-kain i::before{opacity:.22;filter:grayscale(1) brightness(1.9)}
+.gb-mekar-1{--bunga-kain:url('/assets/gerbang-bulan/teratai-miring.webp')}.gb-mekar-2{--bunga-kain:url('/assets/gerbang-bulan/teratai-separuh.webp')}.gb-mekar-3{--bunga-kain:url('/assets/gerbang-bulan/teratai-kuncup.webp')}.gb-mekar-4{--bunga-kain:url('/assets/gerbang-bulan/polong.webp')}
+.gb-sulur{margin-top:16px}
+.gl .wish{border-color:#c89b4b66}
+.gl .wish h3{font-size:18px}
+
+/* ---- the end: a moonlit pavilion lake, and the two of them in its moon */
+.gl-penutup{--dasar:#1b3637;--teks:#dce8e6;--kepala:#fbf3e4;--aksen:#dfb468;padding-top:64px;background:#1b3637}
+.gl-penutup .gl-isi{padding-bottom:0}
+.gl .gl-penutup .gl-nama{font-weight:600;font-size:min(54px,calc(160*var(--u)/var(--huruf,8)));line-height:1.15;margin-top:14px;color:#fbf3e4}
+.gl .gl-nama i{color:var(--aksen);font-size:.86em}
+.gb-danau{position:relative;aspect-ratio:9/16;margin-top:calc(-4*var(--u));overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 8%);mask-image:linear-gradient(#0000,#000 8%)}
+.gb-danau>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gb-danau>.gb-purnama{inset:auto;left:51%;top:21%;width:34%;height:auto;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 0 26px #fff4d2b3);opacity:.95}
+.gb-bulan{position:absolute;left:51%;top:21%;width:38%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px #fbf3e4e6,0 0 0 6px #c89b4b,0 0 40px 14px #fff4d2a6}
+.gb-bulan img{width:100%;height:100%;object-fit:cover;display:block}
+.gb-danau>.gb-bebek{inset:auto;top:auto;height:auto;width:19%;bottom:23%;animation:gb-apung 5.4s ease-in-out infinite alternate}
+.gb-danau>.gb-bebek-kiri{left:31%}
+.gb-danau>.gb-bebek-kanan{left:50%;width:18%;bottom:22.4%;animation-delay:-2.2s}
+@keyframes gb-apung{from{translate:0 0}to{translate:5% -4%}}
+.gb-danau .gb-sudut{position:absolute;left:0;right:0;bottom:0}
+@media(prefers-reduced-motion:reduce){.gb-batang i{clip-path:none!important}.gb-kapsul .gl-foto{opacity:1!important}.gb-danau>.gb-bebek{animation:none}}
