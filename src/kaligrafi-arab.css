@@ -6,6 +6,8 @@
 @font-face{font-family:'Aref Ruqaa';src:url('/assets/fonts/aref-ruqaa-regular.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
 @font-face{font-family:'Aref Ruqaa';src:url('/assets/fonts/aref-ruqaa-arabic-bold.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:'Aref Ruqaa';src:url('/assets/fonts/aref-ruqaa-bold.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
+@font-face{font-family:Cinzel;src:url('/assets/fonts/cinzel.woff2') format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:Fondamento;src:url('/assets/fonts/fondamento.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Great Vibes';src:url('/assets/fonts/great-vibes.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Cormorant;src:url('/assets/fonts/cormorant-regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:Cormorant;src:url('/assets/fonts/cormorant-italic.ttf') format('truetype');font-weight:400;font-style:italic;font-display:swap}
@@ -131,8 +133,8 @@ body[data-template=kaligrafi-arab]{
   --p:0;-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--p)*122% - 22%),#0000 calc(var(--p)*122%));
   mask-image:linear-gradient(270deg,#000 calc(var(--p)*122% - 22%),#0000 calc(var(--p)*122%));
 }
-.ka-cal-1{transform:translateX(9%) rotate(-2deg)}
-.ka-cal-2{transform:translateX(-8%) rotate(-2deg);margin-top:calc(-54px - .27em)}
+.ka-cal-1{transform:translateX(9%)}
+.ka-cal-2{transform:translateX(-8%);margin-top:calc(-54px - .27em)}
 .ka-cal-amp{
   display:block;margin:-46px 0 -4px 31%;width:23px;height:39px;
   opacity:0;transform:scale(.75);
@@ -354,15 +356,11 @@ body[data-template=kaligrafi-arab]{
 /* Optional Couple Portraits */
 .ka-profiles{padding:62px 0 56px;background:radial-gradient(ellipse at 50% 0,#181715,#0e0e0e 74%)}
 .ka-frame{position:relative;margin:16px auto 26px}
-.ka-frame-bingkai-mihrab{width:min(82%,320px)}
 .ka-frame-bingkai-kubah{width:min(68%,264px)}
 .ka-frame-art{width:100%}
 .ka-foto{position:absolute;overflow:hidden}
 .ka-foto img{width:100%;height:100%;object-fit:cover;object-position:var(--portrait-x,50%) var(--portrait-y,50%);transform:scale(var(--portrait-zoom,1));transform-origin:var(--portrait-x,50%) var(--portrait-y,50%)}
-.k-bingkai-mihrab .ka-foto{left:15.6%;top:23.6%;width:68.8%;height:67.8%;border-radius:50% 50% 3px 3px/34% 34% 3px 3px}
 .k-bingkai-kubah .ka-foto{left:11.2%;top:7.1%;width:77.6%;height:85.8%;border-radius:999px 999px 4px 4px}
-.ka-frame-crescent{position:absolute;right:-15%;bottom:-6%;width:68%;pointer-events:none;z-index:2}
-.ka-frame-crescent.ka-flip{right:auto;left:-15%}
 .ka-frame-blossom-l{position:absolute;left:-10%;bottom:-3%;width:30%;pointer-events:none;z-index:2}
 .ka-frame-blossom-r{position:absolute;right:-9%;bottom:-2%;width:26%;pointer-events:none;z-index:2}
 .ka-person h3{margin:10px 0 4px;font:700 clamp(25px,7.2vw,32px)/1.5 'Amiri',serif;color:#e6ce98}
@@ -407,9 +405,6 @@ body[data-template=kaligrafi-arab]{
   color:#4c3c22;padding:10px 0 54px;
 }
 .ka-gifts{padding-top:8px;padding-bottom:62px}
-.ka-qalam-head,.ka-gift-head{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:0 auto 14px}
-.ka-pena-art{width:84px}.ka-tinta-art{width:64px}
-.ka-amplop-art,.ka-sunduq-art{width:116px}
 .ka-form-card,.ka-bank-card{
   background:#faf9f5;border:1px solid #b59a6666;border-radius:10px;padding:24px 20px;
   text-align:right;color:#42331c;box-shadow:0 14px 30px #00000018;
@@ -526,11 +521,92 @@ body[data-gulir][data-template=kaligrafi-arab] .preview-banner{color:#dfc690}
 body[data-gulir][data-template=kaligrafi-arab] .toast{background:#161513;color:#ecd39a;border:1px solid #c9b07d55}
 body[data-gulir][data-template=kaligrafi-arab]:is([data-bagian=pembuka],[data-bagian=penutup]) .mobile-nav{opacity:0;translate:-50% 90px;pointer-events:none}
 
+
+/* =====================================================================
+   VIDEO MATCH REVISION (Jan 2027)
+   One calligraphy voice like the reference video: Noto Nastaliq for every Arabic heading and the pearl-dome
+   text, Cinzel for spaced Latin capitals, Great Vibes script for Latin titles, Fondamento on the cover button.
+   Extra chapters (portraits, story, gallery, RSVP, gift, wishes) reuse the video's vocabulary only:
+   smoky black ink, thin gold line flowers, silver pearl, wax seal. No 3D props.
+   ===================================================================== */
+.ka-page{--nastaliq:'Noto Nastaliq Urdu','Amiri',serif;--cinzel:'Cinzel','Cormorant',Georgia,serif}
+.ka-open-btn{font:400 19px/1 Fondamento,'Cormorant',Georgia,serif;letter-spacing:.02em}
+.ka-cover-guest{font:400 11.5px/1.5 var(--cinzel);letter-spacing:.2em}
+.ka-hero-latin{font:400 clamp(13px,3.7vw,15.5px)/1.4 var(--cinzel);letter-spacing:.2em;color:#c9b88f}
+.ka-hero-date{font:700 clamp(14px,3.9vw,16.5px)/1.4 var(--cinzel);letter-spacing:.2em;color:#d2c39c}
+
+/* Pearl dome: one smooth arc rising to the upper right, as the dome enters at 00:12-00:16 */
+.ka-dome-shell{
+  border-radius:0;box-shadow:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 150' preserveAspectRatio='none'%3E%3Cpath d='M0 150C96 70 262 12 480 2V150Z'/%3E%3C/svg%3E") 0 0/100% calc(31.25*var(--u)) no-repeat,linear-gradient(#000 0 0) 0 calc(31.25*var(--u) - 1px)/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 150' preserveAspectRatio='none'%3E%3Cpath d='M0 150C96 70 262 12 480 2V150Z'/%3E%3C/svg%3E") 0 0/100% calc(31.25*var(--u)) no-repeat,linear-gradient(#000 0 0) 0 calc(31.25*var(--u) - 1px)/100% 100% no-repeat;
+  background:linear-gradient(200deg,#f2f2f0 0%,#dcdcda 38%,#bdbdbb 78%,#a9a9a7 100%);
+}
+.ka-dome-shell[data-ka-reveal]{opacity:1;transform:translateY(120px);transition:transform 1.6s cubic-bezier(.2,.75,.25,1)}
+.ka-dome-shell[data-ka-reveal][data-ada]{transform:none}
+.ka-dome-shell::before{opacity:.1}
+.ka-dome-shell .ka-sheen-clip{z-index:0}
+.ka-silk-pearl{background:linear-gradient(128deg,#fff0 40%,#ffffff70 49%,#ffffffb0 50%,#ffffff70 51%,#fff0 60%);animation-duration:7s;animation-delay:2.2s}
+.ka-dome-body{padding-top:calc(22*var(--u) + 18px);color:#4d4639}
+.ka-dome-flower{width:54px;filter:brightness(.32) saturate(0)}
+.ka-dome-basmalah{font:400 clamp(19px,5.4vw,23px)/2.3 var(--nastaliq);color:#3f3a31}
+.ka-dome-line{font:400 clamp(15px,4.3vw,18px)/2.35 var(--nastaliq);color:#4a443a;margin:0}
+.ka-dome-couple{font:500 clamp(30px,8.6vw,38px)/2.2 var(--nastaliq);color:#5b4a2c;gap:14px;margin:6px 0 8px}
+.ka-dome-couple i{font:400 .5em/1 'Great Vibes',Georgia,serif;color:#7d6b49}
+.ka-dome-venue{font:400 clamp(15px,4.3vw,18px)/2.35 var(--nastaliq);color:#4d463a}
+.ka-dome-addr,.ka-dome-date{font:400 clamp(14px,4vw,16.5px)/2.35 var(--nastaliq);color:#6a6150;margin:0}
+
+/* Save THE Date: Cinzel capitals + Nastaliq event names */
+.ka-sd-the,.ka-sd-eyebrow,.ka-sd-addr-label{font-family:var(--cinzel);font-weight:400}
+.ka-sd-datebar{font-family:var(--cinzel)}
+.ka-sd-month,.ka-sd-year{font-size:16px;letter-spacing:.26em}
+.ka-sd-day{font-weight:700;font-size:clamp(34px,10vw,44px)}
+.ka-sd-ev h3{font:400 clamp(21px,6vw,26px)/2.15 var(--nastaliq);color:#d9c18e}
+.ka-sd-ev p{font:400 13px/1.3 var(--cinzel);letter-spacing:.2em}
+.ka-sd-addr{font:400 13px/1.9 var(--cinzel);letter-spacing:.2em}
+.ka-countdown{font-family:var(--cinzel)}
+.ka-countdown [data-count]{font-size:25px}
+.ka-map-btn,.ka-pill-btn:not(.ka-pill-dark){font-family:var(--cinzel);font-weight:400;letter-spacing:.12em}
+.ka-map-dest small{font-family:var(--cinzel);letter-spacing:.12em}
+
+/* Chapter titles: Latin script above, Nastaliq gold calligraphy below, like "Save THE Date" and the hero names */
+.ka-eyebrow-lat{margin:0 0 -6px;font:400 clamp(36px,10.5vw,46px)/1.1 'Great Vibes',Georgia,serif;letter-spacing:0;color:#cdb47f;text-shadow:0 4px 16px #000a}
+.ka-eyebrow-dark{color:#8a7247;text-shadow:none}
+.ka-eyebrow-ar,.ka-sec-title{
+  margin:0 0 6px;padding:0 .35em;font:500 clamp(26px,7.6vw,34px)/2.2 var(--nastaliq);
+  background:linear-gradient(135deg,#998050 0%,#d7c090 42%,#f8ebd0 60%,#b69a64 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000a);
+}
+.ka-title-dark{background:linear-gradient(135deg,#5a4626,#8d7244 50%,#5e4a29);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+.ka-lead-light,.ka-lead-dark,.ka-family,.ka-story-card p,.ka-caption,.ka-wish p,.ka-form-card .demo-notice p{font-weight:400}
+.ka-person h3,.ka-story-card h3{font:400 clamp(21px,6vw,26px)/2.15 var(--nastaliq);color:#e2c992}
+.ka-tahun{font-weight:400;letter-spacing:.08em}
+.ka-wish h3{font-weight:400}
+
+/* Smoky black ink backdrops (the cover smoke) behind the dark chapters */
+.ka-profiles,.ka-wishes{background:linear-gradient(#0e0e0ed9,#0e0e0eed),url('/assets/kaligrafi-arab/latar-sampul.webp') 50% 0/100% auto #0e0e0e}
+.ka-story-card{background:#121211e6;border-color:#c9b07d38;backdrop-filter:blur(2px)}
+
+/* Portrait arches: plain gold arch + line flowers, no mihrab or crescent */
+.ka-frame-berdua{width:min(80%,310px)}
+.ka-frame-blossom-l{left:-14%;bottom:-6%;width:38%}
+.ka-frame-blossom-r{right:-12%;bottom:-4%;width:30%}
+.ka-star-sep{width:min(62%,240px);margin:22px auto 26px;opacity:.9}
+
+/* RSVP and gift heads: one drawn stem like the dome top, and the video's gold wax seal */
+.ka-head-flower{width:54px;margin:0 auto 6px;filter:brightness(.34) saturate(0)}
+.ka-gift-seal{display:block;width:86px;height:auto;margin:0 auto 8px;filter:drop-shadow(0 6px 14px #0003)}
+
+/* Closing verse written in the same Nastaliq as the video */
+.ka-finale-verse blockquote{font:400 clamp(17px,4.8vw,21px)/2.6 var(--nastaliq);color:#8f7748}
+.ka-finale-verse cite{font:400 15px/2.2 var(--nastaliq)}
+
 @media(prefers-reduced-motion:reduce){
   .ka-cover,.ka-cal-line,.ka-cal-amp,.ka-hero-latin,.ka-hero-date,[data-ka-reveal],.ka-finale-verse,.ka-finale-seal,.ka-map-pan{transition:none!important;animation:none!important;opacity:1!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
   .ka-hero-ink-still,.ka-finale-ink-still{opacity:1!important}
   .ka-batang i{clip-path:none!important}
   .ka-silk-sheen,.ka-btn-glint,.ka-dust i,.ka-chev-cover{animation:none!important}
+  .ka-dome-shell[data-ka-reveal]{transform:none!important}
   .ka-qr-card{opacity:1!important}
   .ka-piece .k-isi>img{opacity:1!important}
 }
