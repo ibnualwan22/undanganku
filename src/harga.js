@@ -8,7 +8,7 @@ import { availableTemplates, CUSTOM, groups } from './templates.js';
  */
 export const setelanAwal = () => ({
   shop: { categories: Object.entries(groups).map(([id, name]) => ({ id, name })), designs: {}, custom: { on: true, text: '', price: null } },
-  strike: 100000, promoUntil: '', percent: 10, featured: { on: false, title: '', intro: '', until: '', items: [] },
+  strike: 100000, promoUntil: '', percent: 10, featured: { on: false, title: '', intro: '', until: '', items: [] }, templates: {},
 });
 
 export const rupiah = amount => `Rp${new Intl.NumberFormat('id-ID').format(amount)}`;

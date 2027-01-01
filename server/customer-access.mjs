@@ -1,23 +1,38 @@
 import { randomBytes } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
 import { AppError, isEvent } from './schema.mjs';
-import { checkMember } from './members.mjs';
+import { checkMember, makeBuyerUsername } from './members.mjs';
 import { buyerInfo, checkCustomer, customerScope } from './customers.mjs';
 import { workInfo } from './custom.mjs';
 import { hiddenDesigns } from './shop.mjs';
 
-export async function issueAccess(previous) {
-  const username=previous?.username || 'aksara-'+randomBytes(12).toString('hex');
-  const password=randomBytes(18).toString('base64url');
-  return {access:{username,password:await hashPassword(password),version:(previous?.version||0)+1,enabled:true,createdAt:new Date().toISOString()},credentials:{username,password}};
+export async function issueAccess(previous, state = null, nameHint = '') {
+  const legacy = previous?.username && /^aksara-[a-f0-9]+$/i.test(previous.username);
+  const keep = previous?.username && !(legacy && nameHint && state);
+  const username = keep ? previous.username : makeBuyerUsername(state, nameHint);
+  const password = randomBytes(18).toString('base64url');
+  return { access: { username, password: await hashPassword(password), version: (previous?.version || 0) + 1, enabled: true, createdAt: previous?.createdAt || new Date().toISOString() }, credentials: { username, password } };
 }
 export function accessInfo(access) {
-  return access ? {username:access.username,enabled:access.enabled,createdAt:access.createdAt} : null;
+  return access ? { username: access.username, enabled: access.enabled, createdAt: access.createdAt } : null;
 }
-export function editorRecord(record,customer=false,state=null) {
-  // What a member earns or owes is not the couple's business.
-  const {access,responses,ownerId=null,fee=null,customerId=null,custom=null,...safe}=record;
-  return {...safe,responseCount:responses.length,...(customer?{}:{...(custom?{custom:workInfo(state,record)}:{}),...(ownerId?{hidden:hiddenDesigns(state)}:{}),access:accessInfo(access),ownerId,fee,buyer:customerId&&state?buyerInfo(state,record):null})};
+export function editorRecord(record, customer = false, state = null, role = customer ? 'customer' : 'admin') {
+  // What a member earns or owes is not the couple's business; admin billing stays admin-only.
+  const { access, responses, ownerId = null, fee = null, customerId = null, custom = null, billing = null, ...safe } = record;
+  const order = !customer && state ? state.orders.find(item => item.invitationId === record.id && item.status === 'lunas') : null;
+  return {
+    ...safe,
+    responseCount: responses.length,
+    ...(customer ? {} : {
+      ...(custom ? { custom: workInfo(state, record) } : {}),
+      ...(ownerId ? { hidden: hiddenDesigns(state) } : {}),
+      ...(role === 'admin' && !ownerId ? { billing: billing || null, orderPaid: order ? order.price : null } : {}),
+      access: accessInfo(access),
+      ownerId,
+      fee,
+      buyer: customerId && state ? buyerInfo(state, record) : null,
+    }),
+  };
 }
 /** A session is only as good as the account behind it: ended, renewed or switched-off accounts lose it at once. */
 export function checkPrincipal(state,principal) {

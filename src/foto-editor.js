@@ -11,7 +11,7 @@ const ACCEPT = 'image/jpeg,image/png,image/webp', MOST = 30, MB = 10, isPhone = 
 const read = (data, path) => path.split('.').reduce((value, key) => value?.[key], data);
 const write = (data, path, value) => { const keys = path.split('.'), last = keys.pop(); keys.reduce((at, key) => at[key] ??= {}, data)[last] = value; };
 
-export function createPhotoEditor({ root, icon, notify, draft, recordId, changed, send, uploading, field, uploadBox, storage }) {
+export function createPhotoEditor({ root, icon, notify, draft, recordId, changed, send, uploading, field, uploadBox, storage, previewPath = id => `/preview/${id}` }) {
   let chosen = '', ready = false, visit = 0, open = false, natural = null, busy = '', later = 0;
   const local = new Map(), sheets = createSheetEditor({ root, icon, notify, draft, changed: () => { changed(); redraw(600); } }); // local: the copy on this device of a photo that was just uploaded
   const waiting = new Map(); // photos on their way to the server, by path; they are already shown
@@ -58,7 +58,7 @@ export function createPhotoEditor({ root, icon, notify, draft, recordId, changed
   }
 
   // ---- the phone
-  const address = () => `/preview/${recordId()}?foto=${++visit}`, loading = on => $('.foto-telepon')?.toggleAttribute('data-memuat', on);
+  const address = () => `${previewPath(recordId())}?foto=${++visit}`, loading = on => $('.foto-telepon')?.toggleAttribute('data-memuat', on);
   function redraw(delay = 0) { clearTimeout(later); later = setTimeout(() => { const phone = $('#foto-layar'); if (!phone) return; ready = false; loading(true); phone.contentWindow.location.replace(address()); }, delay); }
   async function go(id) { chosen = id; const phone = live(); refresh(); if (phone && !await phone.ke(id) && chosen === id) redraw(); }
   function size() { const box = $('.foto-telepon'); if (!box) return; const tall = isPhone() ? Math.min(innerHeight * .56, 520) : Math.max(480, Math.min(innerHeight - 132, 780)); box.style.setProperty('--skala', (tall / 844).toFixed(4)); }

@@ -1,17 +1,19 @@
 import { issueAccess, editorRecord, checkPrincipal, checkLocked, allowedAssets, memberScope } from './customer-access.mjs';
-import { catalogue, createMember, feeRows, mayMove, memberInfo, ownShop, priceOpenFees, resetMember, setFee, settle, totals, updateMember, updateOwn } from './members.mjs';
-import { addPromo, changePromo, hiddenDesigns, promoRows, removePromo, saveFeatured, saveShop } from './shop.mjs';
+import { adjustFee, catalogue, createMember, feeRows, makeBuyerUsername, mayMove, memberInfo, ownShop, priceOpenFees, resetMember, setFee, settle, totals, updateMember, updateOwn, usernameTaken } from './members.mjs';
+import { addPromo, changePromo, hiddenDesigns, promoRows, removePromo, saveFeatured, saveShop, text as shopText } from './shop.mjs';
 import { checkHandedOver, inProgress, progress, saveWork } from './custom.mjs';
 import { checkCustomer, customerPrincipal, customerScope, ownPage, prepare, register, resetCustomer, stopCustomer, updateCustomer } from './customers.mjs';
 import { createGoogle, googleReady } from './google.mjs';
 import { createOrdersAPI } from './orders-api.mjs';
 import { statusOf } from './orders.mjs';
+import { adminDashboard, adminEarned, createUser, customerDashboard, deleteUser, listUsers, memberDashboard, resetUserPassword, saveBilling, updateUser } from './users.mjs';
 import { hariIni } from '../src/harga.js';
-import { AppError, isEvent, validateInvitation, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
+import { AppError, isEvent, validateInvitation, validateSampleWishes, publicInvitation, mapGuests, validateResponse } from './schema.mjs';
 import { blankRecord, findRecord, checkRevision } from './store.mjs';
 import { hashPassword, verifyPassword, createAuth } from './auth.mjs';
 import { isFrame } from '../src/photobox-bingkai.js';
-import { CUSTOM, sebutan } from '../src/templates.js';
+import { CUSTOM, findTemplate, sebutan } from '../src/templates.js';
+import { buildDefaultDemo, collectDemoMediaUrls } from '../src/demo-defaults.js';
 import { TEMPAT_CONTOH } from '../src/satu-kain-contoh.js';
 import { storageStatus, uploadMedia } from './uploads.mjs';
 import { signDirectUpload, completeDirectUpload } from './direct-uploads.mjs';
@@ -63,14 +65,19 @@ export async function createAPI({store,env,directory,google}) {
     if(current.count>max) throw new AppError('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',429);
   }
   const sales=createOrdersAPI({store,json,readJSON,throttle,visitor,currentSession}), viaGoogle=createGoogle({store,auth,env,throttle,visitor,google});
-  /** Prices, featured designs, members and their shares. True when the request was answered here. */
-  async function office(req,res,path,method,current) {
+  /** Prices, featured designs, members, users, templates and their shares. True when the request was answered here. */
+  async function office(req,res,path,method,current,url) {
     const member=current.role==='member', admin=current.role==='admin';
     const change=async mutator=>store.change(state=>{checkPrincipal(state,current);return mutator(state);});
     const answer=(status,data)=>{json(res,status,data);return true;};
     if(await sales.office(req,res,path,method,{admin,memberId:member?current.memberId:null,change}))return true;
+    if(path==='/api/admin/dashboard' && method==='GET') {
+      const state=await store.read();
+      return answer(200,admin?adminDashboard(state):memberDashboard(state,current.memberId));
+    }
     if(path==='/api/admin/fees' && method==='GET') {
-      const rows=feeRows(await store.read(),member?current.memberId:null);return answer(200,{fees:rows,totals:totals(rows)});
+      const state=await store.read(), rows=feeRows(state,member?current.memberId:null);
+      return answer(200,{fees:rows,totals:totals(rows),...(admin?{earned:adminEarned(state).total}:{})});
     }
     if(member && path==='/api/admin/me') {
       const view=state=>ownShop(state,current.memberId);
@@ -78,16 +85,88 @@ export async function createAPI({store,env,directory,google}) {
       if(method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{updateOwn(state,current.memberId,input);return view(state);}));}
     }
     const target=path.match(/^\/api\/admin\/members\/([a-f0-9-]{36})(\/password)?$/), promo=path.match(/^\/api\/admin\/promos(?:\/([a-f0-9-]{36}))?$/);
-    if(!(['/api/admin/settings','/api/admin/members','/api/admin/fees'].includes(path)||target||promo))return false;
+    const tplMatch=path.match(/^\/api\/admin\/templates\/([a-z0-9-]+)$/);
+    const userMatch=path.match(/^\/api\/admin\/users(?:\/(member|customer|access)\/([a-zA-Z0-9-]+)(\/password)?)?$/);
+    if(!(['/api/admin/settings','/api/admin/members','/api/admin/fees','/api/admin/fees/amount'].includes(path)||target||promo||tplMatch||userMatch))return false;
     if(!admin)throw new AppError('Halaman ini hanya untuk pengelola Aksara Invitation.',403);
     const list=state=>({members:state.members.map(item=>memberInfo(state,item))});
     if(path==='/api/admin/fees' && method==='PATCH') {
       const input=await readJSON(req);
-      return answer(200,await change(state=>{settle(state,input.ids,input.paid);const rows=feeRows(state);return {fees:rows,totals:totals(rows)};}));
+      return answer(200,await change(state=>{settle(state,input.ids,input.paid);const rows=feeRows(state);return {fees:rows,totals:totals(rows),earned:adminEarned(state).total};}));
+    }
+    if(path==='/api/admin/fees/amount' && method==='PATCH') {
+      const input=await readJSON(req);
+      return answer(200,await change(state=>{adjustFee(state,input.id,input);const rows=feeRows(state);return {fees:rows,totals:totals(rows),earned:adminEarned(state).total};}));
     }
     if(path==='/api/admin/settings') {
       if(method==='GET')return answer(200,{settings:(await store.read()).settings});
       if(method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{if(input.featured)saveFeatured(state,input.featured);else{saveShop(state,input);priceOpenFees(state);}return {settings:state.settings};}));}
+    }
+    if(tplMatch) {
+      const [,templateId]=tplMatch, template=findTemplate(templateId);
+      if(!template)throw new AppError('Desain undangan tidak ditemukan.',404);
+      const defaults=await buildDefaultDemo(template.id);
+      const view=state=>{
+        const saved=state.settings.templates?.[template.id]||{};
+        return {templateId:template.id,name:template.name,cover:saved.cover||'',defaultCover:`/assets/katalog/${template.id}.webp`,short:saved.short||'',defaultShort:template.short||'',customized:Boolean(saved.demo||saved.cover||saved.short),hasCustomDemo:Boolean(saved.demo),draft:saved.demo?structuredClone(saved.demo):structuredClone(defaults)};
+      };
+      if(method==='GET')return answer(200,view(await store.read()));
+      if(method==='PUT') {
+        const input=await readJSON(req);
+        return answer(200,await change(state=>{
+          const prev=state.settings.templates?.[template.id]||{};
+          let cover=prev.cover||'';
+          if(input.cover!==undefined) {
+            const nextCover=shopText(input.cover,2000);
+            if(nextCover && !state.assets.some(asset=>asset.url===nextCover && asset.kind==='image'))throw new AppError('Thumbnail harus diunggah melalui halaman admin terlebih dahulu.');
+            cover=nextCover;
+          }
+          let short=prev.short||'';
+          if(input.short!==undefined) {
+            const nextShort=shopText(input.short,160);
+            short=nextShort===template.short?'':nextShort;
+          }
+          let demo=prev.demo||null;
+          if(input.resetDemo===true) demo=null;
+          else if(input.draft!==undefined) {
+            const stock=collectDemoMediaUrls(defaults);
+            const validated=validateInvitation({...input.draft,templateId:template.id},`demo-${template.id}`,state.assets,stock);
+            const sampleWishes=validateSampleWishes(input.draft.sampleWishes);
+            demo={...validated,demo:true,...(sampleWishes.length?{sampleWishes}:{})};
+          }
+          if(!cover && !short && !demo) delete state.settings.templates[template.id];
+          else state.settings.templates[template.id]={...(cover?{cover}:{}),...(short?{short}:{}),...(demo?{demo}:{})};
+          return {...view(state),settings:state.settings};
+        }));
+      }
+      if(method==='DELETE') {
+        const part=url?.searchParams?.get('part')||'';
+        return answer(200,await change(state=>{
+          const prev=state.settings.templates?.[template.id];
+          if(prev) {
+            if(part==='demo') {
+              delete prev.demo;
+              if(!prev.cover && !prev.short) delete state.settings.templates[template.id];
+            } else if(part==='cover') {
+              delete prev.cover;
+              if(!prev.demo && !prev.short) delete state.settings.templates[template.id];
+            } else {
+              delete state.settings.templates[template.id];
+            }
+          }
+          return {...view(state),settings:state.settings};
+        }));
+      }
+      return false;
+    }
+    if(userMatch) {
+      const [,kind,id,pw]=userMatch;
+      if(!kind && method==='GET')return answer(200,{users:listUsers(await store.read())});
+      if(!kind && method==='POST'){const input=await readJSON(req);return answer(201,await change(async state=>{const made=await createUser(state,input);return {users:listUsers(state),...made};}));}
+      if(kind && id && !pw && method==='PUT'){const input=await readJSON(req);return answer(200,await change(state=>{updateUser(state,kind,id,input);return {users:listUsers(state)};}));}
+      if(kind && id && pw && method==='POST'){await readJSON(req);return answer(200,await change(async state=>{const result=await resetUserPassword(state,kind,id);return {users:listUsers(state),...result};}));}
+      if(kind && id && !pw && method==='DELETE')return answer(200,await change(state=>{deleteUser(state,kind,id);return {users:listUsers(state)};}));
+      return false;
     }
     if(promo) {
       const codes=state=>({promos:promoRows(state)}), [,id]=promo;
@@ -158,6 +237,13 @@ export async function createAPI({store,env,directory,google}) {
     }
     if(path==='/api/logout' && method==='POST') {await auth.require(req,true);await auth.logout(req,res);json(res,200,{ok:true});return;}
     if(path==='/api/catalogue' && method==='GET') {json(res,200,catalogue(await store.light(),url.searchParams.get('dari'),hariIni()));return;}
+    const publicTpl=path.match(/^\/api\/templates\/([a-z0-9-]+)$/);
+    if(publicTpl && method==='GET') {
+      const template=findTemplate(publicTpl[1]);
+      if(!template)throw new AppError('Desain tidak ditemukan.',404);
+      const saved=(await store.light()).settings.templates?.[template.id]||null;
+      json(res,200,{templateId:template.id,cover:saved?.cover||'',short:saved?.short||'',demo:saved?.demo||null});return;
+    }
     if((path==='/api/promo'||path.startsWith('/api/pesanan'))&&await sales.buyer(req,res,path,method,url))return;
     if(path.startsWith('/api/admin/')) {
       const current=await currentSession(req,true,!['GET','HEAD'].includes(method));
@@ -165,20 +251,23 @@ export async function createAPI({store,env,directory,google}) {
       // Someone else's invitation is not refused but simply not there, so its existence stays private as well.
       const ownRecord=(state,id)=>{const record=findRecord(state,id);if(member&&record.ownerId!==current.memberId||current.customerId&&record.customerId!==current.customerId)throw new AppError('Undangan tidak ditemukan.',404);if(customer)checkHandedOver(record);return record;};
       const theirs=path.match(/^\/api\/admin\/invitations\/([a-zA-Z0-9-]+)(?:\/(?:publish|unpublish|responses))?$/)?.[1];
-      if(customer && (!editorRoute || !(theirs && (current.customerId || theirs===current.invitationId) || ['/api/admin/uploads','/api/admin/uploads/sign','/api/admin/uploads/complete'].includes(path))))throw new AppError('Anda hanya dapat mengelola undangan sendiri.',403);
+      const buyerDash=path==='/api/admin/dashboard' && method==='GET';
+      if(customer && (!editorRoute || !(buyerDash || theirs && (current.customerId || theirs===current.invitationId) || ['/api/admin/uploads','/api/admin/uploads/sign','/api/admin/uploads/complete'].includes(path))))throw new AppError('Anda hanya dapat mengelola undangan sendiri.',403);
+      if(customer && buyerDash){json(res,200,customerDashboard(await store.read(),current,{summary,statusOf}));return;}
       const scope=current.customerId?customerScope(current.customerId):customer?current.invitationId:member?memberScope(current.memberId):null;
-      if(!customer && await office(req,res,path,method,current))return;
+      if(!customer && await office(req,res,path,method,current,url))return;
       if(path==='/api/admin/invitations' && method==='GET') {
-        const state=await store.read(), names=new Map(state.members.map(item=>[item.id,item.name])), orders=new Map(state.orders.filter(order=>order.invitationId).map(order=>[order.invitationId,{code:order.code,buyer:order.buyer,own:Boolean(order.customerId)}]));
-        json(res,200,{invitations:state.invitations.filter(record=>!member||record.ownerId===current.memberId).map(record=>({...summary(record),order:orders.get(record.id)||null,...(member?{}:{owner:names.get(record.ownerId)||null})}))});return;
+        const state=await store.read(), names=new Map(state.members.map(item=>[item.id,item.name])), customers=new Map(state.customers.map(item=>[item.id,item])), orders=new Map(state.orders.filter(order=>order.invitationId).map(order=>[order.invitationId,{code:order.code,buyer:order.buyer,own:Boolean(order.customerId),price:order.price,status:order.status}]));
+        json(res,200,{invitations:state.invitations.filter(record=>!member||record.ownerId===current.memberId).map(record=>{const buyer=record.customerId?customers.get(record.customerId):null;const order=orders.get(record.id)||null;return {...summary(record),order,buyerUsername:buyer?.username||record.access?.username||null,buyerName:buyer?.name||order?.buyer?.name||null,...(member?{}:{owner:names.get(record.ownerId)||null,billing:record.billing||null})};})});return;
       }
       if(path==='/api/admin/invitations' && method==='POST') {
         const input=await readJSON(req);
         if(!input || typeof input!=='object' || Array.isArray(input))throw new AppError('Isi undangan tidak valid.');
-        if(member&&hiddenDesigns(await store.read()).includes(input.templateId))throw new AppError('Desain ini sedang tidak ditawarkan.',404);
-        const record=blankRecord(input.templateId,member?current.memberId:null), issued=await issueAccess();record.access=issued.access;
-        await store.change(state=>{checkPrincipal(state,current);if(state.invitations.length>=1000)throw new AppError('Batas 1.000 undangan tercapai.');state.invitations.push(record);});
-        json(res,201,{...editorRecord(record,false,await store.read()),credentials:issued.credentials});return;
+        const snapshot=await store.read();
+        if(member&&hiddenDesigns(snapshot).includes(input.templateId))throw new AppError('Desain ini sedang tidak ditawarkan.',404);
+        const record=blankRecord(input.templateId,member?current.memberId:null), issued=await issueAccess(null,snapshot,input.buyerName||'');record.access=issued.access;
+        await store.change(state=>{checkPrincipal(state,current);if(state.invitations.length>=1000)throw new AppError('Batas 1.000 undangan tercapai.');if(usernameTaken(state,record.access.username)){const fresh=makeBuyerUsername(state,input.buyerName||'');record.access.username=fresh;issued.credentials.username=fresh;}state.invitations.push(record);});
+        json(res,201,{...editorRecord(record,false,await store.read(),current.role),credentials:issued.credentials});return;
       }
       if(path==='/api/admin/uploads' && method==='POST') {
         throttle(`upload:${current.username}`,80);
@@ -203,16 +292,36 @@ export async function createAPI({store,env,directory,google}) {
         await store.change(state=>{checkPrincipal(state,current);if(!state.assets.some(item=>item.id===asset.id))state.assets.push(asset);});
         json(res,201,{asset});return;
       }
-      const match=path.match(/^\/api\/admin\/invitations\/([a-zA-Z0-9-]+)(?:\/(publish|unpublish|responses|access))?$/);
+      const match=path.match(/^\/api\/admin\/invitations\/([a-zA-Z0-9-]+)(?:\/(publish|unpublish|responses|access|billing))?$/);
       if(match) {
         const [,id,action]=match;
         if(method==='GET' && (!action || action==='responses')) {
           const state=await store.read(), mine=customer&&!action&&state.invitations.find(item=>item.id===id&&inProgress(item)&&(current.customerId?item.customerId===current.customerId:item.id===current.invitationId));
           if(mine){json(res,200,progress(state,mine));return;}
           const record=ownRecord(state,id);
-          json(res,200,action==='responses'?{responses:record.responses,autoResponses:record.autoResponses!==false}:editorRecord(record,customer,state));return;
+          json(res,200,action==='responses'?{responses:record.responses,autoResponses:record.autoResponses!==false}:editorRecord(record,customer,state,current.role));return;
+        }
+        if(!action && method==='DELETE') {
+          if(current.role!=='admin')throw new AppError('Hanya pengelola yang dapat menghapus undangan.',403);
+          await store.change(state=>{
+            checkPrincipal(state,current);
+            findRecord(state,id);
+            state.invitations=state.invitations.filter(item=>item.id!==id);
+            for(const order of state.orders) if(order.invitationId===id) order.invitationId=null;
+          });
+          json(res,200,{ok:true});return;
         }
         const input=await readJSON(req);
+        if(action==='billing' && method==='PATCH') {
+          if(current.role!=='admin')throw new AppError('Hanya pengelola yang dapat mengatur pembayaran undangan.',403);
+          const result=await store.change(state=>{
+            checkPrincipal(state,current);
+            const record=findRecord(state,id);
+            saveBilling(state,record,input);
+            record.revision++;record.updatedAt=new Date().toISOString();
+            return editorRecord(record,false,state,'admin');
+          });json(res,200,result);return;
+        }
         if(action==='access' && method==='POST' && !customer) {
           if(!['reset','revoke'].includes(input.action))throw new AppError('Tindakan akses tidak valid.');
           const result=await store.change(async state=>{
@@ -221,10 +330,10 @@ export async function createAPI({store,env,directory,google}) {
             let credentials;
             // An invitation somebody ordered with an account opens with that account, and with nothing else.
             if(record.customerId){if(input.action==='reset')credentials=await resetCustomer(state,record,member?current.memberId:null);else stopCustomer(state,record,member?current.memberId:null);}
-            else if(input.action==='reset'){const issued=await issueAccess(record.access);record.access=issued.access;credentials=issued.credentials;}
+            else if(input.action==='reset'){const issued=await issueAccess(record.access,state,sebutan(record.draft));record.access=issued.access;credentials=issued.credentials;}
             else if(record.access){record.access.enabled=false;record.access.version++;}
             record.revision++;record.updatedAt=new Date().toISOString();
-            return {record:editorRecord(record,false,state),...(credentials?{credentials}:{})};
+            return {record:editorRecord(record,false,state,current.role),...(credentials?{credentials}:{})};
           });json(res,200,result);return;
         }
         if(!action && method==='PUT') {
@@ -242,8 +351,9 @@ export async function createAPI({store,env,directory,google}) {
             if(member&&!record.custom&&draft.templateId!==record.draft.templateId&&hiddenDesigns(state).includes(draft.templateId))throw new AppError('Desain itu sedang tidak ditawarkan.',403);
             if(member&&!mayMove(state,record,draft.templateId))throw new AppError(`Undangan ini sudah ${record.fee.payout?'dibayar':'terbit'}, dan harga desain itu berbeda. Untuk pindah ke sana, hubungi pengelola Aksara Invitation.`,403);
             if(record.custom&&!customer&&input.custom)saveWork(state,record,input.custom,current.role==='admin');
+            if(current.role==='admin'&&input.billing&&typeof input.billing==='object'&&!record.ownerId)saveBilling(state,record,input.billing);
             record.draft=draft;record.slug=slug;record.revision++;record.updatedAt=new Date().toISOString();
-            return editorRecord(record,customer,state);
+            return editorRecord(record,customer,state,current.role);
           });json(res,200,result);return;
         }
         if(['publish','unpublish'].includes(action) && method==='POST') {

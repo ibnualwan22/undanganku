@@ -94,10 +94,14 @@ function prices({ designs = {}, custom: made = null, promoUntil: until = '', pro
   $('#tiers').innerHTML = `<p><b>${one ? 'Semua desain, sekali bayar' : 'Sekali bayar, menurut desainnya'}</b><span class="amount">${one ? amount(ends[0]) : `Mulai <strong>${rupiah(ends[0].now)}</strong> sampai <strong>${rupiah(ends[1].now)}</strong>`}</span></p>${end ? `<p class="until">${end}</p>` : ''}`;
   $('#faq-price').textContent = `Desain siap pakai ${one ? rupiah(ends[0].now) : `mulai ${rupiah(ends[0].now)} sampai ${rupiah(ends[1].now)}`}, sekali bayar. ${end ? end + ' ' : ''}Harga setiap desain tertulis di bawah namanya.${made ? made.price ? ` Undangan custom ${rupiah(made.price.now)}.` : ' Harga undangan custom dibicarakan dulu lewat WhatsApp.' : ''}${promo ? ' Kode promo diisi di halaman pesanan.' : ''}`;
 }
-function feature({ title, intro, items }) {
+function feature({ title, intro, items }, designs = {}) {
   const picked = items.map(({ id, label }) => ({ label, item: availableTemplates.find(item => item.id === id) })).filter(({ item }) => item); if (!picked.length) return;
   $('#featured-title').textContent = title || 'Sedang kami unggulkan'; $('#featured-intro').textContent = intro; $('#featured-intro').hidden = !intro;
-  $('#featured-list').innerHTML = picked.map(({ item, label }) => `<article><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 64vw, 300px" width="600" height="800" alt="" loading="lazy"/></a>${label ? `<p class="label">${e(label)}</p>` : ''}<h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="price" data-id="${item.id}"></p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${item.id}" href="#" target="_blank" rel="noopener">Pesan</a></div></article>`).join('');
+  $('#featured-list').innerHTML = picked.map(({ item, label }) => {
+    const customCover = designs[item.id]?.cover;
+    const imgAttr = customCover ? `src="${e(customCover)}"` : `src="${cover(item.id)}" srcset="${cover(item.id)} 600w, ${e(item.poster)} 900w" sizes="(max-width:800px) 64vw, 300px"`;
+    return `<article><a class="cover" href="${e(item.preview)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img ${imgAttr} width="600" height="800" alt="" loading="lazy"/></a>${label ? `<p class="label">${e(label)}</p>` : ''}<h3 style="font-family:'${e(item.letters)}'">${e(item.name)}</h3><p class="price" data-id="${item.id}"></p><div class="card-links"><a href="${e(item.preview)}" target="_blank" rel="noopener" aria-label="Coba ${e(item.name)} (tab baru)">Coba</a><a data-order="${item.id}" href="#" target="_blank" rel="noopener">Pesan</a></div></article>`;
+  }).join('');
   $('#featured-list').dataset.count = picked.length; $('#sorotan').hidden = false;
 }
 link();
@@ -105,8 +109,13 @@ try {
   const answer = await fetch(`/api/catalogue${code ? `?dari=${encodeURIComponent(code)}` : ''}`); if (!answer.ok) throw new Error(answer.status);
   const found = await answer.json(); seller = found.seller;
   custom.hidden = !found.custom; if (found.custom?.text) $('#custom-text').textContent = found.custom.text;
+  for (const [id, info] of Object.entries(found.designs || {})) {
+    const card = cardOf[id]; if (!card) continue;
+    if (info.cover) { const img = card.querySelector('.cover img'); if (img) { img.src = info.cover; img.removeAttribute('srcset'); } }
+    if (info.short) { const shortEl = card.querySelector('.short'); if (shortEl) shortEl.textContent = info.short; }
+  }
   shelve(found.categories, found.designs);
-  if (found.featured) feature(found.featured);
+  if (found.featured) feature(found.featured, found.designs);
   prices(found);
   if (found.pay) {
     payable = id => Boolean(id === CUSTOM.id ? found.custom?.price : found.designs[id]?.price);

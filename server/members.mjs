@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { hashPassword } from './auth.mjs';
 import { AppError } from './schema.mjs';
 import { amount, fromTiers, hasPromo, memberPromos, onSale, shopOf, text } from './shop.mjs';
@@ -15,7 +15,7 @@ export function withDefaults(state) {
   state.payment = { on: false, qris: '', minutes: 30, key: null, seenAt: null, issue: '', ...state.payment };
   state.promos ??= [];
   // The two old prices stay where they are: an older deployment on the same database still reads them.
-  state.settings = { ...base, ...kept, shop: shopOf(kept), featured: { ...base.featured, ...kept.featured } };
+  state.settings = { ...base, ...kept, shop: shopOf(kept), featured: { ...base.featured, ...kept.featured }, templates: { ...(kept.templates || {}) } };
   for (const member of state.members) member.asks ??= Object.fromEntries(Object.entries(fromTiers(member.prices)).filter(([, price]) => price != null));
   for (const { fee, published, draft } of state.invitations || []) if (fee) fee.templateId ??= (published || draft).templateId;
   return state;
@@ -37,8 +37,34 @@ function details(state, input, id) {
 }
 const newPassword = async () => { const password = randomBytes(12).toString('base64url'); return { password, hash: await hashPassword(password) }; };
 
+const placeholderName = /^(?:nama lengkap )?mempelai (?:wanita|pria)$|^mempelai wanita\s*&\s*mempelai pria$|^belum diberi nama$/i;
+export function buyerBaseName(rawName) {
+  const clean = String(rawName ?? '').trim();
+  if (!clean || placeholderName.test(clean)) return 'pembeli';
+  const words = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]+/g) || [];
+  const first = words[0] || '';
+  const base = first.length >= 3 ? first : words.join('');
+  return (base.length >= 3 ? base : 'pembeli').slice(0, 20);
+}
 /** One login page for everybody, so a name can belong to only one of them, whatever its capitals. */
-export const usernameTaken = (state, username) => [state.admin?.username, ...state.members.map(item => item.username), ...state.customers.map(item => item.username), ...state.invitations.map(item => item.access?.username)].some(other => other?.toLowerCase() === username.toLowerCase());
+export const usernameTaken = (state, username, ignore = '') => {
+  const target = String(username || '').toLowerCase(), skip = String(ignore || '').toLowerCase();
+  if (!target || (skip && target === skip)) return false;
+  return [state.admin?.username, ...state.members.map(item => item.username), ...state.customers.map(item => item.username), ...state.invitations.map(item => item.access?.username)].some(other => other?.toLowerCase() === target);
+};
+/** Easy-to-share buyer username: cleaned buyer name + 3 random digits (e.g. nila482). */
+export function makeBuyerUsername(state, rawName = '', ignore = '') {
+  const base = buyerBaseName(rawName);
+  for (let i = 0; i < 60; i++) {
+    const candidate = `${base}${randomInt(100, 1000)}`;
+    if (!state || !usernameTaken(state, candidate, ignore)) return candidate;
+  }
+  for (let i = 0; i < 200; i++) {
+    const candidate = `${base}${randomInt(1000, 10000)}`;
+    if (!state || !usernameTaken(state, candidate, ignore)) return candidate;
+  }
+  return `${base}${randomBytes(3).toString('hex')}`;
+}
 
 export async function createMember(state, input) {
   const username = text(input?.username, 40);
@@ -103,14 +129,33 @@ export const mayMove = (state, record, templateId) => !record.fee || Boolean(rec
 export function setFee(state, record) {
   if (!record.ownerId) return;
   const member = ownerOf(state, record), id = soldAs(record), old = record.fee;
-  if (!member || (old && (old.paidAt || (old.price != null && sameValue(state, member, old.templateId, id))))) return;
+  if (!member || old?.customAmount || (old && (old.paidAt || (old.price != null && sameValue(state, member, old.templateId, id))))) return;
   const price = record.custom?.price ?? hargaKini(state.settings, id, member)?.now ?? null, { percent } = state.settings;
   record.fee = { templateId: id, price, percent, amount: price == null ? null : potong(price, percent).cut, at: old?.at || new Date().toISOString(), paidAt: null };
 }
 /** An invitation published before there was a price gets its share worked out as soon as there is one. */
 export const priceOpenFees = state => { for (const record of state.invitations) if (record.fee && record.fee.price == null) setFee(state, record); };
-const feeRow = (state, record) => ({ id: record.id, names: sebutan(record.draft), slug: record.slug, memberId: record.ownerId, member: ownerOf(state, record)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee, templateId: soldAs(record) });
+const memberKeepOf = fee => fee.payout ? fee.payout.amount : fee.price == null || fee.amount == null ? null : Math.max(0, fee.price - fee.amount);
+const feeRow = (state, record) => ({ id: record.id, names: sebutan(record.draft), slug: record.slug, memberId: record.ownerId, member: ownerOf(state, record)?.name || 'Anggota', buyer: state.orders.find(order => order.invitationId === record.id)?.buyer.name || null, ...record.fee, memberKeep: memberKeepOf(record.fee), customAmount: Boolean(record.fee.customAmount), templateId: soldAs(record) });
 export const feeRows = (state, memberId = null) => state.invitations.filter(record => record.fee && (!memberId || record.ownerId === memberId)).map(record => feeRow(state, record)).sort((a, b) => b.at.localeCompare(a.at));
+/** Admin adjusts the transfer or setoran amount manually; member's share and admin's cut stay synchronized. */
+export function adjustFee(state, id, input) {
+  const record = state.invitations.find(item => item.id === id);
+  if (!record?.fee) throw new AppError('Data bagi hasil tidak ditemukan.', 404);
+  const raw = input?.amount;
+  const wanted = raw === 0 || raw === '0' ? 0 : amount(raw, 'Nominal');
+  if (wanted == null || !Number.isInteger(wanted) || wanted < 0) throw new AppError('Isi nominal yang valid (minimal Rp0).');
+  if (record.fee.payout) {
+    record.fee.payout.amount = wanted;
+    record.fee.amount = Math.max(0, (record.fee.price || 0) - wanted);
+    record.fee.customAmount = true;
+    return record.fee;
+  }
+  if (record.fee.price != null && wanted > record.fee.price) throw new AppError('Nominal setoran tidak boleh melebihi harga jual.');
+  record.fee.amount = wanted;
+  record.fee.customAmount = true;
+  return record.fee;
+}
 export function settle(state, ids, paid) {
   if (!Array.isArray(ids) || !ids.length || typeof paid !== 'boolean') throw new AppError('Pilih setoran yang mau ditandai.');
   const now = new Date().toISOString();
@@ -149,7 +194,10 @@ export function catalogue(state, code, today) {
   const price = id => hargaKini(settings, id, member, today), items = featured.items.filter(item => onSale(settings, item.id)), on = featured.on && items.length && !(featured.until && today > featured.until);
   return {
     categories: shop.categories,
-    designs: Object.fromEntries(availableTemplates.filter(({ id }) => onSale(settings, id)).map(({ id }) => [id, { category: shop.designs[id].category, price: price(id) }])),
+    designs: Object.fromEntries(availableTemplates.filter(({ id }) => onSale(settings, id)).map(({ id }) => {
+      const tpl = settings.templates?.[id];
+      return [id, { category: shop.designs[id].category, price: price(id), ...(tpl?.cover ? { cover: tpl.cover } : {}), ...(tpl?.short ? { short: tpl.short } : {}) }];
+    })),
     custom: shop.custom.on ? { text: shop.custom.text, price: price(CUSTOM.id) } : null,
     promoUntil: settings.promoUntil && today <= settings.promoUntil && settings.strike ? settings.promoUntil : '', seller: member ? { name: member.name, phone: member.phone, code: member.code } : null,
     featured: on ? { title: featured.title, intro: featured.intro, items } : null, pay: Boolean(state.payment.on && state.payment.qris), promo: hasPromo(state, member, today),
