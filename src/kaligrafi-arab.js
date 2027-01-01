@@ -136,10 +136,10 @@ function markup({ data, icon, guest, demo }) {
   const showProfiles = hasBerdua || hasPortraits || Boolean(bride.fullName || groom.fullName);
 
   const framePhoto = (frameName, place, srcUrl, alt, style = '', crop = '') => srcUrl
-    ? `<div class="ka-frame ka-frame-${frameName}">${k(frameName, {
+    ? `<div class="ka-frame ka-frame-${frameName}${place === 'berdua' ? ' ka-frame-berdua' : ''}">${k(frameName, {
       cls: 'ka-frame-art', lama: 2100,
       isi: `<span class="ka-foto"${style ? ` style="${style}"` : ''}><img data-tempat="${place}" src="${esc(srcUrl)}" alt="${esc(alt)}" loading="lazy" decoding="async"${crop ? ` style="${crop}"` : ''}/></span>`,
-    })}${frameName === 'bingkai-kubah' ? k('sabit-bunga', { cls: `ka-frame-crescent${place === 'potret-1' ? ' ka-flip' : ''}`, lama: 2000 }) : `${k('magnolia', { cls: 'ka-frame-blossom-l', lama: 1700 })}${k('kuncup-3', { cls: 'ka-frame-blossom-r', cermin: true, lama: 1700 })}`}</div>`
+    })}${k('magnolia', { cls: 'ka-frame-blossom-l', lama: 1700 })}${k('kuncup-3', { cls: 'ka-frame-blossom-r', cermin: true, lama: 1700 })}</div>`
     : '';
 
   const addressLines = (mainEvent.address || data.location || '').toUpperCase().split(/\n|,/).map(v => v.trim()).filter(Boolean);
@@ -192,7 +192,8 @@ function markup({ data, icon, guest, demo }) {
       <!-- SLIDE 3: Seamless Rising Silver-Pearl Arch Dome + Full Arabic RTL Invitation (00:12.3 - 00:20.3) -->
       <section class="ka-sec ka-dome" data-bagian="undangan" dir="rtl" lang="ar" aria-label="نص الدعوة">
         ${bokehDust(26, 'ka-dust ka-dust-dome')}
-        <div class="ka-dome-shell">
+        <div class="ka-dome-shell" data-ka-reveal>
+          <div class="ka-sheen-clip" aria-hidden="true"><span class="ka-silk-sheen ka-silk-pearl"></span></div>
           <div class="ka-dome-body">
             <div class="ka-dome-flower" aria-hidden="true">${k('setangkai', { cls: 'ka-dome-stem', lama: 1500 })}</div>
             <p class="ka-dome-basmalah" data-ka-reveal>بسم الله الرحمن الرحيم</p>
@@ -298,17 +299,18 @@ function markup({ data, icon, guest, demo }) {
       <!-- AKSARA CHAPTERS: Optional Couple Portraits, RTL Story Tree, Gallery, RSVP, Gift & Wishing Branch -->
       ${showProfiles ? `<section class="ka-sec ka-profiles" id="mempelai" data-bagian="mempelai" dir="rtl" lang="ar" aria-label="العروسان">
         <div class="ka-wrap">
+          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>The Bride &amp; Groom</p>
           <p class="ka-eyebrow-ar" data-ka-reveal>العروسان</p>
-          ${hasBerdua ? framePhoto('bingkai-mihrab', 'berdua', data.couplePhoto, `Foto ${bride.name} dan ${groom.name}`, '', cropStyle(data.coupleCrop)) : ''}
+          ${hasBerdua ? framePhoto('bingkai-kubah', 'berdua', data.couplePhoto, `Foto ${bride.name} dan ${groom.name}`, '', cropStyle(data.coupleCrop)) : ''}
           <div class="ka-couple-grid">
-            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto('bingkai-kubah', `potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('bintang-arab', { cls: 'ka-star-art', lama: 1500 })}</div>`}`).join('')}
+            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto('bingkai-kubah', `potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('pembatas', { cls: 'ka-star-art', lama: 1500 })}</div>`}`).join('')}
           </div>
         </div>
       </section>` : ''}
 
       ${s.story && data.story.length ? `<section class="ka-sec ka-story" data-bagian="cerita" dir="rtl" lang="ar" aria-labelledby="ka-story-title">
         <div class="ka-wrap">
-          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>OUR JOURNEY</p>
+          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>Our Story</p>
           <h2 id="ka-story-title" class="ka-sec-title" data-ka-reveal>قصتنا</h2>
           <ol class="ka-babak">
             ${data.story.map((item, i) => `<li>${storyBranch(i, data.story.length)}<article class="ka-story-card" data-ka-reveal>${item.photo ? `<span class="ka-foto-babak"><img data-tempat="cerita-${i}" style="${cropStyle(item)}" src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="ka-tahun">${esc(toEasternArabic(item.year))}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}
@@ -318,7 +320,7 @@ function markup({ data, icon, guest, demo }) {
 
       ${s.gallery && data.gallery.length ? `<section class="ka-sec ka-gallery" id="galeri" data-bagian="galeri" dir="rtl" lang="ar" aria-labelledby="ka-gal-title">
         <div class="ka-wrap">
-          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>MOMENTS</p>
+          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>Our Moments</p>
           <h2 id="ka-gal-title" class="ka-sec-title" data-ka-reveal>ذكرياتنا</h2>
         </div>
         <div class="gl-layar ka-layar" id="gl-layar" role="group" aria-roledescription="korsel" aria-label="Foto kami" dir="ltr">
@@ -337,7 +339,8 @@ function markup({ data, icon, guest, demo }) {
         <svg class="ka-pearl-cap" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0,78 Q240,-18 480,78 L480,98 L0,98 Z" fill="#ecebe7"/></svg>
         <div class="ka-pearl-inner">
           <div class="ka-wrap">
-            <div class="ka-qalam-head" aria-hidden="true">${k('pena', { cls: 'ka-pena-art', lama: 1600 })}${k('botol-tinta', { cls: 'ka-tinta-art', lama: 1500 })}</div>
+            <div class="ka-head-flower" aria-hidden="true">${k('setangkai', { cls: 'ka-head-stem', lama: 1500 })}</div>
+            <p class="ka-eyebrow-lat ka-eyebrow-dark" dir="ltr" data-ka-reveal>Kindly Reply</p>
             <h2 id="rsvp-title" class="ka-sec-title ka-title-dark" data-ka-reveal>تأكيد الحضور والدعاء</h2>
             <p class="ka-lead-dark" data-ka-reveal>يسعدنا تأكيد حضوركم وتلقي دعواتكم المباركة لتكتمل فرحتنا.</p>
             <form id="rsvp-form" class="ka-form-card" data-ka-reveal>
@@ -356,7 +359,8 @@ function markup({ data, icon, guest, demo }) {
 
       ${s.gifts && data.accounts.length ? `<section class="ka-sec ka-gifts" id="hadiah" data-bagian="hadiah" dir="rtl" lang="ar" aria-labelledby="gift-title">
         <div class="ka-wrap">
-          <div class="ka-gift-head" aria-hidden="true">${k('amplop', { cls: 'ka-amplop-art', lama: 1700 })}${k('sunduq', { cls: 'ka-sunduq-art', lama: 1700 })}</div>
+          <img class="ka-gift-seal" src="${src('segel-cincin')}" alt="" width="110" height="110" loading="lazy" decoding="async"/>
+          <p class="ka-eyebrow-lat ka-eyebrow-dark" dir="ltr" data-ka-reveal>Wedding Gift</p>
           <h2 id="gift-title" class="ka-sec-title ka-title-dark" data-ka-reveal>هدية المودة</h2>
           ${data.giftIntro ? `<p class="ka-lead-dark" data-ka-reveal>${paragraph(data.giftIntro)}</p>` : ''}
           <div class="ka-rekening">${data.accounts.map(a => `<article class="ka-bank-card" data-ka-reveal>${bankLogo(a.bank)}<h3${bankLogo(a.bank) ? ' class="ka-sr"' : ''}>${esc(a.bank)}</h3><p class="ka-nomor" dir="ltr">${esc(a.number)}</p><p class="ka-holder">باسم ${esc(a.holder)}</p>${a.qr ? `<img class="gl-qr" src="${esc(a.qr)}" alt="QR rekening ${esc(a.holder)}" loading="lazy" width="165" height="165"/>` : ''}<button type="button" class="ka-pill-btn ka-pill-dark" data-copy-account="${esc(a.number)}">${icon('copy')}<span>نسخ رقم الحساب</span></button></article>`).join('')}</div>
@@ -365,7 +369,7 @@ function markup({ data, icon, guest, demo }) {
 
       ${s.wishes ? `<section class="ka-sec ka-wishes" data-bagian="ucapan" dir="rtl" lang="ar" aria-labelledby="ka-wishes-title">
         <div class="ka-wrap">
-          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>BLESSINGS</p>
+          <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>Blessings</p>
           <h2 id="ka-wishes-title" class="ka-sec-title" data-ka-reveal>دعواتكم المباركة</h2>
           <p class="ka-lead-light" data-ka-reveal>كل دعوة تُزهر وردة ذهبية على غصن المودة وتُختم بشمع الذهب.</p>
           <div class="ka-branch-stage">
@@ -430,9 +434,9 @@ function getPearlPaper() {
   return pearlPromise;
 }
 
-// Exact 1:1 broad-nib calligraphic ribbon paths for the signature ع ر monogram (460 x 380 design space)
-const MONO_AIN_SVG = 'M 322 114 C 334 76 304 52 276 58 C 250 64 246 98 268 124 C 232 152 218 200 238 232 C 260 262 328 242 368 172 C 326 224 268 236 252 210 C 236 184 264 144 334 124 C 344 118 350 110 352 102 C 330 114 290 116 274 98 C 264 84 282 72 302 78 C 316 82 322 96 322 114 Z';
-const MONO_RA_SVG = 'M 242 144 C 242 118 218 108 196 126 C 172 146 154 204 136 248 C 124 274 104 276 94 248 C 89 232 87 216 86 204 C 83 228 86 262 100 284 C 116 304 144 296 160 260 C 180 214 194 162 216 144 C 226 136 236 138 242 144 Z';
+// ع ر monogram traced from the reference video's cover (00:03) and scaled into the 460 x 380 design space.
+const MONO_AIN_SVG = 'M336 35 L330 34 L321 35 L315 36 L310 40 L304 45 L300 50 L291 67 L289 72 L287 80 L287 87 L289 94 L292 100 L296 105 L301 109 L307 112 L311 116 L311 117 L300 126 L289 136 L283 144 L274 158 L271 164 L265 179 L264 187 L261 194 L259 205 L258 211 L258 227 L259 228 L259 232 L262 243 L266 253 L272 261 L281 270 L292 276 L299 278 L305 279 L318 279 L331 278 L339 275 L346 272 L354 268 L362 263 L365 259 L369 257 L375 252 L375 250 L377 248 L380 246 L383 244 L386 238 L391 234 L398 224 L404 214 L406 211 L408 206 L412 201 L414 197 L416 188 L419 184 L419 182 L418 181 L417 181 L415 182 L413 187 L408 192 L405 199 L404 201 L400 204 L397 207 L395 212 L393 213 L390 214 L386 218 L384 222 L368 232 L359 238 L349 242 L337 246 L326 248 L312 248 L307 248 L298 245 L292 242 L285 237 L278 230 L274 223 L271 214 L270 207 L269 199 L270 194 L272 186 L277 177 L280 173 L288 162 L301 149 L303 148 L307 144 L319 136 L328 131 L331 128 L337 126 L341 125 L350 122 L356 118 L364 116 L371 113 L374 110 L378 108 L389 93 L390 89 L392 88 L392 87 L391 86 L387 87 L373 92 L364 95 L357 97 L349 97 L339 96 L328 92 L318 88 L310 82 L306 78 L304 73 L302 67 L302 63 L303 60 L305 58 L308 57 L314 55 L320 55 L324 56 L329 57 L341 60 L352 69 L354 73 L356 78 L358 79 L360 80 L361 79 L362 76 L362 70 L364 64 L364 56 L363 51 L358 44 L354 41 L344 37 Z';
+const MONO_RA_SVG = 'M266 86 L262 84 L257 82 L252 82 L244 82 L236 84 L228 87 L226 89 L221 91 L216 95 L205 105 L203 107 L200 110 L198 113 L195 116 L194 118 L190 122 L184 133 L183 135 L178 145 L177 148 L172 157 L169 167 L169 170 L165 181 L163 187 L148 234 L147 240 L142 255 L139 263 L131 283 L126 295 L117 308 L112 314 L106 320 L97 326 L92 327 L88 328 L84 327 L80 325 L78 324 L71 317 L68 312 L63 303 L57 286 L52 261 L49 236 L48 215 L47 213 L44 213 L42 215 L41 219 L41 236 L42 252 L44 270 L49 293 L53 303 L61 320 L67 329 L74 336 L77 338 L83 341 L87 343 L94 346 L109 346 L117 344 L125 341 L131 337 L137 330 L145 319 L152 304 L159 283 L165 260 L180 212 L191 182 L195 174 L202 160 L208 151 L208 150 L218 137 L224 130 L235 123 L244 119 L253 117 L259 117 L269 118 L277 123 L278 123 L281 121 L282 118 L282 116 L281 110 L278 101 L273 93 Z';
 
 /** Paints the intertwined 2-letter metallic champagne-gold calligraphic monogram (ع ر) with stroke reveal + glint. */
 async function paintMonogram(canvas, instant = false) {
@@ -510,8 +514,8 @@ async function paintMonogram(canvas, instant = false) {
     };
 
     if (useSignaturePaths) {
-      paintPath(ainPath, 210, 380, pA);
-      paintPath(raPath, 76, 250, pB);
+      paintPath(ainPath, 252, 425, pA);
+      paintPath(raPath, 35, 288, pB);
     } else {
       paintOne(a, W * (ar ? 0.64 : 0.36), H * 0.44, sizeA, 0, pA);
       paintOne(b, W * (ar ? 0.35 : 0.64), H * 0.54, sizeB, 0, pB);
