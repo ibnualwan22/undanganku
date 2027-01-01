@@ -210,7 +210,7 @@ export async function createAPI({store,env,directory,google}) {
           const state=await store.read(), mine=customer&&!action&&state.invitations.find(item=>item.id===id&&inProgress(item)&&(current.customerId?item.customerId===current.customerId:item.id===current.invitationId));
           if(mine){json(res,200,progress(state,mine));return;}
           const record=ownRecord(state,id);
-          json(res,200,action==='responses'?{responses:record.responses}:editorRecord(record,customer,state));return;
+          json(res,200,action==='responses'?{responses:record.responses,autoResponses:record.autoResponses!==false}:editorRecord(record,customer,state));return;
         }
         const input=await readJSON(req);
         if(action==='access' && method==='POST' && !customer) {
@@ -263,7 +263,9 @@ export async function createAPI({store,env,directory,google}) {
         if(action==='responses' && method==='PATCH') {
           const result=await store.change(state=>{
             checkPrincipal(state,current);
-            const record=ownRecord(state,id), response=record.responses.find(item=>item.id===input.id);
+            const record=ownRecord(state,id);
+            if(typeof input.autoResponses==='boolean'){record.autoResponses=input.autoResponses;return {autoResponses:record.autoResponses};}
+            const response=record.responses.find(item=>item.id===input.id);
             if(!response)throw new AppError('Respons tidak ditemukan.',404);
             response.visible=input.visible===true;return response;
           });json(res,200,result);return;
@@ -289,7 +291,7 @@ export async function createAPI({store,env,directory,google}) {
           if(!current.published || (!current.published.sections.rsvp&&!current.published.sections.wishes))throw new AppError('Formulir sedang ditutup.',403);
           if(current.responses.some(item=>item.id===input.submissionId))return;
           if(current.responses.length>=20000)throw new AppError('Formulir telah mencapai kapasitas. Hubungi penyelenggara.',409);
-          current.responses.push({...validateResponse(input,current.published.sections),id:input.submissionId,visible:false,createdAt:new Date().toISOString()});
+          current.responses.push({...validateResponse(input,current.published.sections),id:input.submissionId,visible:current.autoResponses!==false,createdAt:new Date().toISOString()});
         });json(res,201,{ok:true});return;
       }
     }
