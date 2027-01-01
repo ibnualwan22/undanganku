@@ -1,268 +1,108 @@
-import { jam, lukis, tanam } from './angin.js';
+import { ayunan, embus, jam, lukis, tanam } from './angin.js';
+import { TAU, clamp, halus, kain, keluar, kurva, lembar, mix, muat, step } from './film.js';
 import { ATLAS, GERBANG } from './gerbang-bulan-atlas.js';
 
-// The opening of Gerbang Bulan, drawn from one clock: lihat(t) gives the same picture for the same t. The camera backs out of
-// the cover photo until it hangs inside a crimson Moon Gate, two carved doors with paired phoenixes close over it, plum trees
-// and peonies grow, magpies cross the courtyard, and the doors open again onto a moon-bridge lake with Mandarin ducks and koi.
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
-const step = (t, a, b) => clamp((t - a) / (b - a)), halus = k => k * k * k * (k * (k * 6 - 15) + 10);
-export const SELESAI = 11.2, TANPA_FOTO = 3.6; // the end, and where an opening without a cover photo begins
-const FOLDER = '/assets/gerbang-bulan/';
-const GAMBAR = ['latar', 'kertas', 'bingkai', 'panel', 'helai', 'awan-1', 'awan-2', 'awan-3', 'koi-1', 'koi-2', 'koi-3', 'bebek-kiri', 'bebek-kanan', 'daun-apung', 'burung-naik', 'burung-datar', 'burung-turun'];
-const TANAMAN = ['rumpun', 'pohon', 'semak-kiri', 'semak-kanan'];
-const muat = src => new Promise((done, fail) => { const image = new Image(); image.onload = () => done(image); image.onerror = fail; image.src = src; });
-const kain = (w, h) => { const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; return canvas; };
-
-// Mountain mist pockets, upper clouds, swimming koi paths, and magpies crossing the Moon Gate courtyard.
-const KABUT = [[330, 965, 130, .42], [585, 990, 165, .48], [825, 960, 125, .38]];
-const AWAN = [['awan-1', 595, 400, .38, .013, .12], ['awan-2', 645, 340, .32, -.009, .54], ['awan-3', 690, 420, .35, .011, .81]];
-const KOI = [['koi-1', 565, 1715, 225, 74, .11, 0, 114], ['koi-2', 495, 1775, -195, 62, .09, 2.2, 102], ['koi-3', 640, 1665, 175, -54, .1, 4.3, 108]];
-const BURUNG = [
-  [4.9, 5.1, 48, [[-48, .58], [66, .47], [160, .49], [255, .36], [340, .26], [442, .12]]],
-  [5.8, 5.0, 40, [[438, .64], [332, .54], [252, .58], [168, .44], [82, .38], [-52, .22]]],
-  [7.3, 3.8, 36, [[-44, .32], [62, .39], [156, .33], [244, .4], [334, .45], [436, .39]]],
-];
-const HELAI = Array.from({ length: 11 }, (_, i) => ({ mulai: 4.3 + i * .72, y: .07 + (i * 37 % 25) / 100, besar: 5 + (i * 7) % 5, putar: i * 1.9, laju: 1 + (i % 3) * .22 }));
+// The opening of Gerbang Bulan. The camera backs out of the cover photo until it hangs in a moon gate; two leaves with phoenixes
+// close over it, lanterns light up, a plum tree and peonies grow and two magpies land. The leaves open on a lake at night, the
+// camera walks in, and the moon rises from behind the mountains to the place where the names are written. The page is 390 wide.
+export const SELESAI = 12, TANPA_FOTO = 3.9; // the end, and where an opening without a cover photo begins
+/** Where the moon comes to rest on a page of 390 x H; the names on the page stand in the same circle (see gerbang-bulan.css). */
+export const BULAN = 154, bulanDi = H => Math.max(BULAN + 24, H * .25);
+const FOLDER = '/assets/gerbang-bulan/', GAMBAR = ['telaga', 'gunung', 'tembok', 'pintu', 'bulan', 'awan-1', 'awan-2', 'awan-3', 'lampion-bulat', 'lampion-lonjong', 'murai-naik', 'murai-turun', 'murai-layang', 'murai-kanan', 'murai-kiri', 'bebek-jantan', 'bebek-betina'], TANAMAN = ['pohon', 'rumpun', 'teratai-kiri', 'teratai-kanan'];
+const [LEBAR, TINGGI] = ATLAS.tembok, { x: GX, y: GY, jari: R } = GERBANG;
+// Lanterns under the eaves, in pixels of tembok.webp: where the hook is, how wide, and when it is lit.
+const KAIT = 241, LAMPU = [['lampion-bulat', 968, 150, 4.3], ['lampion-lonjong', 850, 76, 4.65], ['lampion-lonjong', 230, 76, 4.95], ['lampion-bulat', 112, 150, 5.25]];
+// Magpies: when they set off, how long they fly, where on the tree they land (parts of its picture), and the way there (x, and y as a share of the height).
+const MURAI = [{ mulai: 5.1, lama: 1.75, di: [.421, .2172], arah: 1, titik: [[-70, .46], [-10, .3], [50, .17]] }, { mulai: 5.4, lama: 1.5, di: [.612, .2556], arah: -1, titik: [[470, .06], [390, .2], [290, .2]] }];
+const KELOPAK = Array.from({ length: 15 }, (_, i) => ({ mulai: 4.6 + i * .77, x: (i * 97 % 41) / 41, y: .03 + (i * 37 % 23) / 88, besar: 3.4 + (i * 7) % 4 * .7, putar: i * 1.9, laju: .82 + (i % 4) * .13, warna: ['#d9574f', '#eba49a', '#c8353a', '#f3c3b6'][i % 4] }));
+const KUNANG = Array.from({ length: 16 }, (_, i) => ({ x: 20 + (i * 83) % 350, y: .5 + (i * 29 % 37) / 95, laju: .5 + (i % 5) * .13, fase: i * 2.3 }));
 
 export function buatFilm(canvas, { foto = null, potong = {} } = {}) {
-  const c = canvas.getContext('2d', { alpha: false }), gambar = {}, bukaan = new Path2D();
-  let H = 844, S = 2, mutu = 2, siap = false, kabut;
-  const { lubang, tengah, perut, atap, panel } = GERBANG;
-  [...lubang.map(([y, w]) => [w, y]), ...lubang.toReversed().map(([y, w]) => [-w, y])].forEach(([x, y], i) => bukaan[i ? 'lineTo' : 'moveTo'](x, y - perut));
-  bukaan.closePath();
-  const [LEBAR, TINGGI] = ATLAS.bingkai;
+  const c = canvas.getContext('2d', { alpha: false }), gambar = {}; let H = 844, S = 2, mutu = 2, siap = false, malam, depan, langit, sinar, hangat; const redup = {};
+  function ukur() { const box = canvas.getBoundingClientRect(); if (!box.width) return; const d = Math.min(mutu, devicePixelRatio || 1), w = Math.round(box.width * d), h = Math.round(box.height * d); S = box.width / 390 * d; H = box.height / box.width * 390; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
+  const bola = (warna, inti) => { const k = kain(128, 128), p = k.getContext('2d'), g = p.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, `rgba(${warna},${inti})`); g.addColorStop(.35, `rgba(${warna},${inti * .42})`); g.addColorStop(.7, `rgba(${warna},${inti * .1})`); g.addColorStop(1, `rgba(${warna},0)`); p.fillStyle = g; p.fillRect(0, 0, 128, 128); return k; };
+  const pancar = (image, x, y, r, a) => { if (a <= .004) return; c.globalAlpha = Math.min(1, a); c.drawImage(image, x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
 
-  function ukur() {
-    const box = canvas.getBoundingClientRect(); if (!box.width) return;
-    const d = Math.min(mutu, devicePixelRatio || 1), w = Math.round(box.width * d), h = Math.round(box.height * d);
-    S = box.width / 390 * d; H = box.height / box.width * 390;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  function siapkan() {
+    // The wall at night, the lanterns before they are lit, and the mountains that stand before the moon.
+    const { tembok, telaga, gunung } = gambar; malam = kain(LEBAR, TINGGI); let p = malam.getContext('2d'); p.drawImage(tembok, 0, 0); p.globalCompositeOperation = 'multiply'; const g = p.createLinearGradient(0, 0, 0, TINGGI); g.addColorStop(0, '#a6b9b5'); g.addColorStop(.3, '#cfc8c2'); g.addColorStop(.7, '#c4beb8'); g.addColorStop(1, '#8b9492'); p.fillStyle = g; p.fillRect(0, 0, LEBAR, TINGGI); p.globalCompositeOperation = 'destination-in'; p.drawImage(tembok, 0, 0);
+    for (const nama of ['lampion-bulat', 'lampion-lonjong']) { const [w, h] = ATLAS[nama], k = redup[nama] = kain(w, h); p = k.getContext('2d'); p.drawImage(gambar[nama], 0, 0); p.globalCompositeOperation = 'source-atop'; p.fillStyle = 'rgba(46,10,18,.6)'; p.fillRect(0, 0, w, h); }
+    const K = telaga.naturalWidth / 1125; depan = kain(Math.round(1125 * K), Math.round(420 * K)); p = depan.getContext('2d'); p.drawImage(telaga, 0, 840 * K, 1125 * K, 420 * K, 0, 0, depan.width, depan.height); p.globalCompositeOperation = 'destination-in'; p.drawImage(gunung, 0, 0, depan.width, depan.height);
+    langit = kain(9, 1); langit.getContext('2d').drawImage(telaga, 0, 0, telaga.naturalWidth, 10, 0, 0, 9, 1); sinar = bola('250,238,206', .9); hangat = bola('255,170,92', .85);
   }
 
-  function siapkanKabut() {
-    kabut = kain(128, 128);
-    const k = kabut.getContext('2d'), g = k.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, 'rgba(247,239,225,.92)'); g.addColorStop(.48, 'rgba(245,236,220,.46)'); g.addColorStop(1, 'rgba(245,236,220,0)');
-    k.fillStyle = g; k.fillRect(0, 0, 128, 128);
-  }
-  const embun = (x, y, w, h, a) => { if (a <= .003) return; c.globalAlpha = a; c.drawImage(kabut, x - w, y - h, w * 2, h * 2); c.globalAlpha = 1; };
-
-  function ikan(nama, cx, cy, rx, ry, laju, fase, panjang, w) {
-    const image = gambar[nama]; if (!image) return;
-    const pos = u => [cx + Math.cos(u) * rx + Math.sin(u * 2) * 24, cy + Math.sin(u) * ry];
-    const u = w * laju + fase, [x, y] = pos(u), [x2, y2] = pos(u + .025), arah = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
-    const iw = image.naturalWidth, ih = image.naturalHeight, k = panjang / ih, r = (w * .45 + fase) % 1;
-    c.save(); c.translate(x, y); c.scale(1, .44); c.strokeStyle = 'rgba(253,247,234,.28)'; c.lineWidth = 2;
-    c.globalAlpha = (1 - r) * .45; c.beginPath(); c.arc(0, 0, 18 + r * 46, 0, Math.PI * 2); c.stroke(); c.restore();
-    c.save(); c.translate(x, y); c.rotate(arah); c.globalAlpha = .66;
-    const n = 5, sh = ih / n;
-    for (let j = 0; j < n; j++) {
-      const goyang = Math.sin(w * 6.4 - j * .85 + fase) * j * j * 1.15;
-      c.drawImage(image, 0, j * sh, iw, sh + .8, -iw * k / 2 + goyang, (-ih / 2 + j * sh) * k, iw * k, (sh + .9) * k);
-    }
-    c.restore(); c.globalAlpha = 1;
+  function bebek(nama, x, y, lebar, w, fase) {
+    // It sits in the water: a dim picture of itself below, and rings that widen around it.
+    const image = gambar[nama], h = lebar * image.naturalHeight / image.naturalWidth, naik = Math.sin(w * 1.3 + fase) * 1.6; c.save(); c.translate(x, y + naik); c.save(); c.scale(1, -.62); c.globalAlpha = .3; c.drawImage(image, -lebar / 2 + Math.sin(w * 1.9 + fase) * 2, -4, lebar, h); c.restore();
+    c.strokeStyle = '#f0e6c8'; c.lineWidth = 1.7; for (let i = 0; i < 3; i++) { const u = (w * .26 + i / 3 + fase) % 1; c.globalAlpha = (1 - u) * .42 * Math.min(1, u * 5); c.beginPath(); c.ellipse(0, -1, lebar * (.42 + u * .38), 5 + u * 13, 0, 0, TAU); c.stroke(); }
+    c.globalAlpha = 1; c.drawImage(image, -lebar / 2, -h + 3, lebar, h); c.restore();
   }
 
-  function bebek(nama, x, y, lebar, f, w) {
-    const image = gambar[nama]; if (!image) return;
-    const tinggi = lebar * image.naturalHeight / image.naturalWidth, naik = Math.sin(w * 1.9 + f) * 2.6;
-    c.save(); c.translate(x, y + naik);
-    c.globalAlpha = .18; c.strokeStyle = '#fdf7ea'; c.lineWidth = 2.2;
-    c.beginPath(); c.ellipse(0, tinggi * .42, lebar * .54, tinggi * .13, 0, 0, Math.PI * 2); c.stroke();
-    c.save(); c.translate(0, tinggi * .82); c.scale(1, -.45); c.globalAlpha = .22;
-    c.drawImage(image, -lebar / 2, -tinggi / 2, lebar, tinggi); c.restore();
-    c.globalAlpha = 1; c.drawImage(image, -lebar / 2, -tinggi / 2, lebar, tinggi);
-    c.restore();
+  /** The lake, in pixels of the painting (1125 x 2000) laid over the page with scale k at ox, oy. `terbit` 0 to 1 is the moon on its way up. */
+  function alam(t, w, k, ox, oy, terbit) {
+    const { telaga, bulan } = gambar, K = telaga.naturalWidth / 1125; c.save(); c.translate(ox, oy); c.scale(k, k); c.drawImage(langit, 0, 0, 9, 1, 0, -3000, 1125, 3004); c.drawImage(telaga, 0, 0, 1125, 2000); // the sky goes on above the painting
+    if (oy + 2000 * k < H) { c.save(); c.translate(0, 4000); c.scale(1, -1); c.drawImage(telaga, 0, 1700 * K, 1125 * K, 300 * K, 0, 1700, 1125, 300); c.restore(); }
+    // The moon belongs to the page, not to the painting: it rises to the same place on every screen.
+    const jari = mix(330, BULAN / k, terbit), mx = mix(562, (195 - ox) / k, terbit), my = mix(1400, (bulanDi(H) - oy) / k, terbit); pancar(sinar, mx, my, jari * 2.5, .34 + terbit * .28); c.drawImage(bulan, mx - jari, my - jari, jari * 2, jari * 2);
+    // Clouds go by in front of its rim, never where the names are.
+    for (const [nama, lebar, dy, laju, mulai] of [['awan-1', 1.5, .93, 9, .12], ['awan-2', .92, -.86, -6, .62], ['awan-3', 1.7, 1.13, -7, .7]]) { const l = lebar * jari, h = l * ATLAS[nama][1] / ATLAS[nama][0], jalan = 1125 + l * 2, x = ((mulai * jalan + w * laju) % jalan + jalan) % jalan - l * 1.5 + 562 - 1125 / 2; c.globalAlpha = clamp(terbit * 2.4 - 1.2) * .92; c.drawImage(gambar[nama], x, my + dy * jari - h / 2, l, h); } c.globalAlpha = 1;
+    c.drawImage(depan, 0, 840, 1125, 420); c.drawImage(telaga, 0, 1258 * K, 1125 * K, 90 * K, 0, 1258, 1125, 90);
+    // Water in long horizontal swells: the painting itself, read a little to the left or right.
+    for (let y = 1346; y < 2000; y += 10) { const jauh = Math.max(0, (y - 1372) / 628), x = Math.sin(y * .052 - w * 1.4) * jauh * 8 + Math.sin(y * .021 + w * .85) * jauh * 6; c.drawImage(telaga, 14 * K * Math.min(1, jauh * 6), y * K, (1125 - 28 * Math.min(1, jauh * 6)) * K, Math.min(10.6, 2000 - y) * K, x * Math.min(1, jauh * 6) - 1, y, 1127, 10.6); }
+    c.lineCap = 'round'; for (let i = 0; i < 22; i++) { const u = (i / 22 + w * .036) % 1, y = 1372 + u ** 1.3 * 600, l = 26 + u * 130, x = 566 + Math.sin(i * 2.13) * (24 + u * 92), a = Math.min(1, u * 5) * (1 - u) ** .6 * (.18 + terbit * .5) * (.6 + .4 * Math.sin(w * 1.7 + i * 1.3)); c.globalAlpha = a; c.strokeStyle = '#fbf1d6'; c.lineWidth = 2 + u * 3.6; c.beginPath(); c.moveTo(x - l / 2, y); c.quadraticCurveTo(x, y + (i % 2 ? 5 : -5), x + l / 2, y); c.stroke(); } c.globalAlpha = 1;
+    pancar(hangat, 327, 1252, 120, .4 + .06 * Math.sin(w * 2.3) + .03 * Math.sin(w * 7.1)); // the lamp in the pavilion
+    const temu = keluar(step(t, 8.6, 13)); bebek('bebek-jantan', mix(300, 500, temu), 1500, 112, w, 0); bebek('bebek-betina', mix(836, 634, temu), 1504, 112, w, .5);
+    c.restore(); if (terbit < 1) { c.fillStyle = `rgba(7,24,27,${(1 - terbit) * .4})`; c.fillRect(0, 0, 390, H); }
   }
 
-  /** The moon-bridge garden lake, in pixels of the painting (1125 x 2000). */
-  function alam(w) {
-    const { latar } = gambar, K = latar.naturalWidth / 1125;
-    c.fillStyle = '#f4e7d2'; c.fillRect(0, -600, 1125, 602);
-    c.save(); c.translate(0, 4000); c.scale(1, -1); c.drawImage(latar, 0, 1620 * K, 1125 * K, 380 * K, 0, 1620, 1125, 380); c.restore();
-    c.drawImage(latar, 0, 0, 1125, 2000);
-    // Painted Gongbi clouds drift slowly above the karst peaks.
-    for (const [nama, y, lebar, kuat, laju, awal] of AWAN) {
-      const im = gambar[nama], u = ((w * laju + awal) % 1 + 1) % 1, tinggi = lebar * im.naturalHeight / im.naturalWidth;
-      c.globalAlpha = Math.sin(u * Math.PI) * kuat;
-      c.drawImage(im, -260 + u * (1125 + 520) - lebar / 2, y - tinggi / 2, lebar, tinggi);
-    }
-    c.globalAlpha = 1;
-    // Soft valley mist glides behind the stone moon bridge.
-    for (const [x, y, r, kuat] of KABUT) for (let i = 0; i < 4; i++) {
-      const u = (w * .08 + i / 4 + x * .001) % 1;
-      embun(x + (u - .5) * r * 1.9, y + Math.sin(i * 2.1 + w * .3) * 14, r * (.85 + u * .5), r * .36, Math.sin(u * Math.PI) * kuat);
-    }
-    // The lake moves in horizontal swells below the bridge piers, shimmering the circular moon-arch reflection.
-    for (let y = 1380; y < 2000; y += 9) {
-      const jauh = (y - 1370) / 630, x = Math.sin(y * .048 - w * 1.45) * (1.2 + jauh * 6.5) + Math.sin(y * .02 + w * .85) * jauh * 4.5;
-      c.drawImage(latar, 14 * K, y * K, 1097 * K, Math.min(9.6, 2000 - y) * K, x - 1, y, 1127, 9.6);
-    }
-    for (let i = 0; i < 15; i++) {
-      const u = (i / 15 + w * .042) % 1, y = 1410 + u ** 1.35 * 520, l = 38 + u * 190, x = 562 + Math.sin(i * 2.27) * (36 + u * 185);
-      c.globalAlpha = Math.min(1, u * 5) * (1 - u) ** .8 * .62; c.strokeStyle = '#fdf6e7'; c.lineWidth = 1.8 + u * 3.4; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x - l / 2, y); c.quadraticCurveTo(x, y + (i % 2 ? 4 : -4), x + l / 2, y); c.stroke();
-    }
-    c.globalAlpha = 1;
-    // Three Gongbi koi glide beneath the water surface, and a pair of Mandarin ducks float by the lotus pads.
-    for (const spek of KOI) ikan(...spek, w);
-    const apung = gambar['daun-apung'];
-    if (apung) { const ah = 135 * apung.naturalHeight / apung.naturalWidth; c.globalAlpha = .92; c.drawImage(apung, 770 + Math.sin(w * .8) * 4, 1500 + Math.cos(w * 1.1) * 2, 135, ah); c.globalAlpha = 1; }
-    const hanyut = Math.sin(w * .28) * 16;
-    bebek('bebek-kiri', 485 + hanyut, 1482, 108, 0, w);
-    bebek('bebek-kanan', 605 + hanyut * .88, 1494, 102, 1.7, w);
+  /** A lantern on its hook: it swings a little in the breeze, and `nyala` 0 to 1 is its light. */
+  function lampion(nama, x, y, lebar, nyala, w, letak) {
+    const [aw, ah] = ATLAS[nama], h = lebar * ah / aw, sudut = -embus(w + 60 - letak * 1.1 - .35) * .055; c.save(); c.translate(x, y); c.rotate(sudut); if (nyala < 1) c.drawImage(redup[nama], -lebar * .5, 0, lebar, h); if (nyala > 0) { c.globalAlpha = nyala; c.drawImage(gambar[nama], -lebar * .5, 0, lebar, h); c.globalCompositeOperation = 'lighter'; const denyut = nyala * (1 + .06 * Math.sin(w * 2.1 + letak * 9)); pancar(hangat, 0, h * .43, lebar * 1.9, .36 * denyut); pancar(hangat, 0, h * .43, lebar * .62, .3 * denyut); } c.restore();
   }
 
-  // Two peony bushes in the lower corners; a gust reaches the left one first.
-  function rumpun(t, w, besar, turun) {
-    for (const kanan of [0, 1]) {
-      const mulai = 4.1 + kanan * .35, tumbuh = step(t, mulai, mulai + 2.9), s = besar * (kanan ? .88 : 1);
-      if (tumbuh <= 0) continue;
-      c.save(); c.translate(kanan ? 390 : 0, H + turun); if (kanan) c.scale(-1, 1);
-      lukis(c, 'rumpun', -16, 6 - s, s * ATLAS.rumpun[0] / ATLAS.rumpun[1], s, { waktu: w, letak: kanan, tumbuh: 1 - (1 - tumbuh) ** 1.6, kuat: 1.15, cermin: Boolean(kanan) });
-      c.restore();
+  // A magpie flies along its way, beating its wings, glides the last bit and folds them on the branch.
+  function murai(t, w, tempat) {
+    for (const { mulai, lama, di, arah, titik } of MURAI) {
+      const u = (t - mulai) / lama; if (u <= 0) continue; const [tx, ty] = tempat(di, w), besar = .2 * H / 844, taruh = (nama, x, y, putar, balik) => { const [aw, ah] = ATLAS[nama], kaki = { 'murai-kanan': [.55, .985], 'murai-kiri': [.4, .985] }[nama] || [.55, .5]; c.save(); c.translate(x, y); c.rotate(putar); c.scale(balik ? -besar : besar, besar); c.drawImage(gambar[nama], -aw * kaki[0], -ah * kaki[1]); c.restore(); };
+      if (u >= 1) { const v = (t - mulai - lama), angguk = Math.exp(-v * 5) * Math.sin(v * 16) * .07 + Math.max(0, Math.sin(w * .9 + mulai * 3) - .93) * 1.1; taruh(arah > 0 ? 'murai-kanan' : 'murai-kiri', tx, ty + Math.exp(-v * 7) * 3, angguk * arah, false); continue; }
+      const jalur = kurva([...titik.map(([x, y]) => [x, y * H]), [tx, ty - 8 * H / 844]]), e = 1 - (1 - u) ** 1.35, [x, y] = jalur(e), [x2, y2] = jalur(Math.min(1, e + .03)), miring = clamp(Math.atan2(y2 - y, Math.abs(x2 - x) + 1), -.5, .6) * .6, kepak = (t * 7.2) % 1; taruh(u > .86 ? 'murai-naik' : u > .62 && kepak > .35 ? 'murai-layang' : kepak < .5 ? 'murai-naik' : 'murai-turun', x, y + (kepak < .5 ? 2 : -2), miring * arah, arah < 0);
     }
   }
-  function pohon(x, dasar, tinggi, kanan, tumbuh, w) {
-    if (tumbuh <= 0) return;
-    c.save(); if (kanan) { c.translate(390, 0); c.scale(-1, 1); }
-    lukis(c, 'pohon', x, dasar - tinggi, tinggi * ATLAS.pohon[0] / ATLAS.pohon[1], tinggi, { waktu: w, letak: kanan, tumbuh, kuat: .62, cermin: Boolean(kanan) });
-    c.restore();
-  }
+  // Petals that a gust takes along; on the lake they go on coming, a few at a time.
+  function kelopak(t, w) { for (const { mulai, x: x0, y: y0, besar, putar, laju, warna } of KELOPAK) { if (t < mulai) continue; const u = ((t - mulai) * laju) % 11.5; if (u > 8) continue; const y = t - u / laju > 7 ? .47 + y0 * .9 : y0, x = -30 + x0 * 230 + u * 40 + Math.sin(u * 1.3 + putar) * 15, turun = H * y + u * u * 6 + u * 30 + Math.sin(u * 2.2 + putar) * 9, buka = .3 + .7 * Math.abs(Math.cos(u * 2.4 + putar)); c.save(); c.globalAlpha = Math.min(1, u * 2, (8 - u) * 1.2) * .95; c.translate(x, turun); c.rotate(putar + u * 1.5); c.scale(besar * buka, besar); c.fillStyle = warna; c.beginPath(); c.moveTo(0, 1.05); c.bezierCurveTo(-1.35, .35, -1.05, -1.05, -.18, -.95); c.quadraticCurveTo(0, -.72, .18, -.95); c.bezierCurveTo(1.05, -1.05, 1.35, .35, 0, 1.05); c.fill(); c.globalAlpha *= .35; c.strokeStyle = '#7d1a27'; c.lineWidth = .16; c.beginPath(); c.moveTo(0, .95); c.lineTo(0, -.4); c.stroke(); c.restore(); } c.globalAlpha = 1; }
+  function kunang(t, w) { const ada = step(t, 9.4, 12); if (ada <= 0) return; c.save(); c.globalCompositeOperation = 'lighter'; for (const { x, y, laju, fase } of KUNANG) { const a = Math.max(0, Math.sin(w * laju * 1.7 + fase)) ** 2 * ada, px = x + Math.sin(w * laju * .6 + fase) * 26, py = H * y + Math.cos(w * laju * .47 + fase * 1.7) * 22; pancar(sinar, px, py, 8, a * .75); pancar(sinar, px, py, 2.4, a); } c.restore(); }
 
-  function terbang(t, w) {
-    const pose = ['burung-naik', 'burung-datar', 'burung-turun', 'burung-datar'];
-    for (const [mulai, lama, besar, titik] of BURUNG) {
-      const u = (t - mulai) / lama; if (u <= 0 || u >= 1) continue;
-      const di = p => {
-        const v = clamp(p) * (titik.length - 1), i = Math.min(titik.length - 2, Math.floor(v)), f = v - i;
-        const [a, b, d, e] = [titik[Math.max(0, i - 1)], titik[i], titik[i + 1], titik[Math.min(titik.length - 1, i + 2)]];
-        const k = n => .5 * (2 * b[n] + (d[n] - a[n]) * f + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * f * f + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * f ** 3);
-        return [k(0), k(1) * H];
-      };
-      const [x, y] = di(u), [x2, y2] = di(u + .02), fase = (w * 8.6 + mulai * 2.3) % 1;
-      const im = gambar[pose[Math.floor(fase * 4)]], tinggi = besar * im.naturalHeight / im.naturalWidth;
-      const majuX = x2 >= x ? 1 : -1, miring = clamp(Math.atan2(y2 - y, Math.abs(x2 - x)) * .52, -.42, .42);
-      c.save(); c.translate(x, y - Math.sin(fase * Math.PI * 2) * 3.5); c.scale(majuX, 1); c.rotate(miring);
-      c.drawImage(im, -besar / 2, -tinggi / 2, besar, tinggi); c.restore();
-    }
-  }
-
-  // Pink blossom petals carried across the courtyard by the breeze.
-  function helai(t) {
-    const { helai: daun } = gambar;
-    for (const { mulai, y, besar, putar, laju } of HELAI) {
-      const u = (t - mulai) * laju; if (u <= 0 || u > 7) continue;
-      const x = -14 + u * 62 + Math.sin(u * 1.4 + putar) * 16, turun = H * y + u * u * 6.5 + u * 25 + Math.sin(u * 2.3 + putar) * 9, k = besar * 2 / daun.naturalHeight;
-      c.save(); c.globalAlpha = Math.min(1, u * 2, (7 - u) * 1.4); c.translate(x, turun); c.rotate(putar + u * 1.6);
-      c.scale(k * (.38 + .62 * Math.abs(Math.cos(u * 2.5 + putar))), k); c.drawImage(daun, -daun.naturalWidth / 2, -daun.naturalHeight / 2); c.restore();
-    }
-    c.globalAlpha = 1;
-  }
-
-  /** The cover photo as the page shows it, so the first moment of the opening is the cover itself. */
-  function lembar() {
-    const { naturalWidth: w, naturalHeight: h } = foto, { x = 50, y = 50, zoom = 1 } = potong, k = Math.max(390 / w, H / h) * zoom;
-    c.drawImage(foto, (390 - w * k) * x / 100, (H - h * k) * y / 100, w * k, h * k);
-  }
-
-  /** t: seconds since the opening began; SELESAI and later is the resting view of the lake. `w` drives water and wind. */
+  /** t: seconds since the opening began; SELESAI and later is the resting view of the lake. `w` drives water, wind and light. */
   function lihat(t, w = jam()) {
-    if (!siap) return;
-    c.setTransform(S, 0, 0, S, 0, 0); c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
-    const berfoto = Boolean(foto?.naturalWidth);
-    // bingkai.webp (1000x1778) is a full-width crimson courtyard wall; g0 >= .394 keeps it edge-to-edge on every screen.
-    const g0 = Math.max(.394, clamp(H / 844, .92, 1.06) * .412), cx = 195, cy = H * .55;
-    const mundur = berfoto ? halus(step(t, .2, 3.1)) : 1, dekat = halus(step(t, 4, 7)) * .08, maju = halus(step(t, 7.3, 10.7));
-    const z = Math.exp(mix(Math.log(5.6), 0, mundur)) * (1 + dekat) * Math.exp(Math.log(5.4) * (step(t, 7.3, 10.5) ** 2 * .45 + maju * .55)), g = g0 * z;
-    const tutup = berfoto ? halus(step(t, 2.7, 4.4)) : 1, buka = halus(step(t, 6.7, 8.8)), rapat = tutup - buka;
-
-    // Ivory silk sky above the green glazed roof tiles, and continuous stone courtyard floor below the wall.
-    if (maju < 1) {
-      const k0 = Math.max(390 / 1080, H / 1920), k = k0 * (1 + (z - 1) * .28), { kertas } = gambar;
-      c.drawImage(kertas, cx - 540 * k, cy - (cy / (k0 || 1)) * k, 1080 * k, 1920 * k);
-      const yAtap = cy - (perut - atap) * g;
-      if (yAtap > 8) {
-        for (const [nama, ay, lebar, laju, awal] of [['awan-1', .38, 178, .015, .2], ['awan-3', .68, 162, -.012, .65]]) {
-          const im = gambar[nama], u = ((w * laju + awal) % 1 + 1) % 1, lw = lebar * z, lh = lw * im.naturalHeight / im.naturalWidth;
-          c.globalAlpha = Math.sin(u * Math.PI) * .48;
-          c.drawImage(im, -120 + u * 630 - lw / 2, yAtap * ay - lh / 2, lw, lh);
-        }
-        c.globalAlpha = 1;
+    if (!siap) return; c.setTransform(S, 0, 0, S, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high'; const berfoto = Boolean(foto?.naturalWidth);
+    const g0 = 390 / LEBAR * 1.1, cx = 195, cy = Math.max(H * .5, H - (TINGGI - GY) * g0 + 6), jauh = 1.07 * Math.hypot(195, Math.max(cy, H - cy)) / (R * g0); // the gate at rest, and how near the camera is when all of the page lies inside it
+    const mundur = berfoto ? halus(step(t, .2, 3.2)) : 1, dekat = halus(step(t, 4.2, 7.4)) * .08, maju = halus(step(t, 7.7, 10.9)), z = Math.exp(mix(Math.log(jauh), 0, mundur)) * (1 + dekat) * Math.exp(Math.log(jauh * 1.12) * (step(t, 7.7, 10.7) ** 2 * .4 + maju * .6)), g = g0 * z, dalam = maju >= 1;
+    const tutup = berfoto ? halus(step(t, 2.9, 4.5)) : 1, buka = halus(step(t, 7, 9)), rapat = tutup - buka, terbit = halus(step(t, 7.9, 11.9)), masuk = halus(step(t, 7.7, 11.2));
+    // The lake, seen over the wall and through the gate: further off at first, then as large as the page.
+    const penuh = Math.max(390 / 1125, H / 2000), k = mix(Math.max(390 / 1125 * 1.03, penuh * .74), penuh, masuk) * (1 + Math.max(0, z - 1) * .02 * (1 - masuk)), ox = 195 - 562.5 * k, oy = mix(cy - 1190 * k, Math.min(0, (H - 2000 * k) * .7), masuk); alam(t, w, k, ox, oy, terbit);
+    if (!dalam) {
+      c.save(); c.beginPath(); c.arc(cx, cy, (R + 2) * g, 0, TAU); c.clip();
+      if (berfoto && buka <= 0) { const s = (1 + (.8 * z) ** -5) ** -.2, e = clamp((1 - s) / (1 - (1 + .8 ** -5) ** -.2)), y = H * .505; c.translate(cx, mix(y, cy + 4, e)); c.scale(s, s); c.translate(-cx, -y); lembar(c, foto, potong, H); c.setTransform(S, 0, 0, S, 0, 0); }
+      if (rapat > 0) {
+        const r = (R + 5) * g, image = gambar.pintu, iw = image.naturalWidth, ih = image.naturalHeight, geser = (1 - rapat) * r * 1.04;
+        for (const sisi of [-1, 1]) { const x = cx + sisi * geser; if (rapat < .999) { const tepi = c.createLinearGradient(x, 0, x - sisi * 26 * z, 0), gelap = .5 * Math.min(1, (1 - rapat) * 9); tepi.addColorStop(0, `rgba(24,4,8,${gelap})`); tepi.addColorStop(1, 'rgba(24,4,8,0)'); c.fillStyle = tepi; c.fillRect(Math.min(x, x - sisi * 26 * z), cy - r, 26 * z, r * 2); } c.drawImage(image, sisi < 0 ? 0 : iw / 2, 0, iw / 2, ih, sisi < 0 ? x - r : x, cy - r, r, r * 2); }
+        c.fillStyle = `rgba(30,5,10,${.18 * rapat})`; c.fillRect(cx - r, cy - r, r * 2, r * 2); if (rapat > .998) { c.fillStyle = 'rgba(30,5,10,.7)'; c.fillRect(cx - .45 * z, cy - r, .9 * z, r * 2); }
       }
+      const bayang = c.createRadialGradient(cx, cy, (R - 40) * g, cx, cy, (R + 2) * g); bayang.addColorStop(0, 'rgba(20,6,8,0)'); bayang.addColorStop(.6, 'rgba(20,6,8,.12)'); bayang.addColorStop(1, 'rgba(20,6,8,.52)'); c.fillStyle = bayang; c.fillRect(0, 0, 390, H); c.restore();
+      c.drawImage(malam, cx - GX * g, cy - GY * g, LEBAR * g, TINGGI * g);
+      // Lanterns, and their light on the plaster.
+      for (const [nama, x, lebar, mulai] of LAMPU) { const u = t - mulai, nyala = u <= 0 ? 0 : u < .55 ? [.45, .12, .7, .4][Math.floor(u / .14)] ?? .8 : mix(.8, 1, step(u, .55, 1)), px = cx + (x - GX) * g, py = cy + (KAIT - GY) * g; if (px > -200 && px < 590) lampion(nama, px, py, lebar * g, nyala, w, x / LEBAR); }
     }
-
-    // What is seen through the circular Moon Gate opening: first the cover photo, then the paired-phoenix doors, then the lake.
-    c.save();
-    if (maju < 1) { c.translate(cx, cy); c.scale(g, g); c.clip(bukaan); c.scale(1 / g, 1 / g); c.translate(-cx, -cy); }
-    if (berfoto && buka <= 0) {
-      const s = (1 + (.65 * z) ** -5) ** -.2, e = clamp((1 - s) / (1 - (1 + .65 ** -5) ** -.2)), y = H * .55;
-      c.save(); c.translate(cx, mix(y, cy + 4, e)); c.scale(s, s); c.translate(-cx, -y); lembar(); c.restore();
-    } else if (buka > 0 || !berfoto) {
-      const penuh = Math.max(390 / 1125, H / 2000), jauh = halus(step(t, 7.3, 11)), k = Math.max(mix(penuh * .66, penuh, jauh), Math.min(195, 310 * g) / 556);
-      c.save(); c.translate(mix(cx, 195, jauh), mix(cy - 4, 1180 * penuh, jauh)); c.scale(k, k); c.translate(-562, -1180); alam(w); c.restore();
-      // Blooming lotus clusters right beyond the Moon Gate slip past on both sides while the camera walks in.
-      const lewat = step(t, 7.2, 10.2) ** 1.5;
-      if (lewat < 1 && jauh < 1) for (const kanan of [0, 1]) {
-        const tinggi = 126 * (1 + lewat * 5.2) * g0 / .412, nama = kanan ? 'semak-kanan' : 'semak-kiri', [aw, ah] = ATLAS[nama], lebar = tinggi * aw / ah;
-        lukis(c, nama, cx + (kanan ? 1 : -1) * (94 + lewat * 410) * g0 / .412 - lebar / 2, cy + (148 + lewat * 410) * g0 / .412 - tinggi, lebar, tinggi, { waktu: w, letak: kanan, kuat: .5 });
-      }
+    // Before the gate: a plum tree on the left with its birds, and peonies in both corners. The camera leaves them behind.
+    const lebih = 1 + (Math.max(1, z / 1.08) - 1) * .85, hilang = 1 - step(t, 9.4, 10.4); if (t > 3.6 && hilang > 0) {
+      c.save(); c.globalAlpha = hilang; c.translate(cx, cy); c.scale(lebih, lebih); c.translate(-cx, -cy); const th = H * .985, tw = th * ATLAS.pohon[0] / ATLAS.pohon[1], tx = -.205 * tw, ty = H * 1.012 - th, angin = { waktu: w, letak: 0, kuat: .42 };
+      lukis(c, 'pohon', tx, ty, tw, th, { ...angin, tumbuh: halus(step(t, 3.6, 6.6)) }); murai(t, w, ([u, v]) => { const [dx, dy] = ayunan('pohon', u, v, angin); return [tx + (u + dx) * tw, ty + (v + dy) * th]; }); c.restore();
+      const turun = step(t, 7.9, 10.2) ** 2 * H * .5, besar = clamp(H * .29, 186, 252) * (1 + step(t, 7.7, 10.2) ** 2 * .5); for (const kanan of [0, 1]) { const mulai = 4.3 + kanan * .35, tumbuh = step(t, mulai, mulai + 2.8), s = besar * (kanan ? 1 : .74); if (tumbuh <= 0) continue; c.save(); c.translate(kanan ? 390 : 0, H + turun); if (kanan) c.scale(-1, 1); lukis(c, 'rumpun', -14 - turun * .3, 7 - s, s * ATLAS.rumpun[0] / ATLAS.rumpun[1], s, { waktu: w, letak: kanan, tumbuh: 1 - (1 - tumbuh) ** 1.6, kuat: 1.1, cermin: Boolean(kanan) }); c.restore(); }
     }
-    if (rapat > 0) {
-      const [px, py, pw, ph] = panel, image = gambar.panel, iw = image.naturalWidth, ih = image.naturalHeight;
-      c.save(); c.translate(cx, cy); c.scale(g, g);
-      for (const sisi of [-1, 1]) {
-        const geser = sisi * (1 - rapat) * pw * .53;
-        if (rapat < .999) {
-          const tepi = c.createLinearGradient(geser, 0, geser - sisi * 90, 0), gelap = .44 * Math.min(1, (1 - rapat) * 9);
-          tepi.addColorStop(0, `rgba(42,10,14,${gelap})`); tepi.addColorStop(1, 'rgba(42,10,14,0)');
-          c.fillStyle = tepi; c.fillRect(Math.min(geser, geser - sisi * 90), py - perut, 90, ph);
-        }
-        c.drawImage(image, sisi < 0 ? 0 : iw / 2, 0, iw / 2, ih, (sisi < 0 ? px - tengah : 0) + geser, py - perut, pw / 2, ph);
-      }
-      if (rapat > .998) { c.fillStyle = 'rgba(42,10,14,.52)'; c.fillRect(-1.2, py - perut, 2.4, ph); }
-      c.restore();
-    }
-    if (maju < 1) {
-      c.save(); c.translate(cx, cy); c.scale(g, g); c.lineJoin = 'round';
-      for (const [lebar, a] of [[44, .11], [22, .15], [9, .22]]) { c.strokeStyle = `rgba(42,10,14,${a})`; c.lineWidth = lebar; c.stroke(bukaan); }
-      c.restore();
-    }
-    c.restore();
-
-    if (maju < 1) {
-      const dasar = cy + (TINGGI - perut) * g;
-      if (dasar < H + 2) {
-        c.fillStyle = '#dfc8a1'; c.fillRect(0, dasar - 2, 390, H - dasar + 4);
-        c.save(); c.translate(0, dasar * 2 - 2); c.scale(1, -1);
-        c.drawImage(gambar.bingkai, 0, TINGGI - 240, LEBAR, 240, cx - tengah * g, dasar - 240 * g, LEBAR * g, 240 * g);
-        c.restore();
-      }
-      c.drawImage(gambar.bingkai, cx - tengah * g, cy - perut * g, LEBAR * g, TINGGI * g);
-    }
-
-    // Plum blossom trees: two flanking the courtyard wall, and later two on the outer shore of the lake.
-    const lebih = 1 + (Math.max(1, z / 1.08) - 1) * .9, hilang = 1 - step(t, 9, 9.9);
-    if (t > 3.5 && hilang > 0) {
-      c.save(); c.globalAlpha = hilang; c.translate(cx, cy); c.scale(lebih, lebih); c.translate(-cx, -cy);
-      for (const kanan of [0, 1]) pohon((kanan ? -128 : -112) * H / 844, H * (kanan ? .935 : .95), H * .82, kanan, halus(step(t, 3.5 + kanan * .25, 6.6 + kanan * .25)), w);
-      c.restore();
-    }
-    const tepi = halus(step(t, 9.1, 11.6));
-    for (const kanan of [0, 1]) pohon(-96, H * .855, H * (kanan ? .45 : .49), kanan, tepi, w);
-    const dorong = Math.sin(step(t, 7.6, 11) * Math.PI);
-    helai(t); rumpun(t, w, clamp(H * .29, 186, 254) * (1 + dorong * .2), dorong * 34); terbang(t, w);
+    // Lotus close by on the lake.
+    for (const [nama, x, tinggi, mulai, letak] of [['teratai-kiri', -.2, .362, 10, 0], ['teratai-kanan', .5, .3, 10.25, 1]]) { const tumbuh = step(t, mulai, mulai + 2.7); if (tumbuh <= 0) continue; const h = clamp(H * tinggi, 150, 420), l = h * ATLAS[nama][0] / ATLAS[nama][1]; lukis(c, nama, x < 0 ? l * x : 390 - l * .86, H * .992 - h + (1 - keluar(tumbuh)) * 34, l, h, { waktu: w, letak, tumbuh: 1 - (1 - tumbuh) ** 1.5, kuat: 1.15 }); }
+    kunang(t, w); kelopak(t, w);
   }
-
-  const selesaiMuat = Promise.all([
-    ...GAMBAR.map(nama => muat(`${FOLDER}${nama}.webp`).then(image => { gambar[nama] = image; })),
-    ...TANAMAN.map(tanam),
-  ]).then(() => { siapkanKabut(); siap = true; ukur(); });
-
-  return {
-    siap: selesaiMuat, lihat, ukur, ada: () => siap,
-    /* a slower phone gets a coarser picture instead of a stuttering one */
-    ringankan() { if (mutu > 1) { mutu = Math.max(1, mutu * .7); ukur(); } },
-    foto: (image, crop = potong) => { foto = image; potong = crop; },
-  };
+  const selesaiMuat = Promise.all([...GAMBAR.map(nama => muat(`${FOLDER}${nama}.webp`).then(image => { gambar[nama] = image; })), ...TANAMAN.map(tanam)]).then(() => { siapkan(); siap = true; ukur(); });
+  return { siap: selesaiMuat, lihat, ukur, ada: () => siap, /* a slower phone gets a coarser picture instead of a stuttering one */ ringankan() { if (mutu > 1) { mutu = Math.max(1, mutu * .7); ukur(); } }, foto: (image, crop = potong) => { foto = image; potong = crop; } };
 }

@@ -7,7 +7,7 @@ import { ADAT } from './lamiang-adat.js';
 const DEFAULT_SECTIONS = {
   quote: true, couplePhoto: true, countdown: true, calendar: true, map: true,
   story: true, gallery: true, music: true, rsvp: true, wishes: true,
-  gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true,
+  gifts: false, closing: true, hieroglyphs: true, leak: true, rites: true, xi: true,
 };
 
 /** Build the built-in demo payload for a design, used by /demo/:id and the template editor. */

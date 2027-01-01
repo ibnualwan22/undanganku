@@ -22,7 +22,7 @@ Lamanya sekitar 11 detik, dan tamu bisa menekan **Lewati**. Tanpa foto sampul, g
 
 ## Angin
 
-`src/angin.js` dipakai untuk semua tanaman. Setiap gambar punya peta kecil di `angin/`: pangkal diam, batang melentur, bunga di ujung bergerak paling akhir. Hembusan datang dari kiri setiap 6,8 detik dan mencapai tanaman di kanan sedikit lebih lambat. Gambar yang dicerminkan tetap condong ke arah yang sama.
+`src/angin.js` dipakai untuk semua tanaman. Setiap gambar punya peta kecil di `angin/`: pangkal diam, batang melentur, bunga di ujung bergerak paling akhir. Hembusan datang dari kiri setiap 6,2 detik dan mencapai tanaman di kanan sedikit lebih lambat. Gambar yang dicerminkan tetap condong ke arah yang sama.
 
 Kanvas hanya hidup selama tanamannya terlihat. Tanpa WebGL 2, tanamannya tampil sebagai gambar diam.
 

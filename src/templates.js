@@ -197,10 +197,10 @@ export const templates = [
     preview: '/demo/gunungan-biru',
   },
   {
-    id: 'gerbang-bulan', name: 'Gerbang Bulan', layout: 'gulir', status: 'ready', category: 'Floral',
-    group: 'bunga', letters: 'Shippori', short: 'Foto kalian masuk ke gerbang bulan, lalu pintunya terbuka.',
-    description: 'Lukisan taman klasik Tionghoa bergaya gongbi, merah marun dan emas di atas sutra gading. Foto kalian masuk ke gerbang bulan, sepasang pintu berukir burung hong menutupnya, pohon plum dan peoni tumbuh, burung murai terbang, lalu pintunya terbuka ke danau berjembatan bulan dengan ikan koi dan sepasang bebek mandarin. Setiap doa memekarkan satu teratai.',
-    palette: ['#6e1420', '#f7f1e6', '#c89b4b'], decoration: '', poster: '/assets/gerbang-bulan/sampul.webp',
+    id: 'gerbang-bulan', name: 'Gerbang Bulan', layout: 'gulir', status: 'ready', category: 'Tionghoa',
+    group: 'adat', letters: 'Viaoda Libre', short: 'Pintu burung hong terbuka, lalu nama kalian ada di bulan.',
+    description: 'Pernikahan Tionghoa Peranakan di taman malam, dengan warna burgundy, giok, dan emas. Foto kalian masuk ke gerbang bulan, sepasang burung hong menutup pintunya, lampion menyala, lalu pintunya terbuka ke telaga teratai dan bulan terbit membawa nama kalian. Sesudahnya ada pohon plum untuk cerita, kolam koi untuk doa, dan jembatan bulan saat fajar.',
+    palette: ['#6d1623', '#143c36', '#d9b166'], decoration: '', poster: '/assets/gerbang-bulan/sampul.webp',
     preview: '/demo/gerbang-bulan',
   },
   {

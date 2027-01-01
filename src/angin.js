@@ -1,7 +1,7 @@
 // One breeze for a whole page of plants. Every picture has a small map that says how far each spot is from its root, walking
 // along the stem: red is when that spot has grown, green how far the wind can carry it. So a root stands still, a stem bends,
 // and the flowers at its end nod last. One hidden WebGL canvas draws every plant; what comes out is copied to where it stands.
-const PAD = .07, GUST = 6.8; // room around a picture for what bends out of it; seconds from one gust to the next
+const PAD = .13, GUST = 6.2; // room around a picture for what bends out of it; seconds from one gust to the next
 let gl = null, gone = false, at = {}, sheet, folder = ''; const plants = new Map();
 
 const VERTEX = `#version 300 es
@@ -9,10 +9,10 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 const FRAGMENT = `#version 300 es
 precision highp float;uniform sampler2D uArt,uMap;uniform vec2 uSize;uniform float uBase,uTime,uGrow,uForce,uSide,uRatio;out vec4 o;
 float gust(float t){float p=mod(t,${GUST.toFixed(1)});return smoothstep(0.,1.1,p)*(1.-smoothstep(1.4,3.9,p));}
-float breeze(float t){return .34*sin(t*.93)+.2*sin(t*1.71+1.3)+gust(t)*(1.05+.3*sin(t*3.7));}
+float breeze(float t){return .34*sin(t*.93)+.2*sin(t*1.71+1.3)+gust(t)*(1.45+.38*sin(t*3.7));}
 void main(){
   vec2 uv=vec2(gl_FragCoord.x,uSize.y-gl_FragCoord.y+uBase)/uSize*${(1 + 2 * PAD).toFixed(2)}-${PAD};vec2 far=texture(uMap,clamp(uv,.004,.996)).rg;
-  float w=far.g,t=uTime-w*.55,b=breeze(t)*w*(.35+.65*w)*.05*uForce*uSide,f=w*.0021*uForce*(.6+gust(t));
+  float w=far.g,t=uTime-w*.55,b=breeze(t)*w*(.35+.65*w)*.056*uForce*uSide,f=w*.0025*uForce*(.6+1.5*gust(t));
   vec2 d=vec2(b,abs(b)*.42*w*uRatio)+f*vec2(sin(uTime*2.9+uv.x*17.+uv.y*9.),uRatio*cos(uTime*2.5+uv.x*11.-uv.y*15.));
   vec2 p=uv-d;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.){o=vec4(0.);return;}
   o=texture(uArt,p)*smoothstep(0.,.05,uGrow*1.055-texture(uMap,p).r-.001);
@@ -49,6 +49,15 @@ export function lukis(pen, name, x, y, w, h, { waktu = 0, letak = .5, tumbuh = 1
   pen.drawImage(sheet, 0, 0, wide, tall, x - w * PAD, y - h * PAD, w * (1 + 2 * PAD), h * (1 + 2 * PAD));
 }
 
+// The same breeze for what hangs or sits on a plant: a lantern swings with `embus`, a bird rides on its branch with `ayunan`.
+const rise = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }, gust = t => { const p = t % GUST; return rise(0, 1.1, p) * (1 - rise(1.4, 3.9, p)); };
+export const embus = t => .34 * Math.sin(t * .93) + .2 * Math.sin(t * 1.71 + 1.3) + gust(t) * (1.45 + .38 * Math.sin(t * 3.7));
+/** How far the spot at u, v (0 to 1) of a plant is carried right now, in parts of its width and height; the options are those of `lukis`. */
+export function ayunan(name, u, v, { waktu = 0, letak = .5, kuat = 1, cermin = false } = {}) {
+  const plant = plants.get(name); if (!plant?.images || !gl) return [0, 0]; const [art, map] = plant.images; if (!plant.read) { const c = document.createElement('canvas'); c.width = map.naturalWidth; c.height = map.naturalHeight; plant.read = c.getContext('2d', { willReadFrequently: true }); plant.read.drawImage(map, 0, 0); }
+  const w = plant.read.getImageData(Math.floor(u * (map.naturalWidth - 1)), Math.floor(v * (map.naturalHeight - 1)), 1, 1).data[1] / 255, b = embus(waktu + 60 - letak * 1.1 - w * .55) * w * (.35 + .65 * w) * .056 * kuat; return [cermin ? -b : b, Math.abs(b) * .42 * w * art.naturalWidth / art.naturalHeight];
+}
+
 // ---- plants that stand on the page: each has a canvas of its own, which only lives while it is on screen
 const moving = new Set(); let ticking = 0, last = 0, start = 0;
 export const jam = () => (performance.now() - (start ||= performance.now())) / 1000;
@@ -60,8 +69,8 @@ export async function tumbuhkan(holder, image, name, { lama = 2200, kuat = 1, ce
     if (!canvas) return; const box = holder.getBoundingClientRect(), w = canvas.width / (1 + 2 * PAD), h = canvas.height / (1 + 2 * PAD); born ||= now; const u = langsung ? 1 : Math.min(1, (now - born) / lama), tumbuh = u >= 1 ? 1 : 1 - (1 - u) ** 1.7;
     pen.clearRect(0, 0, canvas.width, canvas.height); lukis(pen, name, w * PAD, h * PAD, w, h, { waktu: time, letak: (box.left + box.width / 2) / innerWidth, tumbuh, kuat, cermin }); if (u > .62) grown(true);
   } };
-  const rise = () => { if (canvas || !holder.offsetWidth) return; const scale = Math.min(2, devicePixelRatio || 1); canvas = document.createElement('canvas'); canvas.width = Math.round(holder.offsetWidth * scale * (1 + 2 * PAD)); canvas.height = Math.round(holder.offsetHeight * scale * (1 + 2 * PAD)); pen = canvas.getContext('2d'); canvas.setAttribute('aria-hidden', 'true'); canvas.className = 'angin'; canvas.style.cssText = `position:absolute;left:${-PAD * 100}%;top:${-PAD * 100}%;width:${(1 + 2 * PAD) * 100}%;height:${(1 + 2 * PAD) * 100}%;max-width:none`; piece.step(jam(), performance.now()); holder.append(canvas); holder.classList.add('berangin'); moving.add(piece); ticking ||= requestAnimationFrame(tick); };
+  const muncul = () => { if (canvas || !holder.offsetWidth) return; const scale = Math.min(2, devicePixelRatio || 1); canvas = document.createElement('canvas'); canvas.width = Math.round(holder.offsetWidth * scale * (1 + 2 * PAD)); canvas.height = Math.round(holder.offsetHeight * scale * (1 + 2 * PAD)); pen = canvas.getContext('2d'); canvas.setAttribute('aria-hidden', 'true'); canvas.className = 'angin'; canvas.style.cssText = `position:absolute;left:${-PAD * 100}%;top:${-PAD * 100}%;width:${(1 + 2 * PAD) * 100}%;height:${(1 + 2 * PAD) * 100}%;max-width:none`; piece.step(jam(), performance.now()); holder.append(canvas); holder.classList.add('berangin'); moving.add(piece); ticking ||= requestAnimationFrame(tick); };
   // Out of sight the still picture takes over again and the canvas gives its memory back.
   const rest = () => { moving.delete(piece); if (!canvas || !born) return; holder.classList.remove('berangin'); canvas.remove(); canvas.width = canvas.height = 0; canvas = null; langsung = true; grown(true); };
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? rise() : rest(); }, { rootMargin: '12% 0px' }).observe(holder); if (seen) rise(); return done;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? muncul() : rest(); }, { rootMargin: '12% 0px' }).observe(holder); if (seen) muncul(); return done;
 }

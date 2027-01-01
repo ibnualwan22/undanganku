@@ -1,15 +1,12 @@
 import { jam, lukis, tanam } from './angin.js';
+import { clamp, halus, kain, kurva, lembar, mix, muat, step } from './film.js';
 import { ATLAS, GERBANG } from './gunungan-biru-atlas.js';
 
 // The opening of Gunungan Biru, drawn from one clock: gambar(t) gives the same picture for the same t. The camera backs out of
 // the cover photo until it hangs in a porcelain gate, two leaves with peacocks close over it, gold trees and orchids grow, and
 // the leaves open again on a waterfall the camera walks up to. Units: the page is 390 wide.
-const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
-const step = (t, a, b) => clamp((t - a) / (b - a)), halus = k => k * k * k * (k * (k * 6 - 15) + 10), keluar = k => 1 - (1 - k) ** 3;
 export const SELESAI = 11.2, TANPA_FOTO = 3.6; // the end, and where an opening without a cover photo begins
 const FOLDER = '/assets/gunungan-biru/', GAMBAR = ['latar', 'kertas', 'bingkai', 'gunungan', 'air', 'helai', 'kupu-1', 'kupu-3', 'kupu-2'], TANAMAN = ['rumpun', 'pohon', 'semak-kiri', 'semak-kanan'];
-const muat = src => new Promise((done, fail) => { const image = new Image(); image.onload = () => done(image); image.onerror = fail; image.src = src; });
-const kain = (w, h) => { const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; return canvas; };
 
 // The water: three steps of the painting, in pixels of 1125 x 2000, with how fast each falls and where its foot is.
 const AIR = [440, 815, 220, 760], KAKI = [[555, 1112, 62, .5], [520, 1272, 70, .5], [574, 1552, 120, .8]];
@@ -54,14 +51,11 @@ export function buatFilm(canvas, { foto = null, potong = {} } = {}) {
     const w = image.naturalWidth, h = image.naturalHeight, s = besar / w; c.save(); c.translate(x, y); c.rotate(arah); for (const sisi of [-1, 1]) { c.save(); c.scale(s * lipat, s); c.drawImage(image, sisi < 0 ? 0 : w / 2, 0, w / 2, h, sisi < 0 ? -w / 2 : 0, -h / 2, w / 2, h); c.restore(); } c.globalAlpha = 1; c.drawImage(image, w * .455, 0, w * .09, h, -w * .045 * s, -h / 2 * s, w * .09 * s, h * s); c.restore();
   }
   function terbang(t, w) {
-    for (const [nama, mulai, lama, besar, titik] of KUPU) { const u = (t - mulai) / lama; if (u <= 0 || u >= 1) continue; const di = u => { const v = clamp(u) * (titik.length - 1), i = Math.min(titik.length - 2, Math.floor(v)), f = v - i, [a, b, d, e] = [titik[Math.max(0, i - 1)], titik[i], titik[i + 1], titik[Math.min(titik.length - 1, i + 2)]], k = n => .5 * (2 * b[n] + (d[n] - a[n]) * f + (2 * a[n] - 5 * b[n] + 4 * d[n] - e[n]) * f * f + (3 * b[n] - a[n] - 3 * d[n] + e[n]) * f ** 3); return [k(0), k(1) * H]; };
+    for (const [nama, mulai, lama, besar, titik] of KUPU) { const u = (t - mulai) / lama; if (u <= 0 || u >= 1) continue; const jalur = kurva(titik), di = u => { const [x, y] = jalur(u); return [x, y * H]; };
       const [x, y] = di(u), [x2, y2] = di(u + .02), kepak = Math.abs(Math.sin(w * 11 + mulai)); kupu(gambar[nama], x, y - kepak * 5, besar, clamp(Math.atan2(y2 - y, x2 - x) + Math.PI / 2, -1.15, 1.15), .3 + kepak * .7); }
   }
   // Gold leaves that a gust takes along.
   function helai(t, w) { const { helai: daun } = gambar; for (const { mulai, y, besar, putar, laju } of HELAI) { const u = (t - mulai) * laju; if (u <= 0 || u > 7) continue; const x = -14 + u * 62 + Math.sin(u * 1.4 + putar) * 16, turun = H * y + u * u * 7 + u * 26 + Math.sin(u * 2.3 + putar) * 9, k = besar * 2 / daun.naturalHeight; c.save(); c.globalAlpha = Math.min(1, u * 2, (7 - u) * 1.4); c.translate(x, turun); c.rotate(putar + u * 1.7); c.scale(k * (.35 + .65 * Math.abs(Math.cos(u * 2.6 + putar))), k); c.drawImage(daun, -daun.naturalWidth / 2, -daun.naturalHeight / 2); c.restore(); } c.globalAlpha = 1; }
-
-  /** The cover photo as the page shows it, so the first moment of the opening is the cover itself. */
-  function lembar() { const { naturalWidth: w, naturalHeight: h } = foto, { x = 50, y = 50, zoom = 1 } = potong, k = Math.max(390 / w, H / h) * zoom; c.drawImage(foto, (390 - w * k) * x / 100, (H - h * k) * y / 100, w * k, h * k); }
 
   /** t: seconds since the opening began; SELESAI and later is the resting view of the lake. `w` drives water and wind. */
   function lihat(t, w = jam()) {
@@ -77,7 +71,7 @@ export function buatFilm(canvas, { foto = null, potong = {} } = {}) {
     }
     // What is seen through the opening: first the photo, then the leaves, then the lake.
     c.save(); if (maju < 1) { c.translate(cx, cy); c.scale(g, g); c.clip(bukaan); c.scale(1 / g, 1 / g); c.translate(-cx, -cy); }
-    if (berfoto && buka <= 0) { const s = (1 + (.8 * z) ** -5) ** -.2, e = clamp((1 - s) / (1 - (1 + .8 ** -5) ** -.2)), y = H * .56; c.save(); c.translate(cx, mix(y, cy + 6, e)); c.scale(s, s); c.translate(-cx, -y); lembar(); c.restore(); }
+    if (berfoto && buka <= 0) { const s = (1 + (.8 * z) ** -5) ** -.2, e = clamp((1 - s) / (1 - (1 + .8 ** -5) ** -.2)), y = H * .56; c.save(); c.translate(cx, mix(y, cy + 6, e)); c.scale(s, s); c.translate(-cx, -y); lembar(c, foto, potong, H); c.restore(); }
     else if (buka > 0 || !berfoto) {
       const penuh = Math.max(390 / 1125, H / 2000), jauh = halus(step(t, 7.3, 11)), k = Math.max(mix(penuh * .66, penuh, jauh), Math.min(195, 431 * g) / 556); c.save(); c.translate(mix(cx, 195, jauh), mix(cy - 4, 1180 * penuh, jauh)); c.scale(k, k); c.translate(-562, -1180); alam(w); c.restore();
       // Trees close to the gate slip past on both sides while the camera walks in.
