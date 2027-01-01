@@ -238,7 +238,8 @@ export async function createAPI({store,env,directory,google}) {
             if(state.invitations.some(item=>item.id!==id&&item.slug===slug)) throw new AppError('Tautan itu sudah dipakai undangan lain.',409);
             const draft=validateInvitation(input.draft,id,allowedAssets(state,record,current));
             // The share was worked out for the design it was published with; a member may not move it to another price afterwards.
-            if(member&&draft.templateId!==record.draft.templateId&&hiddenDesigns(state).includes(draft.templateId))throw new AppError('Desain itu sedang tidak ditawarkan.',403);
+            // Made-to-order work is the exception: whoever makes it may pick any catalogue or exclusive design for it.
+            if(member&&!record.custom&&draft.templateId!==record.draft.templateId&&hiddenDesigns(state).includes(draft.templateId))throw new AppError('Desain itu sedang tidak ditawarkan.',403);
             if(member&&!mayMove(state,record,draft.templateId))throw new AppError(`Undangan ini sudah ${record.fee.payout?'dibayar':'terbit'}, dan harga desain itu berbeda. Untuk pindah ke sana, hubungi pengelola Aksara Invitation.`,403);
             if(record.custom&&!customer&&input.custom)saveWork(state,record,input.custom,current.role==='admin');
             record.draft=draft;record.slug=slug;record.revision++;record.updatedAt=new Date().toISOString();
