@@ -23,4 +23,13 @@ Desain undangan digital berbahasa Arab penuh (`RTL`) yang dirancang mengikuti al
 - **Peta:** jalan dan gedung ada di `JALAN` dan `GEDUNG`, pada lembar 940 x 2120. Kamera berhenti di titik 560, 1180.
 - **Ikon** cincin dan rumah digambar garis demi garis dengan SVG.
 - **Cerita** memakai satu tangkai tipis di kanan dengan satu ranting atau bunga untuk setiap babak.
-- Gambar lama yang tidak dipakai (pohon cerita, pena, amplop, mihrab, dan lainnya) masih ada di `public/assets/kaligrafi-arab/`.
+- Gambar lama yang tidak dipakai (pohon cerita, pena, amplop, mihrab, bunga `-garis`/`-waktu`, dan lainnya) masih ada di `public/assets/kaligrafi-arab/`.
+
+## Gambar baru dan gerak ringan (Januari 2027)
+
+- **Bunga** berasal dari gambar garis emas di atas latar hitam. `tools/kaligrafi-arab/goresan.py` menipiskan garisnya menjadi goresan pena dan menulis `src/kaligrafi-arab-goresan.js`. `src/goresan.js` menggambarnya di kanvas: setiap frame hanya menambah potongan goresan baru, tidak pernah membaca atau mengulang piksel. Tebal garis diatur `tebal` dalam piksel CSS, jadi sama di semua bunga.
+- **Tinta, cat putih, dan kertas** adalah gambar biasa yang hanya diubah `transform` dan `opacity`, jadi dikerjakan kartu grafis. Urutan tetes ada di `TINTA`.
+- **Nama** ditulis dengan jendela (`.ka-tulis`) yang bergeser berlawanan arah dengan hurufnya.
+- **Jangan menambah** `filter`, `mask` yang bergerak, `box-shadow` besar, `getImageData`, atau `:has()` pada bagian yang bergerak. Tes menjaganya. Gerak yang berulang hanya berjalan saat bagiannya terlihat (`data-hidup`).
+- Nama properti `--t` sudah dipakai `src/gulir.css` sebagai angka. Pakai nama lain untuk waktu (`--mulai`).
+- Segel bergambar dua cincin dari pengguna tidak dipakai karena bentuknya mirip logo merek terkenal.
