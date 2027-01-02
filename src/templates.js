@@ -190,6 +190,13 @@ export const templates = [
     preview: '/demo/kaligrafi-arab',
   },
   {
+    id: 'amplop-renda', name: 'Amplop Renda', layout: 'gulir', status: 'ready', category: 'Arab', arabic: true,
+    group: 'arab', letters: 'Instrument Serif', short: 'Amplop renda terbuka, lalu nama Arab kalian memanjang.',
+    description: 'Undangan vintage bernuansa Arab dengan warna krem dan cokelat. Segel lilin terangkat, amplop rendanya terbuka, dan kartunya naik. Sesudahnya ada ayat di hutan ukiran, nampan perak dengan foto polaroid, bingkai oval antik, gedung yang tergambar seperti sketsa pena, dan cerita cinta di atas taplak rajut.',
+    palette: ['#ebe3d6', '#b39a82', '#3b271b'], decoration: '', poster: '/assets/amplop-renda/sampul.webp',
+    preview: '/demo/amplop-renda',
+  },
+  {
     id: 'gunungan-biru', name: 'Gunungan Biru', layout: 'gulir', status: 'ready', category: 'Floral',
     group: 'bunga', letters: 'IM Fell', short: 'Foto kalian masuk ke gunungan, lalu pintunya terbuka.',
     description: 'Lukisan porselen biru dan emas. Foto kalian masuk ke dalam gunungan, sepasang merak menutup pintunya, pohon emas dan anggrek tumbuh, lalu pintunya terbuka ke air terjun yang mengalir. Halaman sesudahnya tenang, dengan anggrek yang bergoyang kena angin.',
