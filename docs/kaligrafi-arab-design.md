@@ -33,3 +33,4 @@ Desain undangan digital berbahasa Arab penuh (`RTL`) yang dirancang mengikuti al
 - **Jangan menambah** `filter`, `mask` yang bergerak, `box-shadow` besar, `getImageData`, atau `:has()` pada bagian yang bergerak. Tes menjaganya. Gerak yang berulang hanya berjalan saat bagiannya terlihat (`data-hidup`).
 - Nama properti `--t` sudah dipakai `src/gulir.css` sebagai angka. Pakai nama lain untuk waktu (`--mulai`).
 - Segel bergambar dua cincin dari pengguna tidak dipakai karena bentuknya mirip logo merek terkenal.
+- **Sampul** lebih penuh daripada video karena tamu berhenti di sini: nama dan tanggal di bawah monogram, magnolia di kanan bawah, ranting di sepanjang tepi atas, sapuan kuas, asap yang bergeser pelan, dan debu emas.

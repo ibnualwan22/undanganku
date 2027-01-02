@@ -142,15 +142,22 @@ function markup({ data, icon, guest, demo }) {
   return `<main class="ka-page">${EMAS}
     <!-- Cover -->
     <section class="ka-cover cover" id="cover" aria-labelledby="cover-title">
-      <img class="ka-cover-bg" src="${src('asap')}" alt="" decoding="async" fetchpriority="high"/>
+      <img class="ka-cover-kuas" src="${src('kuas')}" alt="" decoding="async" fetchpriority="high"/><img class="ka-cover-bg" src="${src('asap')}" alt="" decoding="async"/>
+      ${debu(16, 'ka-dust-emas')}
       <div class="ka-cover-art" aria-hidden="true">
         ${k('ranting-atas', { cls: 'ka-cover-tr', lama: 2300, tebal: 1.1 })}
         ${k('ranting-bawah', { cls: 'ka-cover-bl', lama: 2300, tebal: 1.1 })}
+        ${k('sudut-kanan', { cls: 'ka-cover-br', lama: 2800, tunda: 300, tebal: 1.3 })}
+        ${k('daun-3', { cls: 'ka-cover-daun', lama: 2000, tunda: 700, tebal: 1.1 })}
       </div>
       <div class="cover-content ka-cover-content">
-        <h1 id="cover-title" class="ka-sr">${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
-        <div class="ka-monogram-wrap">
+        <div class="ka-cover-title">
+          <p class="ka-cover-of" dir="ltr">The Wedding of</p>
+          <div class="ka-monogram-wrap">
           <canvas class="ka-monogram-canvas" data-monogram="cover" data-a="${esc(mono.letters[0])}" data-b="${esc(mono.letters[1])}" data-ar="${mono.arabic ? '1' : '0'}" width="460" height="380" aria-hidden="true"></canvas>
+          </div>
+          <h1 id="cover-title" dir="ltr"${`${bride.name}${groom.name}`.length > 22 ? ' class="ka-panjang"' : ''}>${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
+          <p class="ka-cover-date" dir="ltr">${esc(dp.full)}</p>
         </div>
         <p class="ka-cover-guest"${hasGuestParam ? '' : ' hidden'}>Kepada Yth. <strong id="guest-name">${esc(guest)}</strong></p>
         <button type="button" class="ka-open-btn" id="open-invitation"><span>Open Invitation</span><i class="ka-btn-glint" aria-hidden="true"></i></button>

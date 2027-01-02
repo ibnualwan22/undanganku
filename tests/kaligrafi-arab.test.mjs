@@ -49,6 +49,7 @@ test('Kaligrafi Arab: matches all 6 reference video scenes + RTL helpers + photo
   const html = page(data());
   // Slide 1: Cover monogram + Open Invitation
   assert.match(html, /id="cover"[\s\S]*data-monogram="cover" data-a="ع" data-b="ر"/);
+  assert.match(html, /<h1 id="cover-title"[^>]*>Aisyah &amp; Rifqi<\/h1>\s*<p class="ka-cover-date"[^>]*>25 APRIL 2027<\/p>/);
   assert.match(html, /id="open-invitation"[^>]*><span>Open Invitation<\/span>/);
   // Slide 2: Gold-veined marble + multi-drop ink canvas + stacked calligraphy + bottom wire-gold flowers
   assert.match(html, /class="ka-hero-marble"[\s\S]*class="ka-tinta"[\s\S]*class="ka-cal-line ka-cal-1"><span class="ka-tulis"><span>عائشة<\/span>/);
