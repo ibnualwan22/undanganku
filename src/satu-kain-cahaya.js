@@ -1,10 +1,11 @@
-// The first seconds of Satu Kain: a light wanders over the dark cloth and wakes the motif it passes. It comes to rest in
-// the middle, and from there blue light runs out in four directions and becomes the four petals.
+// The first seconds of Satu Kain: a light wanders over the dark cloth and wakes the motif it passes. Its way is the "26"
+// the client wrote by hand; the number itself is never drawn. The pen's last point is the middle of the cover, and from
+// there blue light runs out in four directions and becomes the four petals.
+import { JEJAK, LEBAR, TINGGI } from './satu-kain-angka.js';
+
 const ASET = '/assets/satu-kain/', clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value)), mix = (a, b, k) => a + (b - a) * k, smooth = value => value * value * (3 - 2 * value), out = value => 1 - (1 - value) ** 3;
 const picture = src => { const image = new Image(); image.src = src; return image.decode().then(() => image); };
 const kain = (w, h) => { const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(w)); canvas.height = Math.max(1, Math.round(h)); return canvas; };
-/** Where the light goes, in parts of the cover. The last spot is the heart of the flower. */
-const JALAN = [[1.1, .06], [.78, .13], [.3, .15], [.1, .3], [.34, .46], [.74, .52], [.9, .68], [.62, .8], [.22, .71], [.14, .5], [.36, .32], [.66, .32], [.72, .47], [.54, .535], [.42, .47], [.5, .45]];
 export const TIBA = 3.5, PECAH = 3.75;
 
 function pudar(colour, stops) { const s = kain(128, 128), pen = s.getContext('2d'), g = pen.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [at, alpha] of stops) g.addColorStop(at, `rgb(${colour} / ${alpha})`); pen.fillStyle = g; pen.fillRect(0, 0, 128, 128); return s; }
@@ -15,10 +16,10 @@ function sinar() { const s = kain(256, 64), pen = s.getContext('2d'), image = pe
 export async function cahaya(stage, { bunga, events }) {
   const [garis, star] = await Promise.all([picture(`${ASET}g-bunga.webp`), picture(`${ASET}bintang.webp`)]), box = stage.getBoundingClientRect(), W = box.width, H = box.height, u = Math.min(W / 390, H / 844), scale = Math.min(1.5, devicePixelRatio || 1);
   stage.width = Math.round(W * scale); stage.height = Math.round(H * scale); const pen = stage.getContext('2d'), heart = [W / 2, H * .45];
-  // The way as points with even steps, so that the light can speed up and slow down as it likes.
-  const curve = at => { const i = Math.min(JALAN.length - 2, Math.floor(at)), k = at - i, p = [-1, 0, 1, 2].map(n => JALAN[clamp(i + n, 0, JALAN.length - 1)]); return [0, 1].map(n => .5 * (2 * p[1][n] + (p[2][n] - p[0][n]) * k + (2 * p[0][n] - 5 * p[1][n] + 4 * p[2][n] - p[3][n]) * k * k + (3 * p[1][n] - p[0][n] - 3 * p[2][n] + p[3][n]) * k ** 3) * (n ? H : W)); };
-  const dots = Array.from({ length: 601 }, (_, i) => curve(i / 600 * (JALAN.length - 1))), far = [0]; for (let i = 1; i < dots.length; i++) far.push(far[i - 1] + Math.hypot(dots[i][0] - dots[i - 1][0], dots[i][1] - dots[i - 1][1]));
-  const place = t => { const p = clamp(t / TIBA), d = (p + .055 * Math.sin(p * Math.PI * 4) * (1 - p) - .16 * (p ** 3 - p)) * far[600]; let low = 0, high = 600; while (high - low > 1) { const half = (low + high) >> 1; if (far[half] <= d) low = half; else high = half; } const k = clamp((d - far[low]) / Math.max(1e-6, far[high] - far[low])); return [mix(dots[low][0], dots[high][0], k), mix(dots[low][1], dots[high][1], k)]; };
+  // The way of the pen, set so that its last point is the heart of the flower.
+  const tall = Math.min(H * .46, W * .6 * TINGGI / LEBAR), each = tall / TINGGI, [akhirX, akhirY] = JEJAK[JEJAK.length - 1], dots = JEJAK.map(([x, y]) => [heart[0] + (x - akhirX) * each, heart[1] + (y - akhirY) * each]);
+  const far = [0]; for (let i = 1; i < dots.length; i++) far.push(far[i - 1] + Math.hypot(dots[i][0] - dots[i - 1][0], dots[i][1] - dots[i - 1][1]));
+  const place = t => { const p = clamp(t / TIBA), d = (p + .055 * Math.sin(p * Math.PI * 4) * (1 - p) - .16 * (p ** 3 - p)) * far[far.length - 1]; let low = 0, high = far.length - 1; while (high - low > 1) { const half = (low + high) >> 1; if (far[half] <= d) low = half; else high = half; } const k = clamp((d - far[low]) / Math.max(1e-6, far[high] - far[low])); return [mix(dots[low][0], dots[high][0], k), mix(dots[low][1], dots[high][1], k)]; };
   // The motif that is only there where the light has just been.
   const pola = kain(W, H), ink = pola.getContext('2d'), cell = W / 4; ink.imageSmoothingQuality = 'high'; for (let y = heart[1] - cell * 6; y < H + cell; y += cell) for (let x = 0; x < 4; x++) if (y > -cell) ink.drawImage(garis, x * cell + cell * .04, y + cell * .04, cell * .92, cell * .92); ink.globalCompositeOperation = 'source-in'; ink.fillStyle = '#93a8ff'; ink.fillRect(0, 0, pola.width, pola.height);
   const bangun = kain(W / 5, H / 5), wake = bangun.getContext('2d'), lapis = kain(W, H), work = lapis.getContext('2d');

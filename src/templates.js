@@ -197,6 +197,13 @@ export const templates = [
     preview: '/demo/amplop-renda',
   },
   {
+    id: 'malam-henna', name: 'Malam Henna', layout: 'gulir', status: 'ready', category: 'Arab', arabic: true,
+    group: 'arab', letters: 'Instrument Serif', short: 'Henna menggambar dirinya, lalu mekar jadi undangan.',
+    description: 'Undangan bernuansa Arab berwarna maroon, emas, dan krem. Henna tergambar sendiri di kertas, lalu mekar memenuhi layar. Sesudahnya ada ayat di antara ukiran emas, nampan kuningan yang ditata satu per satu, bingkai lengkung, lentera untuk tiap acara, dan cerita cinta di sepanjang sulur yang tumbuh.',
+    palette: ['#f3e7d3', '#d2ab68', '#4a101c'], decoration: '', poster: '/assets/malam-henna/sampul.webp',
+    preview: '/demo/malam-henna',
+  },
+  {
     id: 'gunungan-biru', name: 'Gunungan Biru', layout: 'gulir', status: 'ready', category: 'Floral',
     group: 'bunga', letters: 'IM Fell', short: 'Foto kalian masuk ke gunungan, lalu pintunya terbuka.',
     description: 'Lukisan porselen biru dan emas. Foto kalian masuk ke dalam gunungan, sepasang merak menutup pintunya, pohon emas dan anggrek tumbuh, lalu pintunya terbuka ke air terjun yang mengalir. Halaman sesudahnya tenang, dengan anggrek yang bergoyang kena angin.',
