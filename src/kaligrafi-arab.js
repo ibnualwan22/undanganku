@@ -161,7 +161,6 @@ function markup({ data, icon, guest, demo }) {
         <h1 id="cover-title" class="ka-sr">${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
         <div class="ka-monogram-wrap">
           <canvas class="ka-monogram-canvas" data-monogram="cover" data-a="${esc(mono.letters[0])}" data-b="${esc(mono.letters[1])}" data-ar="${mono.arabic ? '1' : '0'}" width="460" height="380" aria-hidden="true"></canvas>
-          <span class="ka-monogram-fallback" aria-hidden="true" dir="${mono.arabic ? 'rtl' : 'ltr'}"><b>${esc(mono.letters[0])}</b><i>${esc(mono.letters[1])}</i></span>
         </div>
         <p class="ka-cover-guest"${hasGuestParam ? '' : ' hidden'}>Kepada Yth. <strong id="guest-name">${esc(guest)}</strong></p>
         <button type="button" class="ka-open-btn" id="open-invitation"><span>Open Invitation</span><i class="ka-btn-glint" aria-hidden="true"></i></button>
@@ -369,7 +368,6 @@ function markup({ data, icon, guest, demo }) {
         <div class="ka-finale-ink-still" aria-hidden="true"></div>
         <div class="ka-finale-monogram">
           <canvas class="ka-monogram-canvas" data-monogram="finale" data-a="${esc(mono.letters[0])}" data-b="${esc(mono.letters[1])}" data-ar="${mono.arabic ? '1' : '0'}" width="280" height="240" aria-hidden="true"></canvas>
-          <span class="ka-monogram-fallback ka-mono-sm" aria-hidden="true" dir="${mono.arabic ? 'rtl' : 'ltr'}"><b>${esc(mono.letters[0])}</b><i>${esc(mono.letters[1])}</i></span>
         </div>
         <div class="ka-finale-verse" dir="rtl" lang="ar">
           ${data.quote ? `<blockquote>${paragraph(quoteBody)}</blockquote>${quoteCite ? `<cite>${esc(quoteCite)}</cite>` : ''}` : `<blockquote>${paragraph(data.closingText || 'شكرًا لحضوركم ودعواتكم المباركة.')}</blockquote>`}
@@ -513,7 +511,6 @@ async function paintMonogram(canvas, instant = false) {
     }
   };
 
-  canvas.parentElement?.classList.add('ka-mono-ready');
   if (instant) { drawGlyphs(1, 1, 0); return; }
   let t0 = 0;
   const ease = v => v * v * (3 - 2 * v);
@@ -687,7 +684,7 @@ async function runFinaleInk(canvas, instant = false) {
   const out = ctx.createImageData(W, H), px = out.data;
   const paintAt = p => {
     // At the end the edge runs below the monogram, from about 30% at the left to 40% at the right.
-    const reach = p * 0.7;
+    const reach = p * 0.655;
     const soft = 0.085;
     for (let i = 0, j = 0; i < field.length; i++, j += 4) {
       const m = field[i];

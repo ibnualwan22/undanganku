@@ -40,9 +40,6 @@ body[data-template=kaligrafi-arab]{
 .ka-cover-content{position:relative;z-index:3;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px max(24px,5svh)}
 .ka-monogram-wrap{position:absolute;left:50%;top:45.5%;translate:-50% -50%;width:calc(56*var(--u));aspect-ratio:460/380;pointer-events:none}
 .ka-monogram-canvas{width:100%;height:100%;display:block}
-.ka-monogram-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;font:700 104px/1 var(--khat);background:var(--emas);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ka-monogram-fallback i{font-style:normal;translate:0 14px}
-.ka-mono-ready .ka-monogram-fallback{opacity:0}
 .ka-cover-guest{margin:0 0 calc(5*var(--u));font:400 13px/1.5 var(--kapital);letter-spacing:.06em;color:#a99868;opacity:0;transition:opacity .9s .5s;text-wrap:balance}
 .ka-cover-guest strong{display:block;font-weight:500;font-size:17px;color:#d8c797;overflow-wrap:anywhere}
 .ka-open-btn{position:relative;overflow:hidden;min-width:calc(44*var(--u));min-height:46px;padding:0 20px;border:0;border-radius:6px;cursor:pointer;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,#0000 1px 3px),linear-gradient(96deg,#262626,#4a4a4a 30%,#8a8a8a 58%,#6d6d6d 74%,#8f8f8f);box-shadow:0 8px 22px #000a;color:#2b2415;opacity:0;transition:opacity .9s .6s,filter .2s}
@@ -117,6 +114,7 @@ body[data-template=kaligrafi-arab]{
 .ka-sd-peek-4{right:calc(-12*var(--u));top:calc(-25*var(--u));width:calc(56*var(--u));rotate:8deg}
 .ka-wave-curve{position:absolute;inset:0;width:100%;height:calc(100% + 1px)}
 .ka-sd-body{display:flow-root;position:relative;z-index:3;padding:0 20px calc(12*var(--u));background:linear-gradient(#0e0e0e,#171717 14%,#343434 38%,#3b3b3b 47%,#232323 62%,#111 78%,#0c0c0c);color:#c4b280}
+.ka-sd-body>.ka-sheen-clip{-webkit-mask-image:linear-gradient(#0000,#000 34%);mask-image:linear-gradient(#0000,#000 34%)}
 .ka-sd-body>*:not(.ka-sheen-clip){position:relative;z-index:2}
 .ka-sd-script{position:relative;height:calc(56*var(--u));margin:calc(-56*var(--u)) -20px 0;font-weight:400}
 .ka-sd-script span{position:absolute;line-height:1;background:linear-gradient(112deg,#6f5a33,#c5ab73 30%,#e8d6a6 48%,#98804c 70%,#6f5a33);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -281,7 +279,6 @@ body[data-template=kaligrafi-arab]{
 .ka-finale-ink,.ka-finale-ink-still{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ka-finale-ink-still{opacity:0;background:#e4e4e2;-webkit-mask-image:linear-gradient(188deg,#0000 28%,#000 34%);mask-image:linear-gradient(188deg,#0000 28%,#000 34%)}
 .ka-finale-monogram{position:absolute;right:calc(17*var(--u));top:calc(8*var(--u));width:calc(31*var(--u));aspect-ratio:280/240;z-index:4;pointer-events:none}
-.ka-mono-sm{font-size:60px}
 .ka-finale-verse{position:relative;z-index:4;width:100%;color:#6a5828;opacity:0;transition:opacity 1.6s 1.3s}
 .ka-finale[data-bloom] .ka-finale-verse{opacity:1}
 .ka-finale-verse blockquote{margin:0;font:400 calc(8*var(--u))/1.95 var(--khat);text-wrap:pretty}.ka-finale-verse:dir(rtl),.ka-finale-verse [dir=rtl]{text-align:right}
