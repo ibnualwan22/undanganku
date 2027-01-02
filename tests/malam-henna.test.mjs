@@ -30,7 +30,7 @@ test('Malam Henna: Arabic is real right-to-left text, long names take two lines,
   const long = data(); long.couple[0].nameArabic = 'خير النساء سلسبيلا'; long.couple[1].nameArabic = 'محمد عبد الرحمن';
   assert.match(page(long), /mh-dua-baris/); assert.doesNotMatch(html, /mh-dua-baris/);
   const latin = data(); latin.couple.forEach(p => { p.nameArabic = ''; }); const other = page(latin);
-  assert.doesNotMatch(other, /class="mh-nama-baris/); assert.match(other, /data-besar>Fatimah &amp; Ali</); assert.match(other, /mh-inisial-latin/);
+  assert.doesNotMatch(other, /class="mh-nama-baris/); assert.match(other, /data-besar>Fatimah &amp; Ali</);
 });
 
 test('Malam Henna: the cover names the henna night only when there is one', () => {

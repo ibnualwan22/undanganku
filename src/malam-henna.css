@@ -39,8 +39,6 @@ body[data-template=malam-henna]{--luar:#2a0a11;--dasar:#4a101c;--teks:#f3e7d3;--
 .mh-sudut{position:absolute!important;width:calc(52*var(--u));pointer-events:none}.mh-sudut-a{left:0;top:0}.mh-sudut-b{right:0;bottom:0;rotate:180deg}
 .mh .mh-sampul-isi{box-sizing:border-box;position:relative;z-index:1;width:100%;max-width:none;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(6*var(--u)) 18px calc(5*var(--u));text-align:center}
 .mh-bunga{position:relative;width:min(calc(72*var(--u)),37svh);flex:none}.mh-bunga-gambar{width:100%}
-.mh-inisial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.22em;font:700 calc(min(calc(72*var(--u)),37svh)*.085)/1 var(--ruqaa);color:#7a1f22}
-.mh-inisial i{font-style:normal}.mh-inisial-latin{gap:.05em;font-family:var(--tulis);font-weight:400}
 .mh-judul-sampul{margin-top:calc(1*var(--u))!important;font:700 min(calc(11*var(--u)),5.800svh)/1.7 var(--ruqaa);color:#5a1522}
 .mh .mh-sampul h1{max-width:100%;margin:0;font-size:0;line-height:1;letter-spacing:0;animation:none;color:inherit}
 .mh .mh-nama-baris{display:inline-flex;align-items:center;justify-content:center;gap:calc(4*var(--u));--besar:calc(min(calc(9.400*var(--u)),5svh)*var(--muat,1));white-space:nowrap;color:#3d0d17}

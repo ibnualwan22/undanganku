@@ -1,4 +1,4 @@
-import { arabicMonogram, isArabic } from './arabic.js';
+import { isArabic } from './arabic.js';
 import { bankLogo } from './banks.js';
 import { lukis } from './henna.js';
 import { GORESAN } from './malam-henna-goresan.js';
@@ -15,7 +15,6 @@ const paragraf = value => esc(value).replace(/\n/g, '<br>');
 const lukisan = (name, cls, { warna = HENNA, lama = 2600 } = {}) => `<span class="mh-lukis ${cls}" style="--r:${GORESAN[name][0]}/${GORESAN[name][1]}" data-lukis="${name}" data-warna="${warna}" data-lama="${lama}" aria-hidden="true"><canvas width="1" height="1"></canvas></span>`;
 const gbr = (name, cls, more = ' loading="lazy"') => `<img class="${cls}" src="${src(name)}" alt=""${more} decoding="async"/>`;
 const nama = person => isArabic(person.nameArabic) ? namaArab(person.nameArabic) : `<span class="ar-nama ar-nama-latin">${esc(person.name)}</span>`;
-const inisial = couple => { const { letters, arabic } = arabicMonogram(couple); return `<span class="mh-inisial${arabic ? '' : ' mh-inisial-latin'}"${arabic ? ' dir="rtl" lang="ar"' : ''} aria-hidden="true"><i>${esc(letters[0])}</i><i>${esc(letters[1])}</i></span>`; };
 const jam = (e, zone) => e.end ? `${formatTime(e.start, zone)} - ${formatTime(e.end, zone)}` : formatTime(e.start, zone);
 const adaHenna = events => events.some(e => /henna|hinna|pacar|bainai/i.test(e.title));
 const arab = (text, cls = '', tag = 'p') => `<${tag} class="mh-arab${cls ? ` ${cls}` : ''}" dir="rtl" lang="ar" data-mh>${text}</${tag}>`;
@@ -39,7 +38,7 @@ function markup({ data, icon, guest, demo }) {
     <section class="mh-sampul cover" id="cover" aria-labelledby="cover-title">
       ${lukisan('sudut', 'mh-sudut mh-sudut-a', { lama: 2400 })}${lukisan('sudut', 'mh-sudut mh-sudut-b', { lama: 2400 })}
       <div class="cover-content mh-sampul-isi">
-        <div class="mh-bunga">${lukisan('mandala', 'mh-bunga-gambar', { lama: 3600 })}${inisial(couple)}</div>
+        <div class="mh-bunga">${lukisan('mandala', 'mh-bunga-gambar', { lama: 3600 })}</div>
         <p class="mh-judul-sampul" dir="rtl" lang="ar">${adaHenna(acara) ? 'ليلة الحناء' : 'حفل الزفاف'}</p>
         <h1 id="cover-title"><span class="ar-sr">${esc(satu.name)} dan ${esc(dua.name)}</span>${arabKah ? `<span class="mh-nama-baris${couple.map(p => p.nameArabic.trim()).join('').length > 15 ? ' mh-dua-baris' : ''}" dir="rtl" aria-hidden="true" data-muat>${nama(satu)}<span class="mh-dan">و</span>${nama(dua)}</span>` : ''}</h1>
         <p class="mh-nama-baca" aria-hidden="true"${arabKah ? '' : ' data-besar'}>${esc(satu.name)} &amp; ${esc(dua.name)}</p>
