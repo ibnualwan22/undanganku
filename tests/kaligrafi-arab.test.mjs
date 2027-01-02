@@ -44,7 +44,7 @@ test('Kaligrafi Arab: every referenced asset, batik outline/timing map, font, an
     const direct = inner.replace(/<span[\s\S]*?<\/span>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
     assert.ok(direct.startsWith(`<img src="/assets/kaligrafi-arab/${name}.webp" alt="" width=`), `${name}: ${direct}`);
   }
-  assert.ok(names.size > 55, `expected >55 assets, got ${names.size}`);
+  assert.ok(names.size > 35, `expected >35 assets, got ${names.size}`);
   for (const name of names) await asset(name);
   for (const [, font] of css.matchAll(/\/assets\/fonts\/([\w-]+\.(?:woff2|ttf))/g)) await access(resolve(root, 'public/assets/fonts', font));
   await access(resolve(root, 'public/assets/katalog/kaligrafi-arab.webp'));
@@ -66,8 +66,8 @@ test('Kaligrafi Arab: matches all 6 reference video scenes + RTL helpers + photo
   // Slide 4: Save THE Date wave + 2-column schedule + date bar
   assert.match(html, /class="ka-sd-save">Save<\/span>[\s\S]*class="ka-sd-date">Date<\/span>/);
   assert.match(html, /APRIL<\/span>[\s\S]*25<sup>TH<\/sup><\/span>[\s\S]*2027<\/span>/);
-  assert.match(html, /عقد الزواج<\/h3><p[^>]*>AT 08:00<\/p>/);
-  assert.match(html, /استقبال<\/h3><p[^>]*>AT 12:30<\/p>/);
+  assert.match(html, /عقد الزواج<\/h3><p[^>]*><small>AT<\/small> 08:00<\/p>/);
+  assert.match(html, /استقبال<\/h3><p[^>]*><small>AT<\/small> 12:30<\/p>/);
   // Slide 5: Panning black-gold road map + compass + live Google Maps QR
   assert.match(html, /class="ka-compass"[\s\S]*ka-c-n">N<\/span>[\s\S]*ka-roads-svg[\s\S]*data-qr-url="https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=/);
   // Final Slide: Diagonal white ink explosion + top-right monogram + QS. Ar-Rum: 21 + 3D gold wax seal
@@ -84,16 +84,17 @@ test('Kaligrafi Arab: matches all 6 reference video scenes + RTL helpers + photo
   assert.match(formatDateArabic('2027-04-25T08:00:00+07:00', 'Asia/Jakarta'), /٢٥.*٢٠٢٧/);
 });
 
-test('Kaligrafi Arab: RTL story tree builds one crown, branch per chapter, repeating trunk, and one root', () => {
+test('Kaligrafi Arab: the story has one stem and one twig for every chapter', () => {
   for (const many of [1, 2, 3, 6]) {
     const html = page(data({ story: Array.from({ length: many }, (_, i) => ({ year: String(2020 + i), title: 'محطة', text: 'ذكرى طيبة' })) }));
-    const count = name => html.split(`ka-piece k-${name}`).length - 1;
-    assert.deepEqual(
-      [count('cerita-pucuk'), count('cerita-dahan') + count('cerita-ruas'), count('cerita-akar'), html.split('class="ka-batang"').length - 1],
-      [1, many - 1, 1, many],
-      `${many} chapters`,
-    );
+    assert.deepEqual([html.split('class="ka-tangkai"').length - 1, html.split(/ka-piece k-[\w-]+ [^"]*ka-cabang/).length - 1], [many, many], `${many} chapters`);
   }
+});
+
+test('Kaligrafi Arab: the last line of the address is the large one, and only when there are several', () => {
+  const address = value => page(data({ events: [{ ...contoh.events[0], address: value }] })).match(/class="ka-sd-addr"[^>]*>([\s\S]*?)<\/p>/)[1];
+  assert.match(address('Jl. Satu\nMalang'), /<span>[^<]*<\/span>.*<b>[^<]*<\/b>/);
+  assert.doesNotMatch(address('Malang'), /<b>/);
 });
 
 test('Kaligrafi Arab: works gracefully without photos while preserving all 6 video scenes', () => {
@@ -106,7 +107,7 @@ test('Kaligrafi Arab: works gracefully without photos while preserving all 6 vid
       { name: 'Rifqi', nameArabic: 'رفقي', fullName: 'رفقي أحمد', family: 'عائلة أحمد', portrait: { src: '' } },
     ],
   }));
-  assert.doesNotMatch(bare, /ka-frame-bingkai-mihrab|ka-frame-bingkai-kubah|id="gl-layar"|ka-batang/);
+  assert.doesNotMatch(bare, /ka-frame-bingkai-mihrab|ka-frame-bingkai-kubah|id="gl-layar"|ka-tangkai/);
   assert.match(bare, /ka-hero-ink/);
   assert.match(bare, /ka-dome-body/);
   assert.match(bare, /ka-sd-script/);

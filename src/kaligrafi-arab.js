@@ -13,7 +13,6 @@ import { escapeHTML as esc } from './utils.js';
 // diagonal white watercolor ink-explosion finale with top-right monogram, QS. Ar-Rum: 21, and 3D gold wax seal).
 const FOLDER = '/assets/kaligrafi-arab/';
 const src = name => `${FOLDER}${name}.webp`;
-const tinggi = (name, w) => w * ATLAS[name][1] / ATLAS[name][0];
 
 export const DOA_ARAB = [
   'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ.',
@@ -26,16 +25,26 @@ export const DOA_ARAB = [
 // ---- Small markup helpers
 const paragraph = value => esc(value).replace(/\n/g, '<br>');
 const chevronUp = (cls = 'ka-chev') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><path d="m6 20 6-6 6 6"/></svg>`;
-// Ornate calligraphic gold teardrop-swirl "&" emblem matching 00:08 / 00:12 of the reference video
-const arabicAmpSVG = `<svg class="ka-arab-amp" viewBox="0 0 46 76" fill="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="ka-amp-g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8b7243"/><stop offset="45%" stop-color="#e3cb95"/><stop offset="72%" stop-color="#fff4d4"/><stop offset="100%" stop-color="#9e814d"/>
-    </linearGradient>
-  </defs>
-  <path d="M21 18 C16 14 16 6 21 6 C25 6 25 14 21 20 C16 28 11 39 12 50 C13 61 23 67 31 62 C38 58 37 47 30 43 C24 39 17 44 19 51 C20 55 25 56 27 52" stroke="url(#ka-amp-g)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23 22 C29 31 36 42 36 53 C36 60 33 66 29 70" stroke="url(#ka-amp-g)" stroke-width="2.6" stroke-linecap="round"/>
-</svg>`;
+// The small "and" between the names: a looped drop with the letter waw curled up inside it.
+const arabicAmpSVG = `<svg class="ka-arab-amp" viewBox="6 0 42 78" fill="none" aria-hidden="true"><g stroke="url(#ka-emas)" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21C23 15 24 11 22 8C20 5 17 3 15 1.5C12 7 12 14 16 19C25 27 42 36 42.5 53C42.800 63 36 69 28.500 74.500" stroke-width="3.400"/><path d="M19 25C14 34 12 44 12.500 52C13 60 17 64 22 64C30 64 33 58 33 52C33 45 30 41.500 26 42C23 42.400 23 49 26 50" stroke-width="4"/></g></svg>`;
+const EMAS = '<svg class="ka-sr" width="0" height="0" aria-hidden="true"><defs><linearGradient id="ka-emas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9d8a5c"/><stop offset=".5" stop-color="#d8c797"/><stop offset="1" stop-color="#8d7a4e"/></linearGradient><linearGradient id="ka-perak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".5" stop-color="#ececec"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient></defs></svg>';
+// Line icons as in the video, drawn stroke by stroke when they come into view.
+const IKON = {
+  cincin: ['0 0 64 64', '<circle cx="24" cy="31" r="16"/><circle cx="24" cy="31" r="12"/><circle cx="40" cy="43" r="16"/><circle cx="40" cy="43" r="12"/><path d="M17 4H31L34 8L24 16L14 8ZM14 8H34M20 8L24 16L28 8"/>'],
+  rumah: ['0 0 64 52', '<path d="M4 22L32 5L60 22M4 22L7 26L32 11L57 26L60 22M11 25V48H53V25M26 48V36A6 6 0 0 1 38 36V48"/>'],
+};
+const ikon = (name, cls) => `<svg class="ka-ikon ${cls}" viewBox="${IKON[name][0]}" fill="none" stroke="url(#ka-emas)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" data-ka-reveal>${IKON[name][1].replaceAll('<circle', '<circle pathLength="1"').replaceAll('<path', '<path pathLength="1"')}</svg>`;
+
+// The map: streets on a sheet much larger than the screen. The view travels over them and stops at the venue (x 560, y 1180).
+const JALAN = [
+  ['M-40 190C120 250 170 330 250 300C310 275 330 330 400 350C560 395 700 430 980 560', 15], ['M250 300L190 560L110 760L40 1000', 11], ['M330 -40L300 150L270 292', 11], ['M640 -40L560 230L525 385L450 640L381 808', 12],
+  ['M980 250L820 480L700 760L600 1010L470 1320L400 1680L320 2140', 15], ['M110 760C260 800 300 760 380 810C480 870 560 850 700 900L980 1010', 12], ['M-40 900L180 960L380 1040L600 1130L980 1290', 12], ['M-40 1120L160 1180L330 1260L520 1330L760 1440L980 1540', 13],
+  ['M-40 1400L200 1470L400 1540L700 1680L980 1800', 11], ['M180 960L90 1290L20 1680', 11], ['M330 1040L250 1230L180 1470L40 2140', 10], ['M700 1172L640 1390L585 1632L520 2140', 10], ['M850 965L800 1200L740 1432L690 1676L600 2140', 11], ['M-40 1720L180 1790L380 1860L560 1920L980 2060', 14],
+  ['M60 400L150 430M40 470L210 500', 8], ['M450 640L560 680L590 760L700 760', 9], ['M560 230L700 290L820 480', 9], ['M260 560L330 590L318 660L240 640', 8], ['M800 1200L900 1235M640 1390L500 1322', 8], ['M700 90L760 130L740 200L690 190', 8],
+];
+const GEDUNG = [[205, 410], [610, 300], [470, 760], [780, 620], [250, 870], [700, 1070], [430, 1130], [660, 1275], [300, 1380], [520, 1470], [840, 1330], [130, 1090], [470, 1700], [780, 1590], [480, 1820], [800, 1880], [640, 2000], [250, 1640]];
+const petaSVG = `<svg class="ka-roads-svg" viewBox="0 0 940 2120" fill="none" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">${[['#5f5138', 3], ['#a3906a', 0]].map(([color, more]) => `<g stroke="${color}">${JALAN.map(([d, w]) => `<path d="${d}" stroke-width="${w + more}"/>`).join('')}</g>`).join('')}</g>${GEDUNG.map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-15-10L0-22L15-10V-5H12V16H-12V-5H-15Z" fill="#a3906a"/><path d="M-7-3H-1V3H-7ZM1-3H7V3H1ZM-7 6H-1V12H-7ZM1 6H7V12H1Z" fill="#141311"/></g>`).join('')}</svg>`;
+const balaiSVG = '<svg class="ka-balai" viewBox="0 0 64 52" fill="url(#ka-perak)" aria-hidden="true"><path d="M4 16L32 3L60 16V20H4ZM8 22H15V42H8ZM20 22H27V42H20ZM37 22H44V42H37ZM49 22H56V42H49ZM5 44H59V47H5ZM2 48H62V51H2Z"/></svg>';
 const bokehDust = (count = 20, cls = 'ka-dust') => `<span class="${cls}" aria-hidden="true">${Array.from({ length: count }, (_, i) => {
   const x = (6 + (i * 41.3) % 88).toFixed(1);
   const y = (4 + (i * 29.7) % 88).toFixed(1);
@@ -74,7 +83,7 @@ function time24(iso, timeZone = 'Asia/Jakarta') {
 }
 
 // 36 blooming golden wire-line blossoms nestled directly along the wishing branch twigs
-const JENIS_MEKAR = ['magnolia', 'kuncup-3', 'setangkai', 'bunga-bintang'];
+const JENIS_MEKAR = ['magnolia', 'kuncup-3', 'setangkai'];
 const BRANCH_ANCHORS = [
   [24, 52], [38, 36], [53, 45], [68, 34], [81, 40], [45, 68],
   [17, 56], [31, 24], [49, 28], [62, 58], [75, 25], [88, 31],
@@ -98,15 +107,8 @@ function dressWish(item, i) {
   return `<article class="wish ka-wish" data-wish-index="${i}"><img class="ka-wish-segel" src="${src('segel-bintang')}" alt="" width="46" height="46" loading="lazy" decoding="async"/><div class="ka-wish-isi"><div class="wish-heading"><h3>${esc(item.name)}</h3><span class="ka-wish-no" aria-hidden="true">${toEasternArabic(i + 1)}</span></div><p dir="auto">${esc(item.message)}</p></div></article>`;
 }
 
-// ---- RTL Story Tree (right edge)
-const RUAS = 46;
-const dahan = i => i ? (i % 2 ? 'cerita-dahan' : 'cerita-ruas') : 'cerita-pucuk';
-const storyBranch = (i, total) => {
-  const last = i === total - 1;
-  const topH = tinggi(dahan(i), RUAS);
-  const botH = last ? tinggi('cerita-akar', RUAS) : 0;
-  return `<span class="ka-ruang" style="--ruang:${(topH + botH).toFixed(1)}"></span><div class="ka-ranting-rtl" aria-hidden="true"><span class="ka-batang" data-ka-reveal style="--atas:${(topH - 0.5).toFixed(2)};--bawah:${(botH - 0.6).toFixed(2)}"><i></i></span>${k(dahan(i), { cls: 'ka-tree-top', lama: 1900 })}${last ? k('cerita-akar', { cls: 'ka-tree-root', lama: 1600 }) : ''}</div>`;
-};
+// ---- The story runs down one thin stem on the right, with a twig or a flower for every chapter.
+const storyBranch = i => `<span class="ka-tangkai" data-ka-reveal aria-hidden="true"></span>${k(i % 2 ? 'setangkai' : 'dahan-doa', { cls: 'ka-cabang', cermin: true, lama: 2000 })}`;
 
 // ---- Full 1:1 Video-Faithful Markup
 function markup({ data, icon, guest, demo }) {
@@ -142,17 +144,18 @@ function markup({ data, icon, guest, demo }) {
     })}${k('magnolia', { cls: 'ka-frame-blossom-l', lama: 1700 })}${k('kuncup-3', { cls: 'ka-frame-blossom-r', cermin: true, lama: 1700 })}</div>`
     : '';
 
-  const addressLines = (mainEvent.address || data.location || '').toUpperCase().split(/\n|,/).map(v => v.trim()).filter(Boolean);
+  const addressLines = (mainEvent.address || data.location || '').toUpperCase().split(/\n/).map(v => v.trim()).filter(Boolean);
   const hasGuestParam = guest && guest !== data.defaultGuest;
   const manyGallery = (data.gallery || []).length > 1;
 
-  return `<main class="ka-page">
+  return `<main class="ka-page">${EMAS}
     <!-- SLIDE 1: Minimalist Obsidian Smoke Cover + Intertwined Gold Monogram (00:00 - 00:03.7) -->
     <section class="ka-cover cover" id="cover" aria-labelledby="cover-title">
       <img class="ka-cover-bg" src="${src('latar-sampul')}" alt="" decoding="async" fetchpriority="high"/>
       <div class="ka-cover-art" aria-hidden="true">
-        ${k('ranting-atas', { cls: 'ka-cover-tr', lama: 1100, segera: true })}
-        ${k('ranting-bawah', { cls: 'ka-cover-bl', lama: 1100, segera: true })}
+        ${k('ranting-atas', { cls: 'ka-cover-tr', lama: 1500, segera: true })}
+        ${k('ranting-bawah', { cls: 'ka-cover-bl', lama: 1500, segera: true })}
+        ${k('hero-tengah', { cls: 'ka-cover-bl2', lama: 1700, segera: true })}
       </div>
       <div class="cover-content ka-cover-content">
         <h1 id="cover-title" class="ka-sr">${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
@@ -169,23 +172,21 @@ function markup({ data, icon, guest, demo }) {
     <div id="invitation-content" hidden>
       <!-- SLIDE 2: Black Gold-Veined Marble -> Multi-Drop Wet Sumi-Ink Splatter -> Stacked Calligraphy & Gold Wire Flowers (00:04 - 00:12.5) -->
       <section class="ka-sec ka-hero" data-bagian="pembuka" aria-label="Pasangan Mempelai">
-        <img class="ka-hero-marble" src="${src('marmer')}" alt="" decoding="async"/>
-        <canvas class="ka-hero-ink" aria-hidden="true"></canvas>
-        <div class="ka-hero-ink-still" aria-hidden="true"></div>
+        <div class="ka-hero-back" aria-hidden="true"><img class="ka-hero-marble" src="${src('marmer')}" alt="" decoding="async"/><canvas class="ka-hero-ink"></canvas><i class="ka-hero-ink-still"></i></div>
         <div class="ka-hero-names">
-          <div class="ka-cal-stack" dir="rtl" lang="ar">
+          <div class="ka-cal-stack" dir="${isArabic(arBride) ? 'rtl' : 'ltr'}" data-muat>
             <span class="ka-cal-line ka-cal-1">${esc(arBride)}</span>
-            <span class="ka-cal-amp" aria-hidden="true">${arabicAmpSVG}</span>
-            <span class="ka-cal-line ka-cal-2">${esc(arGroom)}</span>
+            <span class="ka-cal-row"><span class="ka-cal-amp" aria-hidden="true">${arabicAmpSVG}</span><span class="ka-cal-line ka-cal-2">${esc(arGroom)}</span></span>
           </div>
           <p class="ka-hero-latin" dir="ltr">${esc(bride.name.toUpperCase())} &amp; ${esc(groom.name.toUpperCase())}</p>
           <p class="ka-hero-date" dir="ltr">${esc(dp.full)}</p>
         </div>
         <div class="ka-hero-flowers" aria-hidden="true">
-          ${k('ranting-atas', { cls: 'ka-hf-sprig-top', cermin: true, lama: 1400 })}
-          ${k('sudut-kiri', { cls: 'ka-hf-left', lama: 1850 })}
-          ${k('hero-tengah', { cls: 'ka-hf-mid', lama: 1650 })}
-          ${k('sudut-kanan', { cls: 'ka-hf-right', lama: 1850 })}
+          ${k('ranting-atas', { cls: 'ka-hf-sprig-top', cermin: true, lama: 1800 })}
+          ${k('sudut-kiri', { cls: 'ka-hf-left', lama: 2300 })}
+          ${k('hero-tengah', { cls: 'ka-hf-mid', lama: 2000 })}
+          ${k('sudut-kanan', { cls: 'ka-hf-right', lama: 2300 })}
+          ${k('dahan-doa', { cls: 'ka-hf-low', lama: 1900 })}
         </div>
       </section>
 
@@ -210,11 +211,11 @@ function markup({ data, icon, guest, demo }) {
       <!-- SLIDE 4: Asymmetric Black Velvet Wave: Save THE Date + 2-Column Schedule + Silk Sheen (00:20.3 - 00:31.3) -->
       <section class="ka-sec ka-savedate" id="acara" data-bagian="acara" aria-labelledby="savedate-title">
         <div class="ka-sd-top" aria-hidden="true">
-          ${k('sudut-kanan', { cls: 'ka-sd-peek-r', lama: 1800 })}
-          ${k('daun-tiga', { cls: 'ka-sd-peek-l', lama: 1600 })}
-          <svg class="ka-wave-curve" viewBox="0 0 480 185" preserveAspectRatio="none">
-            <path d="M0,44 Q212,-28 480,156 L480,187 L0,187 Z" fill="#131211"/>
-          </svg>
+          ${k('ranting-bawah', { cls: 'ka-sd-peek ka-sd-peek-1', lama: 1900 })}
+          ${k('hero-tengah', { cls: 'ka-sd-peek ka-sd-peek-2', lama: 1900 })}
+          ${k('kuncup-3', { cls: 'ka-sd-peek ka-sd-peek-3', lama: 2200 })}
+          ${k('sudut-kanan', { cls: 'ka-sd-peek ka-sd-peek-4', lama: 2400 })}
+          <svg class="ka-wave-curve" viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 9C14 1 36-2 54 5C74 13 90 27 100 43V52H0Z" fill="#0e0e0e"/></svg>
         </div>
         <div class="ka-sd-body">
           <div class="ka-sheen-clip" aria-hidden="true"><span class="ka-silk-sheen"></span></div>
@@ -223,7 +224,7 @@ function markup({ data, icon, guest, demo }) {
             <span class="ka-sd-the">THE</span>
             <span class="ka-sd-date">Date</span>
           </h2>
-          <div class="ka-sd-rings" aria-hidden="true">${k('ikon-cincin', { cls: 'ka-sd-rings-art', lama: 1500 })}</div>
+          ${ikon('cincin', 'ka-sd-rings')}
           <p class="ka-sd-eyebrow" data-ka-reveal dir="ltr">WEDDING CEREMONY</p>
           <div class="ka-sd-datebar" data-ka-reveal dir="ltr">
             <span class="ka-sd-month">${esc(dp.month)}</span>
@@ -231,11 +232,11 @@ function markup({ data, icon, guest, demo }) {
             <span class="ka-sd-year">${esc(dp.year)}</span>
           </div>
           <div class="ka-sd-events" data-ka-reveal>
-            ${events.map(e => `<div class="ka-sd-ev"><h3 dir="auto">${esc(e.title)}</h3><p dir="ltr">AT ${esc(time24(e.start, zone))}</p></div>`).join('')}
+            ${events.map(e => `<div class="ka-sd-ev"><h3 dir="auto">${esc(e.title)}</h3><p dir="ltr"><small>AT</small> ${esc(time24(e.start, zone))}</p></div>`).join('')}
           </div>
-          <div class="ka-sd-house" aria-hidden="true">${k('ikon-rumah', { cls: 'ka-sd-house-art', lama: 1500 })}</div>
+          ${ikon('rumah', 'ka-sd-house')}
           <p class="ka-sd-addr-label" data-ka-reveal dir="ltr">ADDRESS</p>
-          <p class="ka-sd-addr" data-ka-reveal dir="ltr">${addressLines.map(l => esc(l)).join('<br>')}</p>
+          <p class="ka-sd-addr" data-ka-reveal dir="ltr">${addressLines.map((l, i) => i && i === addressLines.length - 1 ? `<b>${esc(l)}</b>` : `<span>${esc(l)}</span>`).join('')}</p>
           ${s.countdown ? `<div class="countdown ka-countdown" role="timer" aria-label="Hitung mundur menuju pernikahan" dir="ltr" data-ka-reveal>${[['days', 'DAYS'], ['hours', 'HRS'], ['minutes', 'MIN'], ['seconds', 'SEC']].map(([u, l]) => `<div><span data-count="${u}">00</span><small>${l}</small></div>`).join('')}</div><p id="countdown-ended" class="countdown-ended" hidden>Hari bahagia telah tiba. Barakallahu lakuma.</p>` : ''}
           ${s.calendar ? `<p class="ka-sd-cal" data-ka-reveal><button type="button" class="ka-pill-btn" id="save-calendar">${icon('calendar')}<span>Save to Calendar</span></button></p>` : ''}
           ${demo ? '<p class="ka-subtle">Tanggal dan tempat di atas merupakan contoh pratinjau.</p>' : ''}
@@ -255,34 +256,11 @@ function markup({ data, icon, guest, demo }) {
         </div>
         <div class="ka-map-stage">
           <div class="ka-map-pan">
-            <svg class="ka-roads-svg" viewBox="0 0 760 880" fill="none" aria-hidden="true">
-              <g stroke="#c7ad79" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Major golden avenues inspired by video panning grid -->
-                <path d="M-20 260 L155 340 L295 365 L520 435 L780 515" stroke-width="7.5" stroke-opacity=".86"/>
-                <path d="M220 -20 L155 340 L85 670 L30 900" stroke-width="6.5" stroke-opacity=".82"/>
-                <path d="M510 -20 L430 285 L345 550 L245 900" stroke-width="7.5" stroke-opacity=".88"/>
-                <path d="M685 -20 L585 320 L495 620 L420 900" stroke-width="6" stroke-opacity=".78"/>
-                <path d="M-10 560 L230 620 L495 620 L775 720" stroke-width="6" stroke-opacity=".8"/>
-                <!-- Secondary neighborhood blocks -->
-                <path d="M350 -10 L295 365 M155 180 L670 315 M295 365 L230 620 M430 285 L685 360 M345 550 L620 650 M85 670 L310 740 M495 620 L445 775 L595 835" stroke-width="3.6" stroke-opacity=".68"/>
-                <path d="M40 380 L135 415 L110 490 L25 460 M545 140 L645 170 M370 165 L470 195 M365 445 L465 478" stroke-width="2.5" stroke-opacity=".5"/>
-              </g>
-              <!-- Classical pillared venue icon at destination -->
-              <g transform="translate(505 330)" stroke="#e4cb96" stroke-width="1.8" fill="none">
-                <circle cx="0" cy="0" r="36" stroke="#e4cb9655" stroke-dasharray="4 4"/>
-                <path d="M-18 12 H18 M-15 8 V-5 M-5 8 V-5 M5 8 V-5 M15 8 V-5 M-20 -5 H20 L0 -18 Z" fill="#141210"/>
-              </g>
-              <!-- Subtle neighborhood house pins -->
-              <g stroke="#c7ad7999" stroke-width="1.5" fill="#121110">
-                <path d="M225 445 l10-8 10 8 v10 h-20 z"/>
-                <path d="M445 695 l10-8 10 8 v10 h-20 z"/>
-                <path d="M365 250 l10-8 10 8 v10 h-20 z"/>
-              </g>
-            </svg>
+            ${petaSVG}
             <div class="ka-map-dest">
-              <span class="ka-map-dest-title">Lokasi Acara</span>
+              <span class="ka-map-dest-title">Lokasi Acara</span>${balaiSVG}
               <strong dir="auto">${esc(mainEvent.venue)}</strong>
-              <small dir="auto">${esc((mainEvent.address || data.location || '').replace(/\n/g, ' · '))}</small>
+              
             </div>
           </div>
         </div>
@@ -303,7 +281,7 @@ function markup({ data, icon, guest, demo }) {
           <p class="ka-eyebrow-ar" data-ka-reveal>العروسان</p>
           ${hasBerdua ? framePhoto('bingkai-kubah', 'berdua', data.couplePhoto, `Foto ${bride.name} dan ${groom.name}`, '', cropStyle(data.coupleCrop)) : ''}
           <div class="ka-couple-grid">
-            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto('bingkai-kubah', `potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('pembatas', { cls: 'ka-star-art', lama: 1500 })}</div>`}`).join('')}
+            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto('bingkai-kubah', `potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('dahan-doa', { lama: 1800 })}</div>`}`).join('')}
           </div>
         </div>
       </section>` : ''}
@@ -313,7 +291,7 @@ function markup({ data, icon, guest, demo }) {
           <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>Our Story</p>
           <h2 id="ka-story-title" class="ka-sec-title" data-ka-reveal>قصتنا</h2>
           <ol class="ka-babak">
-            ${data.story.map((item, i) => `<li>${storyBranch(i, data.story.length)}<article class="ka-story-card" data-ka-reveal>${item.photo ? `<span class="ka-foto-babak"><img data-tempat="cerita-${i}" style="${cropStyle(item)}" src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="ka-tahun">${esc(toEasternArabic(item.year))}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}
+            ${data.story.map((item, i) => `<li>${storyBranch(i)}<article class="ka-story-card" data-ka-reveal>${item.photo ? `<span class="ka-foto-babak"><img data-tempat="cerita-${i}" style="${cropStyle(item)}" src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="ka-tahun">${esc(toEasternArabic(item.year))}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}
           </ol>
         </div>
       </section>` : ''}
@@ -324,7 +302,7 @@ function markup({ data, icon, guest, demo }) {
           <h2 id="ka-gal-title" class="ka-sec-title" data-ka-reveal>ذكرياتنا</h2>
         </div>
         <div class="gl-layar ka-layar" id="gl-layar" role="group" aria-roledescription="korsel" aria-label="Foto kami" dir="ltr">
-          <div class="ka-layar-top" aria-hidden="true">${k('pembatas', { cls: 'ka-layar-div', lama: 1500 })}</div>
+          <div class="ka-layar-top" aria-hidden="true">${k('kuncup-3', { lama: 2000 })}</div>
           <div class="gl-slide-wadah">${data.gallery.map((g, i) => `<button type="button" class="gl-slide" data-gallery="${i}" aria-label="Perbesar foto ${i + 1}: ${esc(g.alt)}"${i ? ' inert' : ' data-aktif'}><img data-tempat="galeri-${i}" style="${cropStyle(g)}" src="${esc(g.src)}" alt="${esc(g.alt)}"${i > 1 ? ' loading="lazy"' : ''} decoding="async"/></button>`).join('')}</div>
           ${manyGallery ? `<button type="button" class="gl-jeda" aria-pressed="false" aria-label="Hentikan pergantian foto">${icon('pause')}</button>` : ''}
         </div>
@@ -336,7 +314,7 @@ function markup({ data, icon, guest, demo }) {
       </section>` : ''}
 
       ${s.rsvp || s.wishes ? `<section class="ka-sec ka-rsvp" id="rsvp" data-bagian="hadir" dir="rtl" lang="ar" aria-labelledby="rsvp-title">
-        <svg class="ka-pearl-cap" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0,78 Q240,-18 480,78 L480,98 L0,98 Z" fill="#ecebe7"/></svg>
+        <svg class="ka-pearl-cap" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0,78 Q240,-18 480,78 L480,98 L0,98 Z" fill="#dcdcda"/></svg>
         <div class="ka-pearl-inner">
           <div class="ka-wrap">
             <div class="ka-head-flower" aria-hidden="true">${k('setangkai', { cls: 'ka-head-stem', lama: 1500 })}</div>
@@ -448,14 +426,14 @@ async function paintMonogram(canvas, instant = false) {
   if (!useSignaturePaths) {
     await Promise.race([
       Promise.all([
-        document.fonts.load(`400 180px "Amiri"`, `${a}${b}`).catch(() => {}),
+        document.fonts.load('700 180px "Aksara Khat"', `${a}${b}`).catch(() => {}),
         document.fonts.ready,
       ]),
       new Promise(done => setTimeout(done, 2200)),
     ]);
   }
   const W = canvas.width, H = canvas.height;
-  const family = ar ? "'Amiri','Aref Ruqaa',serif" : "'Cormorant',Georgia,serif";
+  const family = ar ? "'Aksara Khat',serif" : "'Pinyon Script',cursive";
   const sizeA = Math.round(W * 0.42), sizeB = Math.round(W * (ar ? 0.44 : 0.42));
   const ainPath = useSignaturePaths ? new Path2D(MONO_AIN_SVG) : null;
   const raPath = useSignaturePaths ? new Path2D(MONO_RA_SVG) : null;
@@ -498,7 +476,7 @@ async function paintMonogram(canvas, instant = false) {
       ctx.clip();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
-      ctx.font = `400 ${sz}px ${family}`;
+      ctx.font = `${ar ? 700 : 400} ${sz}px ${family}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.62)';
@@ -696,7 +674,7 @@ async function runFinaleInk(canvas, instant = false) {
     for (let x = 0; x < W; x++) {
       const nx = x / W;
       // Diagonal distance from bottom-left (0, 1) skewed so upper-right stays > 1.0 (pure black)
-      const diag = (1 - ny) * 0.86 + nx * 0.36;
+      const diag = (1 - ny) * 0.86 + nx * 0.17;
       const sx = Math.min(W - 1, Math.max(0, Math.round(x * 0.92 + W * 0.04)));
       const sy = Math.min(H - 1, Math.max(0, Math.round(y * 0.92 + H * 0.04)));
       const inkNoise = luma[sy * W + sx] / 255;
@@ -708,8 +686,8 @@ async function runFinaleInk(canvas, instant = false) {
   const ctx = canvas.getContext('2d');
   const out = ctx.createImageData(W, H), px = out.data;
   const paintAt = p => {
-    // At p=1, reach ~ 0.86 -> diagonal cut sits right around left y=22% to right y=44%, exact match of 00:52.000!
-    const reach = p * 0.86;
+    // At the end the edge runs below the monogram, from about 30% at the left to 40% at the right.
+    const reach = p * 0.7;
     const soft = 0.085;
     for (let i = 0, j = 0; i < field.length; i++, j += 4) {
       const m = field[i];
@@ -717,9 +695,8 @@ async function runFinaleInk(canvas, instant = false) {
       const alpha = Math.min(1, (reach - m) / soft);
       // Slight cool silver-pearl lift on mutiara.webp + charcoal feathery edge along ink boundary
       const edge = alpha < 0.65 ? (1 - alpha / 0.65) * 0.55 : 0;
-      const pr = Math.min(255, pearlPx[j] * 1.03);
-      const pg = Math.min(255, pearlPx[j + 1] * 1.03);
-      const pb = Math.min(255, pearlPx[j + 2] * 1.04);
+      // The relief of the paper stays faint, so the verse is easy to read on it.
+      const pr = 226 + (pearlPx[j] - 226) * .34, pg = 226 + (pearlPx[j + 1] - 226) * .34, pb = 224 + (pearlPx[j + 2] - 226) * .34;
       px[j] = Math.round(pr * (1 - edge) + 28 * edge);
       px[j + 1] = Math.round(pg * (1 - edge) + 28 * edge);
       px[j + 2] = Math.round(pb * (1 - edge) + 30 * edge);
@@ -934,7 +911,7 @@ function start({ data, reduced, quiet = false }) {
       heroStarted = true;
       hero.dataset.play = '';
       void runHeroInk(hero.querySelector('.ka-hero-ink'), still());
-      const flowerDelay = still() ? 0 : 1850;
+      const flowerDelay = still() ? 0 : 2600;
       setTimeout(() => { hero.querySelectorAll('[data-ka-draw]').forEach(drawPiece); }, flowerDelay);
     }
 
@@ -994,6 +971,13 @@ function start({ data, reduced, quiet = false }) {
     syncNav();
   };
 
+  // The names are as large as the page allows, and a long month gives a little too.
+  const fit = () => {
+    const names = page.querySelector('[data-muat]'), month = page.querySelector('.ka-sd-month'); if (!names?.offsetWidth) return; names.style.setProperty('--muat', 1);
+    names.style.setProperty('--muat', Math.min(1, page.clientWidth * .8 / names.scrollWidth).toFixed(3)); if (month) { month.style.removeProperty('--muat-bulan'); month.parentElement.style.setProperty('--muat-bulan', Math.min(1, 7.5 / month.textContent.length).toFixed(2)); }
+  };
+  addEventListener('resize', fit); void document.fonts.ready.then(fit);
+
   return {
     async open(target) {
       if (target === '#cover') {
@@ -1013,12 +997,13 @@ function start({ data, reduced, quiet = false }) {
       document.body.classList.add('invitation-open');
       document.querySelector('.mobile-nav').hidden = false;
       const wasOnCover = !cover.hasAttribute('data-tutup');
+      fit();
       if (wasOnCover) {
         window.scrollTo(0, 0);
         cover.inert = true;
         cover.dataset.buka = '';
         if (first) startScenes();
-        setTimeout(() => { cover.dataset.tutup = ''; }, still() ? 0 : 480);
+        setTimeout(() => { cover.dataset.tutup = ''; }, still() ? 0 : 950);
       }
       const el = target && target !== '#invitation-content' ? document.querySelector(target) : null;
       if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: still() || wasOnCover ? 'instant' : 'smooth' }));
