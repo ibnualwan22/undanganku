@@ -1,6 +1,7 @@
 import { GORESAN } from './amplop-renda-goresan.js';
 import { arabicMonogram, isArabic, stretch } from './arabic.js';
 import { bankLogo } from './banks.js';
+import { namaArab } from './nama-arab.js';
 import { gambar, goresan } from './goresan.js';
 import { cropStyle, normalizePortrait, portraitStyle } from './portraits.js';
 import { ukir } from './ukiran.js';
@@ -10,17 +11,11 @@ import { escapeHTML as esc, formatDate, formatTime } from './utils.js';
 // silver tray with a napkin and polaroids, antique oval frames, a villa drawn with a pen, and a love story on a doily.
 // Everything that moves is a pen stroke or a square of engraving added to a canvas, or a layer that only changes its
 // transform or opacity. Keep it that way: no filters, moving masks or pixel loops.
+export { namaArab };
 const src = name => `/assets/amplop-renda/${name}.webp`;
 const UKIRAN = { mahkota: [720, 942], deret: [1200, 180], pohon: [800, 1108], batang: [800, 389] };
 const paragraf = value => esc(value).replace(/\n/g, '<br>');
-const TATWEEL = '\u0640', ZWJ = '\u200D';
 
-/** A name whose middle stroke grows while the last letters move out to the left. The joiners keep the letters' joined shapes. */
-export function namaArab(name) {
-  const plain = name.trim(), long = stretch(plain, 1), at = long.indexOf(TATWEEL);
-  if (at < 0) return `<span class="ar-nama ar-nama-utuh" dir="rtl" lang="ar">${esc(plain)}</span>`;
-  return `<span class="ar-nama" dir="rtl" lang="ar"><span class="ar-sr">${esc(plain.replaceAll(TATWEEL, ''))}</span><span class="ar-nama-isi" aria-hidden="true"><span>${esc(long.slice(0, at))}${ZWJ}</span><span class="ar-tarik">${TATWEEL}</span><span class="ar-ujung">${ZWJ}${esc(long.slice(at + 1))}</span></span></span>`;
-}
 const nama = person => isArabic(person.nameArabic) ? namaArab(person.nameArabic) : `<span class="ar-nama ar-nama-latin">${esc(person.name)}</span>`;
 /** Words that rise out of their own line, one after the other. Arabic letters stay joined because a word is never split. */
 const naikKata = (text, from = 0) => text.split(/\s+/).map((word, i) => `<span class="ar-kata"><span style="--n:${i + from}">${esc(word)}</span></span>`).join(' ');
