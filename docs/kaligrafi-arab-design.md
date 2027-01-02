@@ -15,22 +15,22 @@ Desain undangan digital berbahasa Arab penuh (`RTL`) yang dirancang mengikuti al
 
 ## Revisi mengikuti video (Januari 2027)
 
-- **Satu suara kaligrafi:** semua judul Arab, teks kubah mutiara, nama acara, dan ayat penutup memakai Noto Nastaliq Urdu seperti video. Aref Ruqaa tebal tidak dipakai lagi untuk judul.
-- **Huruf Latin:** kapital berjarak memakai Cinzel (`assets/fonts/cinzel.woff2`, OFL), judul latin memakai Great Vibes (`Our Story`, `Our Moments`, `Kindly Reply`, `Wedding Gift`, `Blessings`), tombol sampul memakai Fondamento.
-- **Monogram `ع ر`:** jalurnya dijiplak dari sampul video (detik 3), jadi bentuk ain dan ra mengikuti video.
-- **Nama hero** tidak dimiringkan lagi.
-- **Kubah mutiara** berbentuk satu lengkung yang naik ke kanan atas, naik dari bawah saat terlihat, dan disapu kilau perak miring.
-- **Bagian tambahan** hanya memakai kosakata video: asap tinta hitam, bunga garis emas, perak mutiara, dan segel lilin. Pena, botol tinta, amplop, peti, mihrab, bulan sabit, dan bintang delapan tidak dipakai lagi (berkasnya masih ada di `public/assets/kaligrafi-arab/`).
+- **Huruf Arab:** Aksara Khat, dibuat `tools/kaligrafi-arab/huruf.py` dari Scheherazade New Bold (nama dan judul) dan Lateef Medium (teks), direbahkan 13 derajat ke kiri seperti huruf tegak tsuluts di video. Titik dan harakat ikut bergeser lewat jangkar GPOS. Berkasnya memakai nama baru karena lisensi OFL melarang nama asli dipakai pada versi yang diubah.
+- **Huruf Latin:** Cinzel untuk kapital, Pinyon Script untuk `Save the Date` dan judul bagian, Almendra untuk `Open Invitation` dan `Lokasi Acara`.
+- **Nama hero** ditulis kanan ke kiri sebesar layar mengizinkan. `fit()` mengecilkannya (`--muat`) hanya kalau nama melebihi 80% lebar halaman. Ornamen waw kecil berdiri di kanan nama kedua.
+- **Bunga tidak terpotong:** bunga hero berada di satu lapisan yang melewati batas bawah hero, sehingga tangkainya masuk ke balik kubah. Bunga di belakang bukit hitam hanya tertutup oleh bukit itu. Jangan beri `overflow: hidden` pada `.ka-hero`, `.ka-dome`, atau `.ka-savedate`.
+- **Kertas perak** harus lebih panjang daripada tinggi bukit hitam (`.ka-dome-shell` padding bawah dan `.ka-savedate` margin atas berpasangan), supaya lereng kanannya tidak berakhir datar.
+- **Peta:** jalan dan gedung ada di `JALAN` dan `GEDUNG`, pada lembar 940 x 2120. Kamera berhenti di titik 560, 1180.
+- **Ikon** cincin dan rumah digambar garis demi garis dengan SVG.
+- **Cerita** memakai satu tangkai tipis di kanan dengan satu ranting atau bunga untuk setiap babak.
+- Gambar lama yang tidak dipakai (pohon cerita, pena, amplop, mihrab, bunga `-garis`/`-waktu`, dan lainnya) masih ada di `public/assets/kaligrafi-arab/`.
 
-### Prompt gambar
+## Gambar baru dan gerak ringan (Januari 2027)
 
-Potongan garis emas dibuat di atas latar magenta polos `#FF00FF` agar bisa dipotong `tools/kaligrafi-arab/potong.py`, lalu `gambar.py` membuat ulang `-garis.webp` dan `-waktu.webp`. Latar penuh dibuat 1080x1920.
-
-1. **`marmer.webp`:** Vertical 9:16 photograph of polished black marble, deep charcoal and smoky grey clouding, many thin branching veins of real gold leaf that crack across the slab like lightning, a few fine white mineral veins, soft studio light, no objects, no text, ultra detailed, 1080x1920.
-2. **`mutiara.webp`:** Vertical 9:16 texture of smooth silver pearl satin paper, soft gradient from bright pearl white at the upper right to cool mid grey at the lower left, faint brushed metallic sheen, very fine paper grain, completely plain with no flowers, no embossing, no text, 1080x1920.
-3. **`latar-sampul.webp`:** Vertical 9:16 pure black background with thin wisps of dark grey smoke drifting down the left edge, soft and translucent like ink in water, the right half almost empty black, no objects, no text, 1080x1920.
-4. **`tinta-mask.webp`:** Top-down photo of one drop of black sumi ink blooming in wet white watercolor paper, feathered cloudy edges, dense black centre fading to soft grey, pure white paper around it, high contrast, no text, 720x1280.
-5. **Sheet `hero-bunga` (`sudut-kiri`, `hero-tengah`, `sudut-kanan`):** Three separate botanical line drawings on a flat pitch black background, drawn only with thin 2px champagne gold lines and fine parallel hatching on the petals, no fill, no shading, no glow: left, a large open magnolia with long pointed petals and two leafy sprigs; centre, a tall slender stem of willow-like leaves; right, a large half-closed magnolia bud with curling sepals and a leafy branch. Elegant wedding invitation style, widely spaced so they do not touch.
-6. **Sheet `kawat-emas` (`ranting-atas`, `ranting-bawah`, `setangkai`, `dahan-doa`, `magnolia`, `kuncup-3`):** Six separate botanical line drawings on a flat pitch black background in thin 2px champagne gold outline only, no fill: a diagonal branch of rounded leaves, a tall sprig of long narrow leaves, one small tulip-like flower on a long curved thin stem, a long horizontal branch with small leaves, an open magnolia with a short stem, a closed magnolia bud on a curved stem. Laid out in a 2 by 3 grid with wide gaps.
-7. **Sheet `segel` (`segel-cincin`, `segel-bintang`, `ikon-cincin`, `kompas`, `ikon-rumah`, `ikon-pin`, `bintang-arab`):** Seven separate items on a flat magenta #FF00FF background, rows of 2, 3 and 2: a round gold wax seal stamped with two interlocked wedding rings; a smaller gold wax seal stamped with a small magnolia; a thin gold line icon of two interlocked rings; a thin gold line eight-point compass rose with a circle; a thin gold line icon of a simple small house with a pitched roof and a door; a thin gold line map pin; a thin gold line small leaf sprig. Icons drawn with 2px lines only, no fill, no shadow.
-8. **Foto (opsional, untuk cerita dan galeri):** Editorial wedding photo of a Muslim bride in a white hijab and a groom in a dark suit, black and white with a warm silver tone, soft window light, dark background, elegant and calm, no text. Ganti pakaian, tempat dan pose sesuai kebutuhan.
+- **Bunga** berasal dari gambar garis emas di atas latar hitam. `tools/kaligrafi-arab/goresan.py` menipiskan garisnya menjadi goresan pena dan menulis `src/kaligrafi-arab-goresan.js`. `src/goresan.js` menggambarnya di kanvas: setiap frame hanya menambah potongan goresan baru, tidak pernah membaca atau mengulang piksel. Tebal garis diatur `tebal` dalam piksel CSS, jadi sama di semua bunga.
+- **Tinta, cat putih, dan kertas** adalah gambar biasa yang hanya diubah `transform` dan `opacity`, jadi dikerjakan kartu grafis. Urutan tetes ada di `TINTA`.
+- **Nama** ditulis dengan jendela (`.ka-tulis`) yang bergeser berlawanan arah dengan hurufnya.
+- **Jangan menambah** `filter`, `mask` yang bergerak, `box-shadow` besar, `getImageData`, atau `:has()` pada bagian yang bergerak. Tes menjaganya. Gerak yang berulang hanya berjalan saat bagiannya terlihat (`data-hidup`).
+- Nama properti `--t` sudah dipakai `src/gulir.css` sebagai angka. Pakai nama lain untuk waktu (`--mulai`).
+- Segel bergambar dua cincin dari pengguna tidak dipakai karena bentuknya mirip logo merek terkenal.
+- **Sampul** lebih penuh daripada video karena tamu berhenti di sini: nama dan tanggal di bawah monogram, magnolia di kanan bawah, ranting di sepanjang tepi atas, sapuan kuas, asap yang bergeser pelan, dan debu emas.

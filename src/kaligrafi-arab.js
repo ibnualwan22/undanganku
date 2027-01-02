@@ -1,19 +1,17 @@
-import { ATLAS } from './kaligrafi-arab-atlas.js';
 import { arabicMonogram, formatDateArabic, isArabic, toEasternArabic } from './arabic.js';
 import { bankLogo } from './banks.js';
-import { batik, prepare } from './batik.js';
+import { gambar, goresan } from './goresan.js';
+import { GORESAN } from './kaligrafi-arab-goresan.js';
 import { cropStyle, normalizePortrait, portraitStyle } from './portraits.js';
 import { escapeHTML as esc } from './utils.js';
 
-// Kaligrafi Arab: faithful interactive web adaptation of the reference luxury Arabic editorial video
-// (black smoke monogram cover -> gold-veined marble + multi-drop wet sumi-ink splatters + stroke-drawn calligraphy &
-// wire-gold magnolias -> rising silver-pearl dome full Arabic RTL invitation -> asymmetric black velvet Save THE Date
-// wave with diagonal silk light sheen -> full-screen panning black & gold road map + wet white-ink splash QR code ->
-// seamless Aksara chapters [optional portraits, RTL story tree, gallery, RSVP, gifts, wishing branch] ->
-// diagonal white watercolor ink-explosion finale with top-right monogram, QS. Ar-Rum: 21, and 3D gold wax seal).
+// Kaligrafi Arab, after a reference video: a monogram on black smoke, ink that covers gold-veined marble, names written
+// from right to left among line flowers, a dome of silver paper, Save the Date on a black hill, a map of gold streets,
+// our own chapters (couple, story, gallery, answer, gifts, wishes), and white paint that runs up under the verse.
+// Everything that moves is either a pen stroke added to a canvas (src/goresan.js) or a layer that only changes its
+// transform or opacity, which the graphics chip does alone. Keep it that way: no filters, masks or pixel loops in motion.
 const FOLDER = '/assets/kaligrafi-arab/';
 const src = name => `${FOLDER}${name}.webp`;
-const tinggi = (name, w) => w * ATLAS[name][1] / ATLAS[name][0];
 
 export const DOA_ARAB = [
   'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ.',
@@ -26,30 +24,35 @@ export const DOA_ARAB = [
 // ---- Small markup helpers
 const paragraph = value => esc(value).replace(/\n/g, '<br>');
 const chevronUp = (cls = 'ka-chev') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><path d="m6 20 6-6 6 6"/></svg>`;
-// Ornate calligraphic gold teardrop-swirl "&" emblem matching 00:08 / 00:12 of the reference video
-const arabicAmpSVG = `<svg class="ka-arab-amp" viewBox="0 0 46 76" fill="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="ka-amp-g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8b7243"/><stop offset="45%" stop-color="#e3cb95"/><stop offset="72%" stop-color="#fff4d4"/><stop offset="100%" stop-color="#9e814d"/>
-    </linearGradient>
-  </defs>
-  <path d="M21 18 C16 14 16 6 21 6 C25 6 25 14 21 20 C16 28 11 39 12 50 C13 61 23 67 31 62 C38 58 37 47 30 43 C24 39 17 44 19 51 C20 55 25 56 27 52" stroke="url(#ka-amp-g)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23 22 C29 31 36 42 36 53 C36 60 33 66 29 70" stroke="url(#ka-amp-g)" stroke-width="2.6" stroke-linecap="round"/>
-</svg>`;
-const bokehDust = (count = 20, cls = 'ka-dust') => `<span class="${cls}" aria-hidden="true">${Array.from({ length: count }, (_, i) => {
-  const x = (6 + (i * 41.3) % 88).toFixed(1);
-  const y = (4 + (i * 29.7) % 88).toFixed(1);
-  const s = (1.8 + (i % 4) * 1.4).toFixed(1);
-  const d = (-(i * 0.65)).toFixed(1);
-  const o = (0.35 + (i % 3) * 0.22).toFixed(2);
-  return `<i style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${d}s;--o:${o}"></i>`;
-}).join('')}</span>`;
-
-/** One piece drawn line-by-line by src/batik.js. Keeps :scope > img as the piece's own image. */
-const k = (name, { cls = '', lama = 1900, cermin = false, isi = '', segera = false, style = '' } = {}) => {
-  const [width, height] = ATLAS[name];
-  return `<span class="ka-piece k-${name}${cermin ? ' ka-flip' : ''}${cls ? ` ${cls}` : ''}" style="--r:${width}/${height}${style ? `;${style}` : ''}" data-ka-draw="batik" data-lama="${lama}"><span class="k-isi">${isi}<img src="${src(name)}" alt="" width="${width}" height="${height}"${segera ? '' : ' loading="lazy"'} decoding="async"/></span></span>`;
+// The small "and" between the names: a looped drop with the letter waw curled up inside it.
+const arabicAmpSVG = `<svg class="ka-arab-amp" viewBox="6 0 42 78" fill="none" aria-hidden="true"><g stroke="url(#ka-emas)" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21C23 15 24 11 22 8C20 5 17 3 15 1.5C12 7 12 14 16 19C25 27 42 36 42.5 53C42.800 63 36 69 28.500 74.500" stroke-width="3.400"/><path d="M19 25C14 34 12 44 12.500 52C13 60 17 64 22 64C30 64 33 58 33 52C33 45 30 41.500 26 42C23 42.400 23 49 26 50" stroke-width="4"/></g></svg>`;
+const EMAS = '<svg class="ka-sr" width="0" height="0" aria-hidden="true"><defs><linearGradient id="ka-emas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9d8a5c"/><stop offset=".5" stop-color="#d8c797"/><stop offset="1" stop-color="#8d7a4e"/></linearGradient><linearGradient id="ka-perak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f8f8f"/><stop offset=".5" stop-color="#ececec"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient><linearGradient id="ka-kubah" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="22"><stop offset="0" stop-color="#858584"/><stop offset="1" stop-color="#c4c4c3"/></linearGradient></defs></svg>';
+// Line icons as in the video, drawn stroke by stroke when they come into view.
+const IKON = {
+  cincin: ['0 0 64 64', '<circle cx="24" cy="31" r="16"/><circle cx="24" cy="31" r="12"/><circle cx="40" cy="43" r="16"/><circle cx="40" cy="43" r="12"/><path d="M17 4H31L34 8L24 16L14 8ZM14 8H34M20 8L24 16L28 8"/>'],
+  rumah: ['0 0 64 52', '<path d="M4 22L32 5L60 22M4 22L7 26L32 11L57 26L60 22M11 25V48H53V25M26 48V36A6 6 0 0 1 38 36V48"/>'],
 };
+const ikon = (name, cls) => `<svg class="ka-ikon ${cls}" viewBox="${IKON[name][0]}" fill="none" stroke="url(#ka-emas)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" data-ka-reveal>${IKON[name][1].replaceAll('<circle', '<circle pathLength="1"').replaceAll('<path', '<path pathLength="1"')}</svg>`;
+
+// The map: streets on a sheet much larger than the screen. The view travels over them and stops at the venue (x 560, y 1180).
+const JALAN = [
+  ['M-40 190C120 250 170 330 250 300C310 275 330 330 400 350C560 395 700 430 980 560', 15], ['M250 300L190 560L110 760L40 1000', 11], ['M330 -40L300 150L270 292', 11], ['M640 -40L560 230L525 385L450 640L381 808', 12],
+  ['M980 250L820 480L700 760L600 1010L470 1320L400 1680L320 2140', 15], ['M110 760C260 800 300 760 380 810C480 870 560 850 700 900L980 1010', 12], ['M-40 900L180 960L380 1040L600 1130L980 1290', 12], ['M-40 1120L160 1180L330 1260L520 1330L760 1440L980 1540', 13],
+  ['M-40 1400L200 1470L400 1540L700 1680L980 1800', 11], ['M180 960L90 1290L20 1680', 11], ['M330 1040L250 1230L180 1470L40 2140', 10], ['M700 1172L640 1390L585 1632L520 2140', 10], ['M850 965L800 1200L740 1432L690 1676L600 2140', 11], ['M-40 1720L180 1790L380 1860L560 1920L980 2060', 14],
+  ['M60 400L150 430M40 470L210 500', 8], ['M450 640L560 680L590 760L700 760', 9], ['M560 230L700 290L820 480', 9], ['M260 560L330 590L318 660L240 640', 8], ['M800 1200L900 1235M640 1390L500 1322', 8], ['M700 90L760 130L740 200L690 190', 8],
+];
+const GEDUNG = [[205, 410], [610, 300], [470, 760], [780, 620], [250, 870], [700, 1070], [430, 1130], [660, 1275], [300, 1380], [520, 1470], [840, 1330], [130, 1090], [470, 1700], [780, 1590], [480, 1820], [800, 1880], [640, 2000], [250, 1640]];
+const petaSVG = `<svg class="ka-roads-svg" viewBox="0 0 940 2120" fill="none" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">${[['#5f5138', 3], ['#a3906a', 0]].map(([color, more]) => `<g stroke="${color}">${JALAN.map(([d, w]) => `<path d="${d}" stroke-width="${w + more}"/>`).join('')}</g>`).join('')}</g>${GEDUNG.map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-15-10L0-22L15-10V-5H12V16H-12V-5H-15Z" fill="#a3906a"/><path d="M-7-3H-1V3H-7ZM1-3H7V3H1ZM-7 6H-1V12H-7ZM1 6H7V12H1Z" fill="#141311"/></g>`).join('')}</svg>`;
+const balaiSVG = '<svg class="ka-balai" viewBox="0 0 64 52" fill="url(#ka-perak)" aria-hidden="true"><path d="M4 16L32 3L60 16V20H4ZM8 22H15V42H8ZM20 22H27V42H20ZM37 22H44V42H37ZM49 22H56V42H49ZM5 44H59V47H5ZM2 48H62V51H2Z"/></svg>';
+const debu = (many, cls = '') => `<span class="ka-dust${cls ? ` ${cls}` : ''}" aria-hidden="true">${Array.from({ length: many }, (_, i) => `<i style="--x:${(5 + (i * 41.3) % 90).toFixed(1)}%;--y:${(4 + (i * 29.7) % 90).toFixed(1)}%;--s:${3 + (i % 4)}px;--d:${(-i * .9).toFixed(1)}s;--o:${(.35 + (i % 3) * .2).toFixed(2)}"></i>`).join('')}</span>`;
+
+/** One line drawing. `lama` is how long the pen takes, `tunda` how long it waits, `tebal` the main line in CSS pixels. */
+const k = (name, { cls = '', lama = 2000, tunda = 0, tebal = 1.2, warna = '', cermin = false } = {}) => `<span class="ka-piece k-${name}${cermin ? ' ka-flip' : ''}${cls ? ` ${cls}` : ''}" style="--r:${GORESAN[name][0]}/${GORESAN[name][1]}" data-ka-draw="${name}" data-lama="${lama}"${tunda ? ` data-tunda="${tunda}"` : ''} data-tebal="${tebal}"${warna ? ` data-warna="${warna}"` : ''}><canvas width="1" height="1"></canvas></span>`;
+// A word that is written: the window slides in and the word slides the other way, so it stays where it is.
+const tulis = word => `<span class="ka-tulis"><span>${esc(word)}</span></span>`;
+// Ink on the marble: picture, place (% of the page), size (% of its width), start, strength. Grey first, then black.
+const TINTA = [['putih-2', 22, 48, 120, 150, .3], ['putih-1', 30, 12, 84, 420, .26], ['putih-2', 92, 82, 96, 620, .24], ['hitam-1', 24, 52, 190, 700, 1], ['hitam-2', 78, 20, 190, 950, 1], ['hitam-3', 84, 80, 190, 1200, 1], ['hitam-1', 40, 96, 190, 1420, 1]];
+const tetes = ([name, x, y, size, wait, dark], i) => `<img src="${src(`tinta-${name}`)}" alt="" decoding="async" style="--x:${x}%;--y:${y}%;--s:${size};--mulai:${wait}ms;--g:${dark};--a:${i * 73}deg"/>`;
 
 const namaArabAtauLatin = person => {
   const ar = (person?.nameArabic || '').trim();
@@ -74,10 +77,10 @@ function time24(iso, timeZone = 'Asia/Jakarta') {
 }
 
 // 36 blooming golden wire-line blossoms nestled directly along the wishing branch twigs
-const JENIS_MEKAR = ['magnolia', 'kuncup-3', 'setangkai', 'bunga-bintang'];
+const JENIS_MEKAR = ['sudut-kiri', 'setangkai', 'sudut-kanan'];
 const BRANCH_ANCHORS = [
-  [24, 52], [38, 36], [53, 45], [68, 34], [81, 40], [45, 68],
-  [17, 56], [31, 24], [49, 28], [62, 58], [75, 25], [88, 31],
+  [60, 58], [27, 50], [75, 44], [45, 72], [88, 36], [16, 40],
+  [36, 62], [67, 62], [52, 74], [9, 30], [82, 52], [21, 62],
 ];
 const BUNGA_DOA = Array.from({ length: 36 }, (_, i) => {
   const [bx, by] = BRANCH_ANCHORS[i % BRANCH_ANCHORS.length];
@@ -95,18 +98,11 @@ const bungaDoa = i => {
 };
 
 function dressWish(item, i) {
-  return `<article class="wish ka-wish" data-wish-index="${i}"><img class="ka-wish-segel" src="${src('segel-bintang')}" alt="" width="46" height="46" loading="lazy" decoding="async"/><div class="ka-wish-isi"><div class="wish-heading"><h3>${esc(item.name)}</h3><span class="ka-wish-no" aria-hidden="true">${toEasternArabic(i + 1)}</span></div><p dir="auto">${esc(item.message)}</p></div></article>`;
+  return `<article class="wish ka-wish" data-wish-index="${i}"><img class="ka-wish-segel" src="${src('segel-magnolia')}" alt="" width="46" height="46" loading="lazy" decoding="async"/><div class="ka-wish-isi"><div class="wish-heading"><h3>${esc(item.name)}</h3><span class="ka-wish-no" aria-hidden="true">${toEasternArabic(i + 1)}</span></div><p dir="auto">${esc(item.message)}</p></div></article>`;
 }
 
-// ---- RTL Story Tree (right edge)
-const RUAS = 46;
-const dahan = i => i ? (i % 2 ? 'cerita-dahan' : 'cerita-ruas') : 'cerita-pucuk';
-const storyBranch = (i, total) => {
-  const last = i === total - 1;
-  const topH = tinggi(dahan(i), RUAS);
-  const botH = last ? tinggi('cerita-akar', RUAS) : 0;
-  return `<span class="ka-ruang" style="--ruang:${(topH + botH).toFixed(1)}"></span><div class="ka-ranting-rtl" aria-hidden="true"><span class="ka-batang" data-ka-reveal style="--atas:${(topH - 0.5).toFixed(2)};--bawah:${(botH - 0.6).toFixed(2)}"><i></i></span>${k(dahan(i), { cls: 'ka-tree-top', lama: 1900 })}${last ? k('cerita-akar', { cls: 'ka-tree-root', lama: 1600 }) : ''}</div>`;
-};
+// ---- The story runs down one thin stem on the right, with a twig or a flower for every chapter.
+const storyBranch = i => `<span class="ka-tangkai" data-ka-reveal aria-hidden="true"></span>${k(i % 2 ? 'setangkai' : 'ranting-cerita', { cls: 'ka-cabang', lama: 1800 })}`;
 
 // ---- Full 1:1 Video-Faithful Markup
 function markup({ data, icon, guest, demo }) {
@@ -135,30 +131,33 @@ function markup({ data, icon, guest, demo }) {
   const hasPortraits = data.couple.some(p => p.portrait?.src);
   const showProfiles = hasBerdua || hasPortraits || Boolean(bride.fullName || groom.fullName);
 
-  const framePhoto = (frameName, place, srcUrl, alt, style = '', crop = '') => srcUrl
-    ? `<div class="ka-frame ka-frame-${frameName}${place === 'berdua' ? ' ka-frame-berdua' : ''}">${k(frameName, {
-      cls: 'ka-frame-art', lama: 2100,
-      isi: `<span class="ka-foto"${style ? ` style="${style}"` : ''}><img data-tempat="${place}" src="${esc(srcUrl)}" alt="${esc(alt)}" loading="lazy" decoding="async"${crop ? ` style="${crop}"` : ''}/></span>`,
-    })}${k('magnolia', { cls: 'ka-frame-blossom-l', lama: 1700 })}${k('kuncup-3', { cls: 'ka-frame-blossom-r', cermin: true, lama: 1700 })}</div>`
+  const framePhoto = (place, srcUrl, alt, style = '', crop = '') => srcUrl
+    ? `<div class="ka-frame${place === 'berdua' ? ' ka-frame-berdua' : ''}"><span class="ka-foto"${style ? ` style="${style}"` : ''}><img data-tempat="${place}" src="${esc(srcUrl)}" alt="${esc(alt)}" loading="lazy" decoding="async"${crop ? ` style="${crop}"` : ''}/></span>${k('bukit-kuncup', { cls: 'ka-frame-blossom-l', lama: 1900 })}${k('daun-2', { cls: 'ka-frame-blossom-r', lama: 1700, tunda: 250 })}</div>`
     : '';
 
-  const addressLines = (mainEvent.address || data.location || '').toUpperCase().split(/\n|,/).map(v => v.trim()).filter(Boolean);
+  const addressLines = (mainEvent.address || data.location || '').toUpperCase().split(/\n/).map(v => v.trim()).filter(Boolean);
   const hasGuestParam = guest && guest !== data.defaultGuest;
   const manyGallery = (data.gallery || []).length > 1;
 
-  return `<main class="ka-page">
-    <!-- SLIDE 1: Minimalist Obsidian Smoke Cover + Intertwined Gold Monogram (00:00 - 00:03.7) -->
+  return `<main class="ka-page">${EMAS}
+    <!-- Cover -->
     <section class="ka-cover cover" id="cover" aria-labelledby="cover-title">
-      <img class="ka-cover-bg" src="${src('latar-sampul')}" alt="" decoding="async" fetchpriority="high"/>
+      <img class="ka-cover-kuas" src="${src('kuas')}" alt="" decoding="async" fetchpriority="high"/><img class="ka-cover-bg" src="${src('asap')}" alt="" decoding="async"/>
+      ${debu(16, 'ka-dust-emas')}
       <div class="ka-cover-art" aria-hidden="true">
-        ${k('ranting-atas', { cls: 'ka-cover-tr', lama: 1100, segera: true })}
-        ${k('ranting-bawah', { cls: 'ka-cover-bl', lama: 1100, segera: true })}
+        ${k('ranting-atas', { cls: 'ka-cover-tr', lama: 2300, tebal: 1.1 })}
+        ${k('ranting-bawah', { cls: 'ka-cover-bl', lama: 2300, tebal: 1.1 })}
+        ${k('sudut-kanan', { cls: 'ka-cover-br', lama: 2800, tunda: 300, tebal: 1.3 })}
+        ${k('daun-3', { cls: 'ka-cover-daun', lama: 2000, tunda: 700, tebal: 1.1 })}
       </div>
       <div class="cover-content ka-cover-content">
-        <h1 id="cover-title" class="ka-sr">${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
-        <div class="ka-monogram-wrap">
+        <div class="ka-cover-title">
+          <p class="ka-cover-of" dir="ltr">The Wedding of</p>
+          <div class="ka-monogram-wrap">
           <canvas class="ka-monogram-canvas" data-monogram="cover" data-a="${esc(mono.letters[0])}" data-b="${esc(mono.letters[1])}" data-ar="${mono.arabic ? '1' : '0'}" width="460" height="380" aria-hidden="true"></canvas>
-          <span class="ka-monogram-fallback" aria-hidden="true" dir="${mono.arabic ? 'rtl' : 'ltr'}"><b>${esc(mono.letters[0])}</b><i>${esc(mono.letters[1])}</i></span>
+          </div>
+          <h1 id="cover-title" dir="ltr"${`${bride.name}${groom.name}`.length > 22 ? ' class="ka-panjang"' : ''}>${esc(bride.name)} &amp; ${esc(groom.name)}</h1>
+          <p class="ka-cover-date" dir="ltr">${esc(dp.full)}</p>
         </div>
         <p class="ka-cover-guest"${hasGuestParam ? '' : ' hidden'}>Kepada Yth. <strong id="guest-name">${esc(guest)}</strong></p>
         <button type="button" class="ka-open-btn" id="open-invitation"><span>Open Invitation</span><i class="ka-btn-glint" aria-hidden="true"></i></button>
@@ -167,35 +166,35 @@ function markup({ data, icon, guest, demo }) {
     </section>
 
     <div id="invitation-content" hidden>
-      <!-- SLIDE 2: Black Gold-Veined Marble -> Multi-Drop Wet Sumi-Ink Splatter -> Stacked Calligraphy & Gold Wire Flowers (00:04 - 00:12.5) -->
+      <!-- The names: marble, ink, calligraphy, line flowers -->
       <section class="ka-sec ka-hero" data-bagian="pembuka" aria-label="Pasangan Mempelai">
-        <img class="ka-hero-marble" src="${src('marmer')}" alt="" decoding="async"/>
-        <canvas class="ka-hero-ink" aria-hidden="true"></canvas>
-        <div class="ka-hero-ink-still" aria-hidden="true"></div>
+        <div class="ka-hero-back" aria-hidden="true"><img class="ka-hero-marble" src="${src('marmer-2')}" alt="" decoding="async"/><span class="ka-tinta">${TINTA.map(tetes).join('')}</span><img class="ka-hero-kuas" src="${src('kuas')}" alt="" decoding="async"/></div>
         <div class="ka-hero-names">
-          <div class="ka-cal-stack" dir="rtl" lang="ar">
-            <span class="ka-cal-line ka-cal-1">${esc(arBride)}</span>
-            <span class="ka-cal-amp" aria-hidden="true">${arabicAmpSVG}</span>
-            <span class="ka-cal-line ka-cal-2">${esc(arGroom)}</span>
+          <div class="ka-cal-stack" dir="${isArabic(arBride) ? 'rtl' : 'ltr'}" data-muat>
+            <span class="ka-cal-line ka-cal-1">${tulis(arBride)}</span>
+            <span class="ka-cal-row"><span class="ka-cal-amp" aria-hidden="true">${arabicAmpSVG}</span><span class="ka-cal-line ka-cal-2">${tulis(arGroom)}</span></span>
           </div>
           <p class="ka-hero-latin" dir="ltr">${esc(bride.name.toUpperCase())} &amp; ${esc(groom.name.toUpperCase())}</p>
           <p class="ka-hero-date" dir="ltr">${esc(dp.full)}</p>
         </div>
         <div class="ka-hero-flowers" aria-hidden="true">
-          ${k('ranting-atas', { cls: 'ka-hf-sprig-top', cermin: true, lama: 1400 })}
-          ${k('sudut-kiri', { cls: 'ka-hf-left', lama: 1850 })}
-          ${k('hero-tengah', { cls: 'ka-hf-mid', lama: 1650 })}
-          ${k('sudut-kanan', { cls: 'ka-hf-right', lama: 1850 })}
+          ${k('daun-3', { cls: 'ka-hf-sprig-top', lama: 1700 })}
+          ${k('sudut-kiri', { cls: 'ka-hf-left', lama: 2600, tebal: 1.35 })}
+          ${k('daun-1', { cls: 'ka-hf-low', lama: 1700, tunda: 350 })}
+          ${k('daun-2', { cls: 'ka-hf-mid', lama: 1800, tunda: 250 })}
+          ${k('daun-4', { cls: 'ka-hf-mid2', lama: 1700, tunda: 500 })}
+          ${k('sudut-kanan', { cls: 'ka-hf-right', lama: 2600, tunda: 150, tebal: 1.35 })}
         </div>
       </section>
 
-      <!-- SLIDE 3: Seamless Rising Silver-Pearl Arch Dome + Full Arabic RTL Invitation (00:12.3 - 00:20.3) -->
+      <!-- The invitation on silver paper -->
       <section class="ka-sec ka-dome" data-bagian="undangan" dir="rtl" lang="ar" aria-label="نص الدعوة">
-        ${bokehDust(26, 'ka-dust ka-dust-dome')}
+        ${debu(12, 'ka-dust-dome')}
         <div class="ka-dome-shell" data-ka-reveal>
+          <svg class="ka-dome-cap" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22C18 7 50 0 84 0H100V22Z" fill="url(#ka-kubah)"/></svg>
           <div class="ka-sheen-clip" aria-hidden="true"><span class="ka-silk-sheen ka-silk-pearl"></span></div>
           <div class="ka-dome-body">
-            <div class="ka-dome-flower" aria-hidden="true">${k('setangkai', { cls: 'ka-dome-stem', lama: 1500 })}</div>
+            <div class="ka-dome-flower" aria-hidden="true">${k('setangkai', { lama: 1600, tebal: 1, warna: '#4a4233' })}</div>
             <p class="ka-dome-basmalah" data-ka-reveal>بسم الله الرحمن الرحيم</p>
             ${domeHost ? `<p class="ka-dome-line" data-ka-reveal>${esc(domeHost)}</p>` : ''}
             ${domeInvite ? `<p class="ka-dome-line" data-ka-reveal>${esc(domeInvite)}</p>` : ''}
@@ -207,14 +206,13 @@ function markup({ data, icon, guest, demo }) {
         </div>
       </section>
 
-      <!-- SLIDE 4: Asymmetric Black Velvet Wave: Save THE Date + 2-Column Schedule + Silk Sheen (00:20.3 - 00:31.3) -->
+      <!-- Save the Date on a black hill -->
       <section class="ka-sec ka-savedate" id="acara" data-bagian="acara" aria-labelledby="savedate-title">
         <div class="ka-sd-top" aria-hidden="true">
-          ${k('sudut-kanan', { cls: 'ka-sd-peek-r', lama: 1800 })}
-          ${k('daun-tiga', { cls: 'ka-sd-peek-l', lama: 1600 })}
-          <svg class="ka-wave-curve" viewBox="0 0 480 185" preserveAspectRatio="none">
-            <path d="M0,44 Q212,-28 480,156 L480,187 L0,187 Z" fill="#131211"/>
-          </svg>
+          ${k('bukit-daun', { cls: 'ka-sd-peek ka-sd-peek-1', warna: '#a39a7d' })}
+          ${k('bukit-kuncup', { cls: 'ka-sd-peek ka-sd-peek-2', tunda: 200, warna: '#a39a7d' })}
+          ${k('bukit-mekar', { cls: 'ka-sd-peek ka-sd-peek-3', lama: 2600, tunda: 100, tebal: 1.3, warna: '#a89e7e' })}
+          <svg class="ka-wave-curve" viewBox="0 0 100 52" preserveAspectRatio="none"><path d="M0 9C14 1 36-2 54 5C74 13 90 27 100 43V52H0Z" fill="#0e0e0e"/></svg>
         </div>
         <div class="ka-sd-body">
           <div class="ka-sheen-clip" aria-hidden="true"><span class="ka-silk-sheen"></span></div>
@@ -223,7 +221,7 @@ function markup({ data, icon, guest, demo }) {
             <span class="ka-sd-the">THE</span>
             <span class="ka-sd-date">Date</span>
           </h2>
-          <div class="ka-sd-rings" aria-hidden="true">${k('ikon-cincin', { cls: 'ka-sd-rings-art', lama: 1500 })}</div>
+          ${ikon('cincin', 'ka-sd-rings')}
           <p class="ka-sd-eyebrow" data-ka-reveal dir="ltr">WEDDING CEREMONY</p>
           <div class="ka-sd-datebar" data-ka-reveal dir="ltr">
             <span class="ka-sd-month">${esc(dp.month)}</span>
@@ -231,11 +229,11 @@ function markup({ data, icon, guest, demo }) {
             <span class="ka-sd-year">${esc(dp.year)}</span>
           </div>
           <div class="ka-sd-events" data-ka-reveal>
-            ${events.map(e => `<div class="ka-sd-ev"><h3 dir="auto">${esc(e.title)}</h3><p dir="ltr">AT ${esc(time24(e.start, zone))}</p></div>`).join('')}
+            ${events.map(e => `<div class="ka-sd-ev"><h3 dir="auto">${esc(e.title)}</h3><p dir="ltr"><small>AT</small> ${esc(time24(e.start, zone))}</p></div>`).join('')}
           </div>
-          <div class="ka-sd-house" aria-hidden="true">${k('ikon-rumah', { cls: 'ka-sd-house-art', lama: 1500 })}</div>
+          ${ikon('rumah', 'ka-sd-house')}
           <p class="ka-sd-addr-label" data-ka-reveal dir="ltr">ADDRESS</p>
-          <p class="ka-sd-addr" data-ka-reveal dir="ltr">${addressLines.map(l => esc(l)).join('<br>')}</p>
+          <p class="ka-sd-addr" data-ka-reveal dir="ltr">${addressLines.map((l, i) => i && i === addressLines.length - 1 ? `<b>${esc(l)}</b>` : `<span>${esc(l)}</span>`).join('')}</p>
           ${s.countdown ? `<div class="countdown ka-countdown" role="timer" aria-label="Hitung mundur menuju pernikahan" dir="ltr" data-ka-reveal>${[['days', 'DAYS'], ['hours', 'HRS'], ['minutes', 'MIN'], ['seconds', 'SEC']].map(([u, l]) => `<div><span data-count="${u}">00</span><small>${l}</small></div>`).join('')}</div><p id="countdown-ended" class="countdown-ended" hidden>Hari bahagia telah tiba. Barakallahu lakuma.</p>` : ''}
           ${s.calendar ? `<p class="ka-sd-cal" data-ka-reveal><button type="button" class="ka-pill-btn" id="save-calendar">${icon('calendar')}<span>Save to Calendar</span></button></p>` : ''}
           ${demo ? '<p class="ka-subtle">Tanggal dan tempat di atas merupakan contoh pratinjau.</p>' : ''}
@@ -243,67 +241,44 @@ function markup({ data, icon, guest, demo }) {
         </div>
       </section>
 
-      <!-- SLIDE 5: Full-Screen Panning Black & Gold Road Map + Compass + Wet White-Ink Splash QR (00:31.6 - 00:47.3) -->
+      <!-- The map -->
       <section class="ka-sec ka-map-scene" data-bagian="peta" aria-label="Peta Lokasi Acara">
         <div class="ka-map-bg-flowers" aria-hidden="true">
-          <img class="ka-map-wm-1" src="${src('magnolia')}" alt="" loading="lazy" decoding="async"/>
-          <img class="ka-map-wm-2" src="${src('sudut-kiri')}" alt="" loading="lazy" decoding="async"/>
+          <img class="ka-map-kuas" src="${src('kuas')}" alt="" loading="lazy" decoding="async"/>
+          ${k('sudut-kiri', { cls: 'ka-map-wm-1', warna: '#2c2a24', lama: 3000 })}
+          ${k('sudut-kanan', { cls: 'ka-map-wm-2', warna: '#2c2a24', lama: 3000 })}
         </div>
         <div class="ka-compass" aria-hidden="true" dir="ltr">
           <span class="ka-c-n">N</span><span class="ka-c-e">E</span><span class="ka-c-s">S</span><span class="ka-c-w">W</span>
-          ${k('kompas', { cls: 'ka-compass-art', lama: 1600 })}
+          <img class="ka-compass-art" src="${src('kompas')}" alt="" loading="lazy" decoding="async"/>
         </div>
         <div class="ka-map-stage">
           <div class="ka-map-pan">
-            <svg class="ka-roads-svg" viewBox="0 0 760 880" fill="none" aria-hidden="true">
-              <g stroke="#c7ad79" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Major golden avenues inspired by video panning grid -->
-                <path d="M-20 260 L155 340 L295 365 L520 435 L780 515" stroke-width="7.5" stroke-opacity=".86"/>
-                <path d="M220 -20 L155 340 L85 670 L30 900" stroke-width="6.5" stroke-opacity=".82"/>
-                <path d="M510 -20 L430 285 L345 550 L245 900" stroke-width="7.5" stroke-opacity=".88"/>
-                <path d="M685 -20 L585 320 L495 620 L420 900" stroke-width="6" stroke-opacity=".78"/>
-                <path d="M-10 560 L230 620 L495 620 L775 720" stroke-width="6" stroke-opacity=".8"/>
-                <!-- Secondary neighborhood blocks -->
-                <path d="M350 -10 L295 365 M155 180 L670 315 M295 365 L230 620 M430 285 L685 360 M345 550 L620 650 M85 670 L310 740 M495 620 L445 775 L595 835" stroke-width="3.6" stroke-opacity=".68"/>
-                <path d="M40 380 L135 415 L110 490 L25 460 M545 140 L645 170 M370 165 L470 195 M365 445 L465 478" stroke-width="2.5" stroke-opacity=".5"/>
-              </g>
-              <!-- Classical pillared venue icon at destination -->
-              <g transform="translate(505 330)" stroke="#e4cb96" stroke-width="1.8" fill="none">
-                <circle cx="0" cy="0" r="36" stroke="#e4cb9655" stroke-dasharray="4 4"/>
-                <path d="M-18 12 H18 M-15 8 V-5 M-5 8 V-5 M5 8 V-5 M15 8 V-5 M-20 -5 H20 L0 -18 Z" fill="#141210"/>
-              </g>
-              <!-- Subtle neighborhood house pins -->
-              <g stroke="#c7ad7999" stroke-width="1.5" fill="#121110">
-                <path d="M225 445 l10-8 10 8 v10 h-20 z"/>
-                <path d="M445 695 l10-8 10 8 v10 h-20 z"/>
-                <path d="M365 250 l10-8 10 8 v10 h-20 z"/>
-              </g>
-            </svg>
+            ${petaSVG}
             <div class="ka-map-dest">
-              <span class="ka-map-dest-title">Lokasi Acara</span>
+              <span class="ka-map-dest-title">Lokasi Acara</span>${balaiSVG}
               <strong dir="auto">${esc(mainEvent.venue)}</strong>
-              <small dir="auto">${esc((mainEvent.address || data.location || '').replace(/\n/g, ' · '))}</small>
             </div>
           </div>
         </div>
         <div class="ka-qr-splash">
+          <img class="ka-qr-cipratan" src="${src('tinta-putih-1')}" alt="" loading="lazy" decoding="async"/>
           <div class="ka-qr-card">
             <canvas class="ka-peta-qr" width="144" height="144" data-qr-url="${esc(mapUrl)}" aria-label="QR Lokasi ${esc(mainEvent.venue)}"></canvas>
-            <canvas class="ka-qr-ink" aria-hidden="true"></canvas>
           </div>
           <a class="ka-pill-btn ka-map-btn" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${icon('pin')}<span>Open Google Maps</span></a>
         </div>
         ${s.map && mainEvent.mapEmbed ? `<details class="ka-embed-map"><summary>Lihat peta interaktif di sini</summary><iframe src="${esc(mainEvent.mapEmbed)}" title="Peta ${esc(mainEvent.title)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></details>` : ''}
       </section>
 
-      <!-- AKSARA CHAPTERS: Optional Couple Portraits, RTL Story Tree, Gallery, RSVP, Gift & Wishing Branch -->
+      <!-- Our own chapters -->
       ${showProfiles ? `<section class="ka-sec ka-profiles" id="mempelai" data-bagian="mempelai" dir="rtl" lang="ar" aria-label="العروسان">
         <div class="ka-wrap">
           <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>The Bride &amp; Groom</p>
           <p class="ka-eyebrow-ar" data-ka-reveal>العروسان</p>
-          ${hasBerdua ? framePhoto('bingkai-kubah', 'berdua', data.couplePhoto, `Foto ${bride.name} dan ${groom.name}`, '', cropStyle(data.coupleCrop)) : ''}
+          ${hasBerdua ? framePhoto('berdua', data.couplePhoto, `Foto ${bride.name} dan ${groom.name}`, '', cropStyle(data.coupleCrop)) : ''}
           <div class="ka-couple-grid">
-            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto('bingkai-kubah', `potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('pembatas', { cls: 'ka-star-art', lama: 1500 })}</div>`}`).join('')}
+            ${data.couple.map((p, i) => `<div class="ka-person ka-person-${i}" data-ka-reveal>${framePhoto(`potret-${i}`, p.portrait?.src, `Potret ${p.name}`, portraitStyle(normalizePortrait(p.portrait, i, true)))}<h3>${esc(p.fullName)}</h3>${p.family ? `<p class="ka-family">${paragraph(p.family)}</p>` : ''}</div>${i ? '' : `<div class="ka-star-sep" aria-hidden="true">${k('ranting-cerita', { lama: 1900 })}</div>`}`).join('')}
           </div>
         </div>
       </section>` : ''}
@@ -313,7 +288,7 @@ function markup({ data, icon, guest, demo }) {
           <p class="ka-eyebrow-lat" dir="ltr" data-ka-reveal>Our Story</p>
           <h2 id="ka-story-title" class="ka-sec-title" data-ka-reveal>قصتنا</h2>
           <ol class="ka-babak">
-            ${data.story.map((item, i) => `<li>${storyBranch(i, data.story.length)}<article class="ka-story-card" data-ka-reveal>${item.photo ? `<span class="ka-foto-babak"><img data-tempat="cerita-${i}" style="${cropStyle(item)}" src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="ka-tahun">${esc(toEasternArabic(item.year))}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}
+            ${data.story.map((item, i) => `<li>${storyBranch(i)}<article class="ka-story-card" data-ka-reveal>${item.photo ? `<span class="ka-foto-babak"><img data-tempat="cerita-${i}" style="${cropStyle(item)}" src="${esc(item.photo)}" alt="" loading="lazy" decoding="async"/></span>` : ''}${item.year ? `<span class="ka-tahun">${esc(toEasternArabic(item.year))}</span>` : ''}<h3>${esc(item.title)}</h3><p>${paragraph(item.text)}</p></article></li>`).join('')}
           </ol>
         </div>
       </section>` : ''}
@@ -324,7 +299,7 @@ function markup({ data, icon, guest, demo }) {
           <h2 id="ka-gal-title" class="ka-sec-title" data-ka-reveal>ذكرياتنا</h2>
         </div>
         <div class="gl-layar ka-layar" id="gl-layar" role="group" aria-roledescription="korsel" aria-label="Foto kami" dir="ltr">
-          <div class="ka-layar-top" aria-hidden="true">${k('pembatas', { cls: 'ka-layar-div', lama: 1500 })}</div>
+          <div class="ka-layar-top" aria-hidden="true">${k('ranting-atas', { lama: 2200, tebal: 1.1 })}</div>
           <div class="gl-slide-wadah">${data.gallery.map((g, i) => `<button type="button" class="gl-slide" data-gallery="${i}" aria-label="Perbesar foto ${i + 1}: ${esc(g.alt)}"${i ? ' inert' : ' data-aktif'}><img data-tempat="galeri-${i}" style="${cropStyle(g)}" src="${esc(g.src)}" alt="${esc(g.alt)}"${i > 1 ? ' loading="lazy"' : ''} decoding="async"/></button>`).join('')}</div>
           ${manyGallery ? `<button type="button" class="gl-jeda" aria-pressed="false" aria-label="Hentikan pergantian foto">${icon('pause')}</button>` : ''}
         </div>
@@ -336,10 +311,10 @@ function markup({ data, icon, guest, demo }) {
       </section>` : ''}
 
       ${s.rsvp || s.wishes ? `<section class="ka-sec ka-rsvp" id="rsvp" data-bagian="hadir" dir="rtl" lang="ar" aria-labelledby="rsvp-title">
-        <svg class="ka-pearl-cap" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0,78 Q240,-18 480,78 L480,98 L0,98 Z" fill="#ecebe7"/></svg>
+        <svg class="ka-pearl-cap" viewBox="0 0 480 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0,78 Q240,-18 480,78 L480,98 L0,98 Z" fill="#dcdcda"/></svg>
         <div class="ka-pearl-inner">
           <div class="ka-wrap">
-            <div class="ka-head-flower" aria-hidden="true">${k('setangkai', { cls: 'ka-head-stem', lama: 1500 })}</div>
+            <div class="ka-head-flower" aria-hidden="true">${k('setangkai', { lama: 1600, tebal: 1, warna: '#4a4233' })}</div>
             <p class="ka-eyebrow-lat ka-eyebrow-dark" dir="ltr" data-ka-reveal>Kindly Reply</p>
             <h2 id="rsvp-title" class="ka-sec-title ka-title-dark" data-ka-reveal>تأكيد الحضور والدعاء</h2>
             <p class="ka-lead-dark" data-ka-reveal>يسعدنا تأكيد حضوركم وتلقي دعواتكم المباركة لتكتمل فرحتنا.</p>
@@ -359,7 +334,7 @@ function markup({ data, icon, guest, demo }) {
 
       ${s.gifts && data.accounts.length ? `<section class="ka-sec ka-gifts" id="hadiah" data-bagian="hadiah" dir="rtl" lang="ar" aria-labelledby="gift-title">
         <div class="ka-wrap">
-          <img class="ka-gift-seal" src="${src('segel-cincin')}" alt="" width="110" height="110" loading="lazy" decoding="async"/>
+          <img class="ka-gift-seal" src="${src('segel-magnolia')}" alt="" width="110" height="110" loading="lazy" decoding="async"/>
           <p class="ka-eyebrow-lat ka-eyebrow-dark" dir="ltr" data-ka-reveal>Wedding Gift</p>
           <h2 id="gift-title" class="ka-sec-title ka-title-dark" data-ka-reveal>هدية المودة</h2>
           ${data.giftIntro ? `<p class="ka-lead-dark" data-ka-reveal>${paragraph(data.giftIntro)}</p>` : ''}
@@ -384,61 +359,29 @@ function markup({ data, icon, guest, demo }) {
         </div>
       </section>` : ''}
 
-      <!-- FINAL SLIDE: Diagonal White Watercolor Ink-Explosion + Top-Right Monogram + QS. Ar-Rum: 21 + 3D Gold Wax Seal (00:47.6 - 00:59.0) -->
+      <!-- White paint, the verse and the seal -->
       ${s.closing || data.quote ? `<section class="ka-sec ka-finale" data-bagian="penutup" aria-label="آية وختام">
-        ${bokehDust(24, 'ka-dust ka-dust-finale')}
-        <canvas class="ka-finale-ink" aria-hidden="true"></canvas>
-        <div class="ka-finale-ink-still" aria-hidden="true"></div>
+        ${debu(10)}
+        <div class="ka-finale-cat" aria-hidden="true"><img class="ka-cat-1" src="${src('tinta-putih-1')}" alt="" loading="lazy" decoding="async"/><img class="ka-cat-2" src="${src('tinta-putih-2')}" alt="" loading="lazy" decoding="async"/><img class="ka-cat-3" src="${src('tinta-putih-1')}" alt="" loading="lazy" decoding="async"/><img class="ka-kertas" src="${src('kertas-tinta')}" alt="" loading="lazy" decoding="async"/></div>
         <div class="ka-finale-monogram">
           <canvas class="ka-monogram-canvas" data-monogram="finale" data-a="${esc(mono.letters[0])}" data-b="${esc(mono.letters[1])}" data-ar="${mono.arabic ? '1' : '0'}" width="280" height="240" aria-hidden="true"></canvas>
-          <span class="ka-monogram-fallback ka-mono-sm" aria-hidden="true" dir="${mono.arabic ? 'rtl' : 'ltr'}"><b>${esc(mono.letters[0])}</b><i>${esc(mono.letters[1])}</i></span>
         </div>
         <div class="ka-finale-verse" dir="rtl" lang="ar">
           ${data.quote ? `<blockquote>${paragraph(quoteBody)}</blockquote>${quoteCite ? `<cite>${esc(quoteCite)}</cite>` : ''}` : `<blockquote>${paragraph(data.closingText || 'شكرًا لحضوركم ودعواتكم المباركة.')}</blockquote>`}
         </div>
-        <img class="ka-finale-seal" src="${src('segel-cincin')}" alt="" width="110" height="110" loading="lazy" decoding="async"/>
+        <img class="ka-finale-seal" src="${src('segel-magnolia')}" alt="" width="110" height="110" loading="lazy" decoding="async"/>
         <a class="ka-replay-link" href="#cover" aria-label="Ulangi dari awal">${chevronUp('ka-chev ka-chev-bronze')}</a>
       </section>` : ''}
     </div>
   </main>`;
 }
 
-// ---- Canvas Engines: Monogram, Multi-Drop Hero Ink, White-Ink QR Splash, Diagonal White-Ink Finale
-let maskPromise = null, pearlPromise = null;
-const loadImg = url => new Promise((resolve, reject) => {
-  const img = new Image();
-  img.decoding = 'async';
-  img.onload = () => resolve(img);
-  img.onerror = reject;
-  img.src = url;
-});
-
-function getInkMask(w = 320, h = 568) {
-  maskPromise ??= loadImg(src('tinta-mask')).then(img => {
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(img, 0, 0, w, h);
-    const { data } = ctx.getImageData(0, 0, w, h);
-    const luma = new Uint8Array(w * h);
-    for (let i = 0; i < luma.length; i++) luma[i] = data[i * 4];
-    return { luma, w, h, img };
-  });
-  maskPromise.catch(() => { maskPromise = null; });
-  return maskPromise;
-}
-
-function getPearlPaper() {
-  pearlPromise ??= loadImg(src('mutiara'));
-  pearlPromise.catch(() => { pearlPromise = null; });
-  return pearlPromise;
-}
-
+// ---- The two first letters
 // ع ر monogram traced from the reference video's cover (00:03) and scaled into the 460 x 380 design space.
 const MONO_AIN_SVG = 'M336 35 L330 34 L321 35 L315 36 L310 40 L304 45 L300 50 L291 67 L289 72 L287 80 L287 87 L289 94 L292 100 L296 105 L301 109 L307 112 L311 116 L311 117 L300 126 L289 136 L283 144 L274 158 L271 164 L265 179 L264 187 L261 194 L259 205 L258 211 L258 227 L259 228 L259 232 L262 243 L266 253 L272 261 L281 270 L292 276 L299 278 L305 279 L318 279 L331 278 L339 275 L346 272 L354 268 L362 263 L365 259 L369 257 L375 252 L375 250 L377 248 L380 246 L383 244 L386 238 L391 234 L398 224 L404 214 L406 211 L408 206 L412 201 L414 197 L416 188 L419 184 L419 182 L418 181 L417 181 L415 182 L413 187 L408 192 L405 199 L404 201 L400 204 L397 207 L395 212 L393 213 L390 214 L386 218 L384 222 L368 232 L359 238 L349 242 L337 246 L326 248 L312 248 L307 248 L298 245 L292 242 L285 237 L278 230 L274 223 L271 214 L270 207 L269 199 L270 194 L272 186 L277 177 L280 173 L288 162 L301 149 L303 148 L307 144 L319 136 L328 131 L331 128 L337 126 L341 125 L350 122 L356 118 L364 116 L371 113 L374 110 L378 108 L389 93 L390 89 L392 88 L392 87 L391 86 L387 87 L373 92 L364 95 L357 97 L349 97 L339 96 L328 92 L318 88 L310 82 L306 78 L304 73 L302 67 L302 63 L303 60 L305 58 L308 57 L314 55 L320 55 L324 56 L329 57 L341 60 L352 69 L354 73 L356 78 L358 79 L360 80 L361 79 L362 76 L362 70 L364 64 L364 56 L363 51 L358 44 L354 41 L344 37 Z';
 const MONO_RA_SVG = 'M266 86 L262 84 L257 82 L252 82 L244 82 L236 84 L228 87 L226 89 L221 91 L216 95 L205 105 L203 107 L200 110 L198 113 L195 116 L194 118 L190 122 L184 133 L183 135 L178 145 L177 148 L172 157 L169 167 L169 170 L165 181 L163 187 L148 234 L147 240 L142 255 L139 263 L131 283 L126 295 L117 308 L112 314 L106 320 L97 326 L92 327 L88 328 L84 327 L80 325 L78 324 L71 317 L68 312 L63 303 L57 286 L52 261 L49 236 L48 215 L47 213 L44 213 L42 215 L41 219 L41 236 L42 252 L44 270 L49 293 L53 303 L61 320 L67 329 L74 336 L77 338 L83 341 L87 343 L94 346 L109 346 L117 344 L125 341 L131 337 L137 330 L145 319 L152 304 L159 283 L165 260 L180 212 L191 182 L195 174 L202 160 L208 151 L208 150 L218 137 L224 130 L235 123 L244 119 L253 117 L259 117 L269 118 L277 123 L278 123 L281 121 L282 118 L282 116 L281 110 L278 101 L273 93 Z';
 
-/** Paints the intertwined 2-letter metallic champagne-gold calligraphic monogram (ع ر) with stroke reveal + glint. */
+/** Paints both letters once in gold, then only uncovers them from right to left and lets a glint pass. */
 async function paintMonogram(canvas, instant = false) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -448,294 +391,39 @@ async function paintMonogram(canvas, instant = false) {
   if (!useSignaturePaths) {
     await Promise.race([
       Promise.all([
-        document.fonts.load(`400 180px "Amiri"`, `${a}${b}`).catch(() => {}),
+        document.fonts.load('700 180px "Aksara Khat"', `${a}${b}`).catch(() => {}),
         document.fonts.ready,
       ]),
       new Promise(done => setTimeout(done, 2200)),
     ]);
   }
   const W = canvas.width, H = canvas.height;
-  const family = ar ? "'Amiri','Aref Ruqaa',serif" : "'Cormorant',Georgia,serif";
+  const family = ar ? "'Aksara Khat',serif" : "'Pinyon Script',cursive";
   const sizeA = Math.round(W * 0.42), sizeB = Math.round(W * (ar ? 0.44 : 0.42));
-  const ainPath = useSignaturePaths ? new Path2D(MONO_AIN_SVG) : null;
-  const raPath = useSignaturePaths ? new Path2D(MONO_RA_SVG) : null;
-
+  const gold = ctx.createLinearGradient(W * .16, H * .14, W * .84, H * .86);
+  for (const [at, tone] of [[0, '#856b3d'], [.28, '#d6bd86'], [.52, '#fff5d6'], [.76, '#b89a61'], [1, '#7a6034']]) gold.addColorStop(at, tone);
+  const letter = paint => { const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H; const pen = sheet.getContext('2d'); pen.fillStyle = gold; pen.strokeStyle = 'rgba(255,246,216,.35)'; pen.lineWidth = 1.1; paint(pen); return sheet; };
+  const traced = path => letter(pen => { pen.scale(W / 460, H / 380); const p = new Path2D(path); pen.fill(p); pen.stroke(p); });
+  const typed = (ch, x, y, size) => letter(pen => { pen.font = `${ar ? 700 : 400} ${size}px ${family}`; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(ch, x, y); pen.strokeText(ch, x, y); });
+  const first = useSignaturePaths ? traced(MONO_AIN_SVG) : typed(a, W * (ar ? .64 : .36), H * .44, sizeA), second = useSignaturePaths ? traced(MONO_RA_SVG) : typed(b, W * (ar ? .35 : .64), H * .54, sizeB);
+  const spans = useSignaturePaths ? [[252 / 460, 425 / 460], [35 / 460, 288 / 460]] : [[0, 1], [0, 1]];
+  const show = (sheet, [x0, x1], part) => { if (part <= 0) return; const wide = Math.ceil((x1 - x0) * W * part), x = Math.floor(ar ? x1 * W - wide : x0 * W); if (wide > 0) ctx.drawImage(sheet, x, 0, wide, H, x, 0, wide, H); };
   const drawGlyphs = (pA, pB, glint) => {
-    ctx.clearRect(0, 0, W, H);
-    const grad = ctx.createLinearGradient(W * 0.16, H * 0.14, W * 0.84, H * 0.86);
-    grad.addColorStop(0, '#856b3d');
-    grad.addColorStop(0.28, '#d6bd86');
-    grad.addColorStop(0.52, '#fff5d6');
-    grad.addColorStop(0.76, '#b89a61');
-    grad.addColorStop(1, '#7a6034');
-
-    const paintPath = (path2d, x0, x1, prog) => {
-      if (prog <= 0) return;
-      ctx.save();
-      ctx.scale(W / 460, H / 380);
-      ctx.beginPath();
-      const span = x1 - x0;
-      ctx.rect(x1 - span * prog, 0, span * prog, 380);
-      ctx.clip();
-      ctx.shadowColor = 'rgba(0,0,0,0.62)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = grad;
-      ctx.fill(path2d);
-      ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 1.1;
-      ctx.strokeStyle = 'rgba(255,246,216,0.36)';
-      ctx.stroke(path2d);
-      ctx.restore();
-    };
-
-    const paintOne = (ch, cx, cy, sz, rot, prog) => {
-      if (prog <= 0) return;
-      ctx.save();
-      ctx.beginPath();
-      if (ar) ctx.rect(W * (1 - prog), 0, W * prog, H);
-      else ctx.rect(0, 0, W * prog, H);
-      ctx.clip();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-      ctx.font = `400 ${sz}px ${family}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0,0,0,0.62)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = grad;
-      ctx.fillText(ch, 0, 0);
-      ctx.shadowColor = 'transparent';
-      ctx.lineWidth = 1.1;
-      ctx.strokeStyle = 'rgba(255,246,216,0.34)';
-      ctx.strokeText(ch, 0, 0);
-      ctx.restore();
-    };
-
-    if (useSignaturePaths) {
-      paintPath(ainPath, 252, 425, pA);
-      paintPath(raPath, 35, 288, pB);
-    } else {
-      paintOne(a, W * (ar ? 0.64 : 0.36), H * 0.44, sizeA, 0, pA);
-      paintOne(b, W * (ar ? 0.35 : 0.64), H * 0.54, sizeB, 0, pB);
-    }
-
-    if (glint > 0 && glint < 1) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-atop';
-      const gx = -W * 0.3 + glint * W * 1.6;
-      const shine = ctx.createLinearGradient(gx - 55, 0, gx + 55, H);
-      shine.addColorStop(0, 'rgba(255,250,235,0)');
-      shine.addColorStop(0.5, 'rgba(255,250,232,0.72)');
-      shine.addColorStop(1, 'rgba(255,250,235,0)');
-      ctx.fillStyle = shine;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-    }
+    ctx.clearRect(0, 0, W, H); show(first, spans[0], pA); show(second, spans[1], pB);
+    if (glint > 0 && glint < 1) { const x = -W * .3 + glint * W * 1.6, shine = ctx.createLinearGradient(x - 55, 0, x + 55, H); shine.addColorStop(0, 'rgba(255,250,235,0)'); shine.addColorStop(.5, 'rgba(255,250,232,.72)'); shine.addColorStop(1, 'rgba(255,250,235,0)'); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = shine; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
   };
 
-  canvas.parentElement?.classList.add('ka-mono-ready');
   if (instant) { drawGlyphs(1, 1, 0); return; }
   let t0 = 0;
   const ease = v => v * v * (3 - 2 * v);
   const step = now => {
     t0 ||= now;
     const dt = now - t0;
-    const pA = ease(Math.max(0, Math.min(1, dt / 560)));
-    const pB = ease(Math.max(0, Math.min(1, (dt - 380) / 620)));
-    const glint = Math.max(0, Math.min(1, (dt - 1020) / 720));
+    const pA = ease(Math.max(0, Math.min(1, dt / 900)));
+    const pB = ease(Math.max(0, Math.min(1, (dt - 640) / 1000)));
+    const glint = Math.max(0, Math.min(1, (dt - 1750) / 850));
     drawGlyphs(pA, pB, glint);
-    if (dt < 1800) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-/** Slide 2 (00:04.5 - 00:07.5): 6 staggered wet sumi-ink drops landing & blooming over the gold-veined marble. */
-async function runHeroInk(canvas, instant = false) {
-  if (!canvas) return;
-  let mask;
-  try { mask = await getInkMask(260, 462); } catch { return; }
-  const W = 260, H = 462;
-  canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const frame = ctx.createImageData(W, H), px = frame.data;
-  const { luma, w: mw, h: mh } = mask;
-
-  // First a smoky grey-charcoal wash mid-left (00:04.667), then 5 wet sumi-ink drops retaining rich brush cloudiness.
-  const DROPS = [
-    { cx: 0.26, cy: 0.46, r: 0.66, delay: 200, dur: 1150, shade: [68, 68, 68], alpha: 0.58, rot: 0.0 },
-    { cx: 0.24, cy: 0.50, r: 0.72, delay: 540, dur: 1350, shade: [20, 20, 20], alpha: 0.78, rot: 1.4 },
-    { cx: 0.16, cy: 0.20, r: 0.64, delay: 760, dur: 1250, shade: [28, 28, 28], alpha: 0.74, rot: 2.7 },
-    { cx: 0.60, cy: 0.34, r: 0.70, delay: 1000, dur: 1300, shade: [14, 14, 14], alpha: 0.80, rot: 4.1 },
-    { cx: 0.44, cy: 0.74, r: 0.78, delay: 1220, dur: 1300, shade: [22, 22, 22], alpha: 0.82, rot: 5.2 },
-    { cx: 0.82, cy: 0.78, r: 0.72, delay: 1440, dur: 1250, shade: [18, 18, 18], alpha: 0.80, rot: 0.8 },
-  ];
-
-  // Paper/watercolor grain map so settled sumi-ink preserves cloudy smoky brush washes (matching 00:12 of video)
-  const washGrain = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    const sy = Math.min(mh - 1, Math.round((y / (H - 1)) * (mh - 1)));
-    for (let x = 0; x < W; x++) {
-      const sx = Math.min(mw - 1, Math.round((x / (W - 1)) * (mw - 1)));
-      washGrain[y * W + x] = luma[sy * mw + sx] / 255;
-    }
-  }
-
-  // Precompute rotated/offset mask sample field per drop for silky 60fps compositing
-  const fields = DROPS.map(d => {
-    const f = new Float32Array(W * H);
-    const cos = Math.cos(d.rot), sin = Math.sin(d.rot);
-    for (let y = 0; y < H; y++) {
-      const dy = (y / H - d.cy) / d.r;
-      for (let x = 0; x < W; x++) {
-        const dx = (x / W - d.cx) / (d.r * 1.15);
-        const rx = dx * cos - dy * sin, ry = dx * sin + dy * cos;
-        const sx = Math.max(0, Math.min(mw - 1, Math.round((rx * 0.5 + 0.5) * (mw - 1))));
-        const sy = Math.max(0, Math.min(mh - 1, Math.round((ry * 0.5 + 0.5) * (mh - 1))));
-        const dist = Math.hypot(dx, dy);
-        f[y * W + x] = dist > 1.25 ? 2 : Math.min(1.4, (luma[sy * mw + sx] / 255) * 0.68 + dist * 0.52);
-      }
-    }
-    return f;
-  });
-
-  const paintAt = dt => {
-    px.fill(0);
-    for (let kIdx = 0; kIdx < DROPS.length; kIdx++) {
-      const d = DROPS[kIdx], raw = (dt - d.delay) / d.dur;
-      if (raw <= 0) continue;
-      const p = Math.min(1, raw), ease = p * p * (3 - 2 * p);
-      const reach = ease * 1.06, soft = 0.18, f = fields[kIdx];
-      const [sr, sg, sb] = d.shade;
-      for (let i = 0, j = 0; i < f.length; i++, j += 4) {
-        const m = f[i];
-        if (m >= reach) continue;
-        const g = washGrain[i];
-        const a = Math.min(1, (reach - m) / soft) * d.alpha * (0.82 + 0.18 * (1 - g));
-        if (a <= 0.01) continue;
-        const lift = g * 20;
-        const rCol = sr + lift, gCol = sg + lift, bCol = sb + lift;
-        const curA = px[j + 3] / 255;
-        const outA = a + curA * (1 - a);
-        if (outA > 0) {
-          px[j] = (rCol * a + px[j] * curA * (1 - a)) / outA;
-          px[j + 1] = (gCol * a + px[j + 1] * curA * (1 - a)) / outA;
-          px[j + 2] = (bCol * a + px[j + 2] * curA * (1 - a)) / outA;
-          px[j + 3] = Math.min(255, Math.round(outA * 255));
-        }
-      }
-    }
-    ctx.putImageData(frame, 0, 0);
-  };
-
-  if (instant) { paintAt(4000); return; }
-  let t0 = 0;
-  const step = now => {
-    t0 ||= now;
-    const dt = now - t0;
-    paintAt(dt);
-    if (dt < 2850) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-/** Slide 5 (00:39.6 - 00:41.0): Wet white ink-splatter reveal over the live Google Maps QR code. */
-async function revealQrInk(box, instant = false) {
-  const maskCanvas = box.querySelector('.ka-qr-ink');
-  if (!maskCanvas || instant) { box.dataset.qrReady = ''; return; }
-  let mask;
-  try { mask = await getInkMask(260, 462); } catch { box.dataset.qrReady = ''; return; }
-  const S = 144;
-  maskCanvas.width = S; maskCanvas.height = S;
-  const ctx = maskCanvas.getContext('2d');
-  const frame = ctx.createImageData(S, S), px = frame.data;
-  const { luma, w: mw, h: mh } = mask;
-  box.dataset.qrReady = '';
-  let t0 = 0;
-  const step = now => {
-    t0 ||= now;
-    const raw = Math.min(1, (now - t0) / 1050);
-    const p = raw * raw * (3 - 2 * raw), reach = p * 1.18, soft = 0.14;
-    for (let y = 0; y < S; y++) {
-      const sy = Math.round((y / S) * (mh - 1));
-      for (let x = 0; x < S; x++) {
-        const sx = Math.round((x / S) * (mw - 1));
-        const m = luma[sy * mw + sx] / 255;
-        const idx = (y * S + x) * 4;
-        const hide = Math.max(0, Math.min(1, (m - reach + soft) / soft));
-        px[idx] = 11; px[idx + 1] = 11; px[idx + 2] = 11;
-        px[idx + 3] = Math.round(hide * 255);
-      }
-    }
-    ctx.putImageData(frame, 0, 0);
-    if (raw < 1) requestAnimationFrame(step);
-    else ctx.clearRect(0, 0, S, S);
-  };
-  requestAnimationFrame(step);
-}
-
-/** Final Slide (00:47.6 - 00:59.0): High-res diagonal bright silver-pearl watercolor ink explosion from bottom-left. */
-async function runFinaleInk(canvas, instant = false) {
-  if (!canvas) return;
-  let mask, pearl;
-  try { [mask, pearl] = await Promise.all([getInkMask(320, 568), getPearlPaper()]); } catch { return; }
-  const W = 320, H = 568;
-  canvas.width = W; canvas.height = H;
-  const tmp = document.createElement('canvas');
-  tmp.width = W; tmp.height = H;
-  const tctx = tmp.getContext('2d', { willReadFrequently: true });
-  tctx.drawImage(pearl, 0, 0, W, H);
-  const pearlPx = tctx.getImageData(0, 0, W, H).data;
-  const { luma } = mask;
-
-  // Diagonal front from bottom-left up toward (x=0, y=0.22) .. (x=1, y=0.45), leaving upper-right pure black ink!
-  const field = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    const ny = y / H;
-    for (let x = 0; x < W; x++) {
-      const nx = x / W;
-      // Diagonal distance from bottom-left (0, 1) skewed so upper-right stays > 1.0 (pure black)
-      const diag = (1 - ny) * 0.86 + nx * 0.36;
-      const sx = Math.min(W - 1, Math.max(0, Math.round(x * 0.92 + W * 0.04)));
-      const sy = Math.min(H - 1, Math.max(0, Math.round(y * 0.92 + H * 0.04)));
-      const inkNoise = luma[sy * W + sx] / 255;
-      // Combine sharp feathery watercolor noise with diagonal gradient
-      field[y * W + x] = diag * 0.84 + inkNoise * 0.42 - 0.16;
-    }
-  }
-
-  const ctx = canvas.getContext('2d');
-  const out = ctx.createImageData(W, H), px = out.data;
-  const paintAt = p => {
-    // At p=1, reach ~ 0.86 -> diagonal cut sits right around left y=22% to right y=44%, exact match of 00:52.000!
-    const reach = p * 0.86;
-    const soft = 0.085;
-    for (let i = 0, j = 0; i < field.length; i++, j += 4) {
-      const m = field[i];
-      if (m >= reach) { px[j + 3] = 0; continue; }
-      const alpha = Math.min(1, (reach - m) / soft);
-      // Slight cool silver-pearl lift on mutiara.webp + charcoal feathery edge along ink boundary
-      const edge = alpha < 0.65 ? (1 - alpha / 0.65) * 0.55 : 0;
-      const pr = Math.min(255, pearlPx[j] * 1.03);
-      const pg = Math.min(255, pearlPx[j + 1] * 1.03);
-      const pb = Math.min(255, pearlPx[j + 2] * 1.04);
-      px[j] = Math.round(pr * (1 - edge) + 28 * edge);
-      px[j + 1] = Math.round(pg * (1 - edge) + 28 * edge);
-      px[j + 2] = Math.round(pb * (1 - edge) + 30 * edge);
-      px[j + 3] = Math.round(alpha * 255);
-    }
-    ctx.putImageData(out, 0, 0);
-  };
-
-  if (instant) { paintAt(1); return; }
-  let t0 = 0;
-  const step = now => {
-    t0 ||= now;
-    const raw = Math.min(1, (now - t0) / 1650);
-    const p = 1 - Math.pow(1 - raw, 3);
-    paintAt(p);
-    if (raw < 1) requestAnimationFrame(step);
+    if (dt < 2700) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -752,26 +440,24 @@ function start({ data, reduced, quiet = false }) {
   document.body.dataset.gulir = '';
   document.documentElement.classList.add('gulir');
 
-  // Preload ink mask & pearl paper immediately
-  void getInkMask();
-  void getPearlPaper();
-
-  // ---- Line-by-line gold botanical drawer using src/batik.js
-  const drawn = new WeakSet();
+  // ---- Line drawings: a pen adds stroke after stroke
+  const drawn = new Map();
   const drawPiece = el => {
     if (!el || drawn.has(el)) return;
-    drawn.add(el);
-    el.dataset.ada = '';
-    const holder = el.querySelector('.k-isi'), img = holder?.querySelector(':scope > img');
-    if (still() || !holder || !img) { el.classList.add('jadi'); return; }
-    void batik(holder, img, Number(el.dataset.lama) || 1900).then(() => el.classList.add('jadi'));
+    const { kaDraw, lama, tunda, tebal, warna } = el.dataset, art = goresan(GORESAN, el.firstElementChild, kaDraw, { tebal: Number(tebal) || 1.2, ...(warna && { warna }) });
+    drawn.set(el, art); el.dataset.ada = '';
+    if (still()) art.whole(); else setTimeout(() => gambar(art, Number(lama) || 2000), Number(tunda) || 0);
   };
+  let wide = innerWidth, again = 0;
+  addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(again); again = setTimeout(() => drawn.forEach(art => art.redraw()), 180); });
 
   // ---- Cover load sequence: draw corner wire-gold leaves + intertwined gold monogram
   const coverMonogram = cover.querySelector('.ka-monogram-canvas');
   void paintMonogram(coverMonogram, still());
   cover.querySelectorAll('[data-ka-draw]').forEach(el => drawPiece(el));
-  setTimeout(() => { cover.dataset.siap = ''; }, still() ? 0 : 420);
+  setTimeout(() => { cover.dataset.siap = ''; }, still() ? 0 : 700);
+  // The pictures of the next page are decoded while the cover is still being read, so nothing stutters after the tap.
+  content.querySelectorAll('.ka-hero-back img').forEach(img => { const ahead = new Image(); ahead.src = img.src; ahead.decode?.().catch(() => {}); });
 
   // Double chevron click or swipe-up on cover opens the invitation
   cover.querySelector('.ka-cover-chev-btn')?.addEventListener('click', () => cover.querySelector('#open-invitation')?.click());
@@ -833,8 +519,10 @@ function start({ data, reduced, quiet = false }) {
   // ---- Interactive Wishing Branch + Wax Seal Stamping
   const garden = page.querySelector('#gl-kain'), wishList = page.querySelector('#wishes-list');
   let gardenSeen = false;
+  const petals = () => { for (const name of JENIS_MEKAR) { const sheet = document.createElement('canvas'); sheet.style.cssText = 'position:absolute;visibility:hidden;width:84px'; garden.append(sheet); goresan(GORESAN, sheet, name, { tebal: 1 }).whole(); page.style.setProperty(`--mekar-${name}`, `url(${sheet.toDataURL()})`); sheet.remove(); } };
   const bloom = () => {
     if (!garden) return;
+    if (gardenSeen && !garden.dataset.gambar) { garden.dataset.gambar = ''; petals(); }
     const many = Math.min(BUNGA_DOA.length, Math.max(12, Math.ceil((wishes + 1) / 6) * 6));
     while (garden.children.length < many) garden.insertAdjacentHTML('beforeend', bungaDoa(garden.children.length));
     if (!gardenSeen) return;
@@ -907,7 +595,7 @@ function start({ data, reduced, quiet = false }) {
     } catch {}
   }
 
-  // ---- Scroll observers for reveals, batik gold-line art, panning map, QR splash, and white-ink finale
+  // ---- What happens when a part comes into view
   const revealObs = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -917,14 +605,8 @@ function start({ data, reduced, quiet = false }) {
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.14 });
 
-  const preloadObs = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      preloadObs.unobserve(e.target);
-      const img = e.target.querySelector('.k-isi > img');
-      if (img) { img.loading = 'eager'; prepare(img.src).catch(() => {}); }
-    }
-  }, { rootMargin: '85% 0px' });
+  // What repeats for ever only runs while its chapter is on the screen.
+  const alive = new IntersectionObserver(list => list.forEach(e => e.target.toggleAttribute('data-hidup', e.isIntersecting)), { rootMargin: '5% 0px' });
 
   let mapTriggered = false, finaleTriggered = false;
   const startScenes = () => {
@@ -933,9 +615,8 @@ function start({ data, reduced, quiet = false }) {
     if (hero && !heroStarted) {
       heroStarted = true;
       hero.dataset.play = '';
-      void runHeroInk(hero.querySelector('.ka-hero-ink'), still());
-      const flowerDelay = still() ? 0 : 1850;
-      setTimeout(() => { hero.querySelectorAll('[data-ka-draw]').forEach(drawPiece); }, flowerDelay);
+      setTimeout(() => hero.querySelectorAll('[data-ka-draw]').forEach(drawPiece), still() ? 0 : 3500);
+      setTimeout(() => { hero.dataset.selesai = ''; }, still() ? 0 : 4800);
     }
 
     const targets = [...content.querySelectorAll('[data-ka-reveal], [data-ka-draw]')].filter(el => !el.closest('.ka-hero'));
@@ -944,11 +625,12 @@ function start({ data, reduced, quiet = false }) {
     } else {
       targets.forEach(el => {
         revealObs.observe(el);
-        if (el.hasAttribute('data-ka-draw')) preloadObs.observe(el);
       });
     }
 
-    // Slide 5 Map pan + wet white-ink QR splash
+    content.querySelectorAll('.ka-dome,.ka-savedate,.ka-finale').forEach(el => alive.observe(el));
+
+    // The map travels to the venue, then the code splashes on
     const mapScene = page.querySelector('.ka-map-scene');
     if (mapScene) {
       const fireMap = () => {
@@ -956,21 +638,20 @@ function start({ data, reduced, quiet = false }) {
         mapTriggered = true;
         mapScene.dataset.pan = '';
         const qrBox = mapScene.querySelector('.ka-qr-card');
-        setTimeout(() => { if (qrBox) void revealQrInk(qrBox, still()); }, still() ? 0 : 1400);
+        setTimeout(() => { if (qrBox) { qrBox.dataset.qrReady = ''; mapScene.dataset.qr = ''; } }, still() ? 0 : 1600);
       };
       if (still()) fireMap();
       else new IntersectionObserver(([e], self) => { if (e.isIntersecting) { fireMap(); self.disconnect(); } }, { threshold: 0.28 }).observe(mapScene);
     }
 
-    // Final Slide: Diagonal White Watercolor Ink Explosion + Monogram + Verse + Wax Seal
+    // White paint, the letters, the verse and the seal
     const finale = page.querySelector('.ka-finale');
     if (finale) {
       const fireFinale = () => {
         if (finaleTriggered) return;
         finaleTriggered = true;
         finale.dataset.bloom = '';
-        void runFinaleInk(finale.querySelector('.ka-finale-ink'), still());
-        setTimeout(() => { void paintMonogram(finale.querySelector('.ka-monogram-canvas'), still()); }, still() ? 0 : 950);
+        setTimeout(() => { void paintMonogram(finale.querySelector('.ka-monogram-canvas'), still()); }, still() ? 0 : 1500);
       };
       if (still()) fireFinale();
       else new IntersectionObserver(([e], self) => { if (e.isIntersecting) { fireFinale(); self.disconnect(); } }, { threshold: 0.28 }).observe(finale);
@@ -981,7 +662,7 @@ function start({ data, reduced, quiet = false }) {
     const syncNav = () => {
       let cur = secs[0];
       for (const el of secs) if (el.getBoundingClientRect().top < innerHeight * 0.45) cur = el;
-      const key = cur?.dataset.bagian || '';
+      const key = cur?.dataset.bagian || ''; if (key === document.body.dataset.bagian) return;
       document.body.dataset.bagian = key;
       const navId = { pembuka: '', undangan: '', acara: 'acara', peta: 'acara', mempelai: 'mempelai', cerita: 'mempelai', galeri: 'galeri', hadir: 'rsvp', hadiah: 'rsvp', ucapan: 'rsvp', penutup: '' }[key];
       links.forEach(a => {
@@ -993,6 +674,13 @@ function start({ data, reduced, quiet = false }) {
     addEventListener('scroll', syncNav, { passive: true });
     syncNav();
   };
+
+  // The names are as large as the page allows, and a long month gives a little too.
+  const fit = () => {
+    const names = page.querySelector('[data-muat]'), month = page.querySelector('.ka-sd-month'); if (!names?.offsetWidth) return; names.style.setProperty('--muat', 1);
+    names.style.setProperty('--muat', Math.min(1, page.clientWidth * .8 / names.scrollWidth).toFixed(3)); if (month) { month.style.removeProperty('--muat-bulan'); month.parentElement.style.setProperty('--muat-bulan', Math.min(1, 7.5 / month.textContent.length).toFixed(2)); }
+  };
+  addEventListener('resize', fit); void document.fonts.ready.then(fit);
 
   return {
     async open(target) {
@@ -1013,12 +701,13 @@ function start({ data, reduced, quiet = false }) {
       document.body.classList.add('invitation-open');
       document.querySelector('.mobile-nav').hidden = false;
       const wasOnCover = !cover.hasAttribute('data-tutup');
+      fit();
       if (wasOnCover) {
         window.scrollTo(0, 0);
         cover.inert = true;
         cover.dataset.buka = '';
         if (first) startScenes();
-        setTimeout(() => { cover.dataset.tutup = ''; }, still() ? 0 : 480);
+        setTimeout(() => { cover.dataset.tutup = ''; }, still() ? 0 : 950);
       }
       const el = target && target !== '#invitation-content' ? document.querySelector(target) : null;
       if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: still() || wasOnCover ? 'instant' : 'smooth' }));
